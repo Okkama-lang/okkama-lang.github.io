@@ -1,0 +1,29 @@
+module caps_quote_effect;
+import "io/stdout" take Stdout;
+object PricingService {
+ PricingService();
+ current(symbol is string) is int { Stdout().writeln("lookup"); if symbol == "ACME": 100 else: 0; }
+}
+object Instrument {
+    has symbol is string;
+    has pricing is PricingService;
+
+    Instrument(:symbol, :pricing);
+
+    cap Quote {
+        instrument is string {
+            symbol;
+        }
+
+        price is int {
+            pricing.current(symbol);
+        }
+    }
+}
+main() is int {
+let quote = Instrument(symbol: "ACME", pricing: PricingService())::Quote;
+Stdout().writeln(quote::instrument);
+Stdout().writeln(quote::price.string());
+Stdout().writeln(quote::price.string());
+0;
+}

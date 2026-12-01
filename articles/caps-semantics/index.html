@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="What a cap lets callers see, what the type checker keeps out of reach, and where those guarantees stop.">
+<title>Caps in Okkama: Semantics, Guarantees, and Trade-offs · Okkama</title>
+<link rel="canonical" href="https://okkama-lang.github.io/articles/caps-semantics/"><link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/docs/reader.css"><link rel="stylesheet" href="/articles/articles.css">
+<script defer src="/app.js"></script>
+</head><body class="docs-body">
+<a class="skip-link" href="#content">Skip to content</a>
+<header class="header"><div class="shell header-inner">
+<a class="brand" href="/" aria-label="Okkama, home"><span class="brand-mark" aria-hidden="true">0&lt;</span><span>okkama<span class="brand-dot">.</span></span></a>
+<button class="menu-toggle" type="button" aria-expanded="false" aria-controls="navigation" aria-label="Open menu"><span></span><span></span></button>
+<nav class="nav" id="navigation" aria-label="Main navigation"><a href="/start/">Try Okkama</a><a href="/playground/">Playground</a><a href="/tutorial/">Tutorial</a><a href="/docs/">Docs</a><a href="/articles/" aria-current="true">Articles</a><a href="/man/">Standard library</a><a class="nav-github" href="https://github.com/Okkama-lang/okkama">GitHub</a></nav></div></header>
+<main class="docs-reader article-reader" id="content">
+<aside><nav class="docs-side" aria-label="On this page"><strong>On this page</strong><ol><li><a href="#private-fields-are-only-the-beginning">Private fields are only the beginning</a></li><li><a href="#why-we-needed-a-cap">Why we needed a cap</a></li><li><a href="#a-contract-for-what-we-show">A contract for what we show</a></li><li><a href="#change-the-object-without-changing-the-view">Change the object without changing the view</a></li><li><a href="#give-the-formatter-a-card-not-a-customer">Give the formatter a card, not a customer</a></li><li><a href="#one-object-several-views">One object, several views</a></li><li><a href="#what-okkama-wont-let-the-cap-do">What Okkama won&#39;t let the cap do</a></li><li><a href="#read-only-isnt-pure">Read-only isn&#39;t pure</a></li><li><a href="#what-youre-paying-for">What you&#39;re paying for</a></li><li><a href="#when-id-use-one">When I&#39;d use one</a></li><li><a href="#further-reading">Further reading</a></li></ol></nav></aside>
+<article><header class="docs-bookhead"><p class="docs-kicker"><a href="/articles/">ARTICLES</a> / LANGUAGE DESIGN</p>
+<h1>Caps in Okkama: Semantics, Guarantees, and Trade-offs</h1><p class="docs-lead">What a cap lets callers see, what the type checker keeps out of reach, and where those guarantees stop.</p>
+<div class="docs-meta article-downloads" aria-label="Download example programs"><a href="customer-before.ok" download>customer-before.ok</a> <a href="quote-effect.ok" download>quote-effect.ok</a> <a href="owner-action-invalid.ok" download>owner-action-invalid.ok</a> <a href="consumer-action-invalid.ok" download>consumer-action-invalid.ok</a> <a href="customer-after.ok" download>customer-after.ok</a></div></header>
+<div class="docs-prose">
+<p>The examples were checked with Okkama 0.6.11. The downloadable files include the entry points and imports. To reproduce the two intended compiler errors, run <code>okkama check</code> on either of the <code>*-invalid.ok</code> files.</p>
+<h2 id="private-fields-are-only-the-beginning">Private fields are only the beginning</h2>
+<p>Object-oriented programming makes a deceptively simple promise: put the data and the code that works on it together, hide the internals, and the rest of the system will have less to worry about. Then someone asks us to display a customer’s name.</p>
+<p>We add a getter. A few months later the UI reads the name in two pieces, an export uses those same pieces as separate columns, and changing the way we store names has become a cross-team project. All the fields are still private. What escaped was not the fields themselves but a decision about how to represent a name.</p>
+<p>That distinction is older than most of the languages we use to build these systems. In 1972, <a href="https://doi.org/10.1145/361598.361623">David Parnas</a> argued that modules should conceal design decisions that are likely to change. What interests me here is a narrower question: how much of that boundary should we ask the programmer to remember, and how much can we teach the language to enforce?</p>
+<h2 id="why-we-needed-a-cap">Why we needed a cap</h2>
+<p>We ran into this while figuring out how to serialize objects. A domain object should be able to do its job without knowing about JSON, a database schema, or the layout of a page. But the adapters responsible for those things still need something to read. A serializer needs data; it does not need the authority to send a notification.</p>
+<p><a href="https://alistair.cockburn.us/hexagonal-architecture/">Ports and adapters</a> tells us where those responsibilities belong. It does not tell us how an adapter should get the data. We could add getters, write a mapper, have the domain object build a DTO, or reach for reflection. None of those is automatically wrong. But even a beautifully designed DTO leaves a question unanswered: what does the domain object actually promise to reveal to the code that builds it?</p>
+<p>In Okkama, a <strong>cap</strong> is a named, typed, read-only view that an object declares. A role describes what you can ask an object to do. A cap describes what you can see. That separation is the reason to have two constructs rather than one.</p>
+<h2 id="a-contract-for-what-we-show">A contract for what we show</h2>
+<p>Here is a customer with three private fields and a card with two:</p>
+<pre class="okkama"><code><span class="article-token-keyword">object</span> Customer {
+    <span class="article-token-keyword">has</span> given, family <span class="article-token-keyword">is</span> <span class="article-token-keyword">string</span>;
+    <span class="article-token-keyword">has</span> email <span class="article-token-keyword">is</span> <span class="article-token-keyword">string</span>;
+
+    Customer(:given, :family, :email);
+
+    <span class="article-token-keyword">cap</span> Card {
+        full_name <span class="article-token-keyword">is</span> <span class="article-token-keyword">string</span> {
+            given + <span class="article-token-string">&quot; &quot;</span> + family;
+        }
+
+        email_address <span class="article-token-keyword">is</span> <span class="article-token-keyword">string</span> {
+            email;
+        }
+    }
+}</code></pre>
+<pre class="okkama"><code><span class="article-token-keyword">let</span> customer = Customer(
+    given: <span class="article-token-string">&quot;Ada&quot;</span>,
+    family: <span class="article-token-string">&quot;Lovelace&quot;</span>,
+    email: <span class="article-token-string">&quot;ada@example.com&quot;</span>
+);
+
+<span class="article-token-keyword">let</span> card <span class="article-token-keyword">is</span> Customer::Card = customer::Card;
+
+Stdout().writeln(card::full_name);
+Stdout().writeln(card::email_address);</code></pre>
+<p>The card contains a full name, not a given name and a family name. It also exposes the email address under its own name. Neither member has to correspond to a field in storage. The reader asks for <code>customer::Card</code>, then reads what the card promises via <code>card::full_name</code> and <code>card::email_address</code>.</p>
+<p>There&#39;s no magic in concatenating two strings. A computed getter can do that too. What changes is the question I ask when designing the interface. Instead of “Which fields shall I expose?”, I start with “What does the caller need to see?”</p>
+<h2 id="change-the-object-without-changing-the-view">Change the object without changing the view</h2>
+<p>Suppose the next version stores the display name and email in a separate <code>Contact</code> object. We no longer store given and family names separately:</p>
+<pre class="okkama"><code><span class="article-token-keyword">object</span> Contact {
+    <span class="article-token-keyword">has</span> name, email <span class="article-token-keyword">is</span> <span class="article-token-keyword">string</span>;
+
+    Contact(:name, :email);
+
+    <span class="article-token-keyword">cap</span> Details {
+        full_name <span class="article-token-keyword">is</span> <span class="article-token-keyword">string</span> {
+            name;
+        }
+
+        email_address <span class="article-token-keyword">is</span> <span class="article-token-keyword">string</span> {
+            email;
+        }
+    }
+}
+
+<span class="article-token-keyword">object</span> Customer {
+    <span class="article-token-keyword">has</span> contact <span class="article-token-keyword">is</span> Contact;
+
+    Customer(:contact);
+
+    <span class="article-token-keyword">cap</span> Card {
+        full_name <span class="article-token-keyword">is</span> <span class="article-token-keyword">string</span> {
+            contact::Details::full_name;
+        }
+
+        email_address <span class="article-token-keyword">is</span> <span class="article-token-keyword">string</span> {
+            contact::Details::email_address;
+        }
+    }
+}</code></pre>
+<p>The construction site changes. Code that consumes <code>Customer::Card</code> does not:</p>
+<pre class="okkama"><code>Stdout().writeln(card::full_name);
+Stdout().writeln(card::email_address);</code></pre>
+<p>A caller that relied on <code>getGiven()</code> and <code>getFamily()</code> would need those pieces back. If the new model never stores them, trying to reconstruct them from a display name is not a refactoring; it is a guess. A well-designed <code>getFullName()</code> would survive just fine. The point isn&#39;t that getters can never hide representation. It&#39;s that a cap gives the view its own named contract and type, so there is a clear place to preserve it when the object changes.</p>
+<p>This protection has a boundary. A caller that constructs <code>Customer</code> directly still has to adapt to a new constructor. And if your new <code>full_name</code> means something different, you have changed the contract even if the compiler sees the same <code>string</code>.</p>
+<h2 id="give-the-formatter-a-card-not-a-customer">Give the formatter a card, not a customer</h2>
+<p>Suppose <code>Customer</code> also has an action named <code>send_notification</code>. A formatter that accepts the entire customer could call it, even though its only job is to produce a label. Code review can catch that today. But what will stop someone from adding the call two years from now, when they are already holding the object and the action is right there?</p>
+<pre class="okkama"><code><span class="article-token-keyword">object</span> CustomerFormatter {
+    CustomerFormatter();
+
+    format(card <span class="article-token-keyword">is</span> Customer::Card) <span class="article-token-keyword">is</span> <span class="article-token-keyword">string</span> {
+        card::full_name + <span class="article-token-string">&quot; &lt;&quot;</span>
+            + card::email_address + <span class="article-token-string">&quot;&gt;&quot;</span>;
+    }
+}</code></pre>
+<pre class="okkama"><code><span class="article-token-keyword">let</span> formatter = CustomerFormatter();
+
+<span class="article-token-keyword">let</span> result = formatter.format(customer::Card);</code></pre>
+<p>Now the format action receives a <code>Customer::Card</code>. The declaration says what the formatter needs and, just as importantly, what it doesn&#39;t get. If we try to call <code>send_notification</code> through the card, Okkama rejects it:</p>
+<pre class="okkama"><code>format(card <span class="article-token-keyword">is</span> Customer::Card) <span class="article-token-keyword">is</span> <span class="article-token-keyword">string</span> {
+    <span class="article-token-comment">// Compile-time error.</span>
+    card.send_notification(<span class="article-token-string">&quot;Hello&quot;</span>);
+
+    card::full_name;
+}</code></pre>
+<p>The same narrow type can travel through a report builder and on to an adapter without handing any of them the customer&#39;s action surface. Adding a new action to <code>Customer</code> doesn&#39;t make it available through an existing <code>Customer::Card</code>. This is a small but useful kind of architectural discipline: we don&#39;t need a comment asking the next developer not to use a method the type doesn&#39;t offer.</p>
+<p>That last qualification matters. A formatter could still obtain a <code>Customer</code> some other way, or call an unrelated service. A cap limits what is available <strong>through that value</strong>. It doesn&#39;t police the entire component.</p>
+<h2 id="one-object-several-views">One object, several views</h2>
+<p>The public page needs a name. A mailing label needs a name and an address. Storage may need a stable identifier and the separate name components. Putting all that behind one view would make it easy to give callers more than they need.</p>
+<pre class="okkama"><code><span class="article-token-keyword">object</span> Customer {
+    <span class="article-token-keyword">has</span> id <span class="article-token-keyword">is</span> <span class="article-token-keyword">int</span>;
+    <span class="article-token-keyword">has</span> given, family, email <span class="article-token-keyword">is</span> <span class="article-token-keyword">string</span>;
+
+    Customer(:id, :given, :family, :email);
+
+    <span class="article-token-keyword">cap</span> PublicCard {
+        name <span class="article-token-keyword">is</span> <span class="article-token-keyword">string</span> {
+            given + <span class="article-token-string">&quot; &quot;</span> + family;
+        }
+    }
+
+    <span class="article-token-keyword">cap</span> ContactDetails {
+        name <span class="article-token-keyword">is</span> <span class="article-token-keyword">string</span> {
+            given + <span class="article-token-string">&quot; &quot;</span> + family;
+        }
+
+        email_address <span class="article-token-keyword">is</span> <span class="article-token-keyword">string</span> {
+            email;
+        }
+    }
+
+    <span class="article-token-keyword">cap</span> Persistence {
+        customer_id <span class="article-token-keyword">is</span> <span class="article-token-keyword">int</span> { id; }
+        given_name <span class="article-token-keyword">is</span> <span class="article-token-keyword">string</span> { given; }
+        family_name <span class="article-token-keyword">is</span> <span class="article-token-keyword">string</span> { family; }
+        email_address <span class="article-token-keyword">is</span> <span class="article-token-keyword">string</span> { email; }
+    }
+}</code></pre>
+<pre class="okkama"><code><span class="article-token-keyword">object</span> CustomerPage {
+    CustomerPage();
+
+    render(card <span class="article-token-keyword">is</span> Customer::PublicCard) <span class="article-token-keyword">is</span> <span class="article-token-keyword">string</span> {
+        card::name;
+    }
+}
+
+<span class="article-token-keyword">object</span> MailingLabel {
+    MailingLabel();
+
+    render(details <span class="article-token-keyword">is</span> Customer::ContactDetails) <span class="article-token-keyword">is</span> <span class="article-token-keyword">string</span> {
+        details::name + <span class="article-token-string">&quot; &lt;&quot;</span>
+            + details::email_address + <span class="article-token-string">&quot;&gt;&quot;</span>;
+    }
+}</code></pre>
+<p>A page can take <code>Customer::PublicCard</code> and read its name. A mailer can take <code>Customer::ContactDetails</code>. Changing <code>Customer::Persistence</code> will not, by itself, require a change to either caller. But each cap is still a public contract to maintain. I start with a small number of views named for real responsibilities, not one cap for every caller that happens to exist today.</p>
+<p>Caps are nominal. A <code>Supplier::PublicCard</code> with the same members isn&#39;t a <code>Customer::PublicCard</code>. That is useful when identical shapes have different meanings. When I actually want interchangeable implementations, I reach for a role or an adapter.</p>
+<h2 id="what-okkama-wont-let-the-cap-do">What Okkama won&#39;t let the cap do</h2>
+<p>A cap member takes no arguments. That keeps the call site simple: it describes a value the object can present, not an operation parameterized by the caller. If I want a price in a different currency or a balance at a particular date, I normally want an action or a separate adapter that takes those inputs.</p>
+<p>A cap is also not a successor action. Reading one is not a request for the owner to transition to a new state. It can construct values as part of a projection; what it doesn&#39;t expose is a successor transition on the owner.</p>
+<p>Finally, a cap body can read the owner&#39;s fields, but it has no <code>self</code> and cannot invoke the owner&#39;s actions. Here&#39;s a tempting shortcut that doesn&#39;t work:</p>
+<pre class="okkama"><code><span class="article-token-keyword">object</span> Customer {
+    <span class="article-token-keyword">has</span> given, family <span class="article-token-keyword">is</span> <span class="article-token-keyword">string</span>;
+
+    Customer(:given, :family);
+
+    full_name() <span class="article-token-keyword">is</span> <span class="article-token-keyword">string</span> {
+        given + <span class="article-token-string">&quot; &quot;</span> + family;
+    }
+
+    <span class="article-token-keyword">cap</span> Card {
+        name <span class="article-token-keyword">is</span> <span class="article-token-keyword">string</span> {
+            <span class="article-token-comment">// Compile-time error.</span>
+            <span class="article-token-keyword">self</span>.full_name();
+        }
+    }
+}</code></pre>
+<p>Why forbid even a harmless-looking call? Because if a cap could freely call the owner&#39;s actions, there would be little in the language to distinguish it from a general-purpose method. That restriction has a cost: sometimes a real piece of logic, like assembling a name, belongs in both an action and a cap.</p>
+<pre class="okkama"><code><span class="article-token-keyword">object</span> PersonalName {
+    <span class="article-token-keyword">has</span> given, family <span class="article-token-keyword">is</span> <span class="article-token-keyword">string</span>;
+
+    PersonalName(:given, :family);
+
+    full() <span class="article-token-keyword">is</span> <span class="article-token-keyword">string</span> {
+        given + <span class="article-token-string">&quot; &quot;</span> + family;
+    }
+}
+
+<span class="article-token-keyword">object</span> Customer {
+    <span class="article-token-keyword">has</span> name <span class="article-token-keyword">is</span> PersonalName;
+
+    Customer(:name);
+
+    greeting() <span class="article-token-keyword">is</span> <span class="article-token-keyword">string</span> {
+        <span class="article-token-string">&quot;Hello, &quot;</span> + name.full();
+    }
+
+    <span class="article-token-keyword">cap</span> Card {
+        full_name <span class="article-token-keyword">is</span> <span class="article-token-keyword">string</span> {
+            name.full();
+        }
+    }
+}</code></pre>
+<p>Sometimes giving a <code>PersonalName</code> object responsibility for formatting makes the model clearer. Sometimes a helper object would just be ceremony. That is a trade-off, not a rule that composition always produces the better design.</p>
+<h2 id="read-only-isnt-pure">Read-only isn&#39;t pure</h2>
+<p>There is a difference between not calling actions on the owner and not calling actions at all. In the previous example, <code>name.full()</code> calls an action on an object stored in an owner&#39;s field. A dependency reached that way could log, do I/O, fail, or return a different value on the next call. The cap doesn&#39;t make it pure or cheap. Here is a deliberately noisy stand-in for a pricing dependency:</p>
+<pre class="okkama"><code><span class="article-token-keyword">object</span> PricingService {
+    PricingService();
+
+    current(symbol <span class="article-token-keyword">is</span> <span class="article-token-keyword">string</span>) <span class="article-token-keyword">is</span> <span class="article-token-keyword">int</span> {
+        Stdout().writeln(<span class="article-token-string">&quot;lookup&quot;</span>);
+        <span class="article-token-keyword">if</span> symbol == <span class="article-token-string">&quot;ACME&quot;</span>: 100 <span class="article-token-keyword">else</span>: 0;
+    }
+}</code></pre>
+<pre class="okkama"><code><span class="article-token-keyword">object</span> Instrument {
+    <span class="article-token-keyword">has</span> symbol <span class="article-token-keyword">is</span> <span class="article-token-keyword">string</span>;
+    <span class="article-token-keyword">has</span> pricing <span class="article-token-keyword">is</span> PricingService;
+
+    Instrument(:symbol, :pricing);
+
+    <span class="article-token-keyword">cap</span> Quote {
+        instrument <span class="article-token-keyword">is</span> <span class="article-token-keyword">string</span> {
+            symbol;
+        }
+
+        price <span class="article-token-keyword">is</span> <span class="article-token-keyword">int</span> {
+            pricing.current(symbol);
+        }
+    }
+}</code></pre>
+<p>With <code>let quote = Instrument(symbol: &quot;ACME&quot;, pricing: PricingService())::Quote;</code>, reading <code>quote::price</code> twice prints <code>lookup</code> twice. In a real design I would fetch the quote in an action and let the view read an already available value. That is why our style guide recommends simple scalar views and leaving substantial work to actions. It's design advice, not a rule the compiler enforces.</p>
+<p>The other limit is transitive. If <code>Customer::Card</code> exposes a member of type <code>Contact</code>, the reader can use the exposed contact&#39;s public actions. The card hasn&#39;t handed out the customer&#39;s actions directly, but it has handed out another object interface.</p>
+<pre class="okkama"><code><span class="article-token-keyword">object</span> Customer {
+    <span class="article-token-keyword">has</span> contact <span class="article-token-keyword">is</span> Contact;
+
+    Customer(:contact);
+
+    <span class="article-token-keyword">cap</span> Card {
+        details <span class="article-token-keyword">is</span> Contact {
+            contact;
+        }
+    }
+}</code></pre>
+<p>If all the caller needs is to read the contact, expose <code>Contact::Details</code> instead:</p>
+<pre class="okkama"><code><span class="article-token-keyword">object</span> Customer {
+    <span class="article-token-keyword">has</span> contact <span class="article-token-keyword">is</span> Contact;
+
+    Customer(:contact);
+
+    <span class="article-token-keyword">cap</span> Card {
+        details <span class="article-token-keyword">is</span> Contact::Details {
+            contact::Details;
+        }
+    }
+}</code></pre>
+<p>The compiler keeps the immediate interface narrow. It cannot decide how much of the object graph you ought to expose.</p>
+<h2 id="what-youre-paying-for">What you&#39;re paying for</h2>
+<p>The guarantee is deliberately small: a cap is a named, statically checked read-only view. A caller with that view can read the declared members, not call the owner&#39;s actions through it. The body has no <code>self</code>, and caps themselves do not define equality. A missing member or an incompatible type can be caught when the dependent code is checked.</p>
+<p>The language cannot tell whether your view is well designed. You can mirror every field in an account, call the result <code>State</code>, and let every caller reinvent the withdrawal policy. You&#39;ve recreated the getter problem with nicer syntax. Likewise, if <code>amount is int</code> used to mean cents and now means dollars, your caller is broken even though the type checker is satisfied. Choose names that carry the units and test the meanings you promise.</p>
+<p>Nor is a cap an authorization rule. If you hand a consumer the owner, or a second view containing sensitive data, the existence of a narrower cap will not undo that. Read-only is about the interface, not automatic confidentiality.</p>
+<h2 id="when-id-use-one">When I&#39;d use one</h2>
+<p>I use a cap when a caller genuinely needs to observe the object but shouldn&#39;t have to depend on its behavior or storage layout. Rendering an account summary, preparing an export, and handing a serializer just the data it needs are good examples. I use an action for a domain decision like whether a withdrawal is allowed. A role is useful when the caller does need behavior, but only a particular subset of it.</p>
+<p>A cap doesn&#39;t have to replace a <a href="https://martinfowler.com/eaaCatalog/dataTransferObject.html">DTO</a>. If a message needs to outlive the object or cross a network, it still needs its own schema and compatibility rules. The adapter can read the cap and build that message. The same applies to persistence: a screen-ready summary might not contain everything you need to reconstruct an object.</p>
+<p>Two years from now, I want to be able to open a formatter and understand its relationship to the domain without asking whoever originally wrote it. <code>format(card is Customer::Card)</code> tells me that relationship in the signature. More importantly, it makes the distinction real when someone changes the code. That&#39;s what we wanted from caps: not a new theory of objects, just a useful boundary that the language can help us keep.</p>
+<h2 id="further-reading">Further reading</h2>
+<ul>
+<li><a href="https://github.com/Okkama-lang/okkama/blob/v0.6.11/docs/agents/language.md#313-caps">Okkama Language Reference: Caps</a></li>
+<li><a href="https://github.com/Okkama-lang/okkama/blob/v0.6.11/docs/agents/style.md#15-when-callers-must-see-parts-grant-a-cap-review">Okkama Style Guide: When callers must see parts, grant a cap</a></li>
+<li><a href="/articles/okkama-caps/">Beyond Getters: Separating an Object from Its Representation</a></li>
+<li><a href="https://doi.org/10.1145/361598.361623">David Parnas, On the Criteria To Be Used in Decomposing Systems into Modules</a></li>
+<li><a href="https://alistair.cockburn.us/hexagonal-architecture/">Alistair Cockburn, Hexagonal Architecture</a></li>
+<li><a href="https://martinfowler.com/eaaCatalog/dataTransferObject.html">Martin Fowler, Data Transfer Object</a></li>
+</ul>
+</div></article></main>
+<footer class="footer"><div class="shell footer-inner"><a class="brand" href="/" aria-label="Okkama, home"><span class="brand-mark" aria-hidden="true">0&lt;</span><span>okkama<span class="brand-dot">.</span></span></a><p>Objects. Roles. Explicit transitions.</p><div><a href="/docs/">Docs</a><a href="/articles/">Articles</a><a href="https://github.com/Okkama-lang/okkama">GitHub</a></div></div></footer>
+</body></html>

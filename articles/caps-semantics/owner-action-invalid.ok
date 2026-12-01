@@ -1,0 +1,21 @@
+module caps_owner_action;
+object Customer {
+    has given, family is string;
+
+    Customer(:given, :family);
+
+    full_name() is string {
+        given + " " + family;
+    }
+
+    cap Card {
+        name is string {
+            // Compile-time error.
+            self.full_name();
+        }
+    }
+}
+main() is int {
+
+0;
+}
