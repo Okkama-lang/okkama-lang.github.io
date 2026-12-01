@@ -1,0 +1,32 @@
+module caps_before;
+import "io/stdout" take Stdout;
+object Customer {
+    has given, family is string;
+    has email is string;
+
+    Customer(:given, :family, :email);
+
+    cap Card {
+        full_name is string {
+            given + " " + family;
+        }
+
+        email_address is string {
+            email;
+        }
+    }
+}
+main() is int {
+let customer = Customer(
+    given: "Ada",
+    family: "Lovelace",
+    email: "ada@example.com"
+);
+
+let card is Customer::Card = customer::Card;
+
+Stdout().writeln(card::full_name);
+Stdout().writeln(card::email_address);
+
+0;
+}

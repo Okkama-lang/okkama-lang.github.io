@@ -1,0 +1,35 @@
+module caps_consumer_action;
+object Customer {
+    has given, family, email is string;
+
+    Customer(:given, :family, :email);
+
+    send_notification(message is string) is bool {
+        // Notification delivery.
+        true;
+    }
+
+    cap Card {
+        full_name is string {
+            given + " " + family;
+        }
+
+        email_address is string {
+            email;
+        }
+    }
+}
+object CustomerFormatter {
+    CustomerFormatter();
+
+    format(card is Customer::Card) is string {
+    // Compile-time error.
+    card.send_notification("Hello");
+
+    card::full_name;
+}
+}
+main() is int {
+
+0;
+}

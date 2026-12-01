@@ -1,0 +1,41 @@
+module caps_after;
+import "io/stdout" take Stdout;
+object Contact {
+    has name, email is string;
+
+    Contact(:name, :email);
+
+    cap Details {
+        full_name is string {
+            name;
+        }
+
+        email_address is string {
+            email;
+        }
+    }
+}
+
+object Customer {
+    has contact is Contact;
+
+    Customer(:contact);
+
+    cap Card {
+        full_name is string {
+            contact::Details::full_name;
+        }
+
+        email_address is string {
+            contact::Details::email_address;
+        }
+    }
+}
+main() is int {
+let customer = Customer(contact: Contact(name: "Ada Lovelace", email: "ada@example.com"));
+let card is Customer::Card = customer::Card;
+Stdout().writeln(card::full_name);
+Stdout().writeln(card::email_address);
+
+0;
+}
