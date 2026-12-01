@@ -20,3 +20,24 @@ python3 scripts/build-book.py ../okkama-book-source --tag v0.6.2
 ```
 
 When moving to a new release, update the Quickstart links and version labels, rebuild the book, and verify each downloadable example against the new tagged release. The prepared examples are under `examples/quickstart/`. The working example must print all three states; the two intentionally rejected examples must exit non-zero and report the documented diagnostic.
+
+## Articles
+
+Articles are served as static HTML from `/articles/`. To edit the caps article,
+modify `articles/okkama-caps/article.md` (not the generated `index.html`), then
+regenerate the article and its listing with Python 3 and Pandoc:
+
+```sh
+python3 scripts/build-articles.py
+```
+
+The two downloadable Okkama examples are standalone. Check that they print
+the same summary and both pass their contract test:
+
+```sh
+for example in articles/okkama-caps/account-{before,after}.ok; do
+  okkama check "$example" &&
+  okkama run "$example" &&
+  okkama -t "$example" || exit 1
+done
+```

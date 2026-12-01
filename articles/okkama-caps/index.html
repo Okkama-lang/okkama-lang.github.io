@@ -1,0 +1,668 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="How a bank account can expose meaningful values without exposing its internal model, and how Okkama makes that boundary explicit.">
+<title>Beyond Getters: Separating an Object from Its Representation · Okkama</title>
+<link rel="canonical" href="https://okkama-lang.github.io/articles/okkama-caps/"><link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/docs/reader.css"><link rel="stylesheet" href="/articles/articles.css">
+<script defer src="/app.js"></script>
+</head><body class="docs-body">
+<a class="skip-link" href="#content">Skip to content</a>
+<header class="header"><div class="shell header-inner">
+<a class="brand" href="/" aria-label="Okkama, home"><span class="brand-mark" aria-hidden="true">0&lt;</span><span>okkama<span class="brand-dot">.</span></span></a>
+<button class="menu-toggle" type="button" aria-expanded="false" aria-controls="navigation" aria-label="Open menu"><span></span><span></span></button>
+<nav class="nav" id="navigation" aria-label="Main navigation"><a href="/start/">Try Okkama</a><a href="/playground/">Playground</a><a href="/tutorial/">Tutorial</a><a href="/docs/">Docs</a><a href="/articles/" aria-current="true">Articles</a><a href="/man/">Standard library</a><a class="nav-github" href="https://github.com/Okkama-lang/okkama">GitHub</a></nav></div></header>
+<main class="docs-reader article-reader" id="content">
+<aside><nav class="docs-side" aria-label="On this page"><strong>On this page</strong><ol><li><a href="#the-problem-with-invisible-implementation-details">1. The problem with invisible implementation details</a></li><li><a href="#a-problem-older-than-modern-object-oriented-programming">2. A problem older than modern object-oriented programming</a></li><li><a href="#one-problem-five-approaches">3. One problem, five approaches</a></li><li><a href="#a-necessary-distinction-this-is-not-automatically-active-record">4. A necessary distinction: this is not automatically Active Record</a></li><li><a href="#okkama-making-observation-explicit">5. Okkama: making observation explicit</a></li><li><a href="#the-cap-is-a-contract-not-a-field-list">6. The cap is a contract, not a field list</a></li><li><a href="#refactoring-the-internal-model">7. Refactoring the internal model</a></li><li><a href="#testing-the-observational-contract">8. Testing the observational contract</a></li><li><a href="#multiple-representations-of-the-same-object">9. Multiple representations of the same object</a></li><li><a href="#why-caps-are-not-just-syntactic-sugar-for-getters">10. Why caps are not just syntactic sugar for getters</a></li><li><a href="#caps-dtos-and-persistence-can-coexist">11. Caps, DTOs, and persistence can coexist</a></li><li><a href="#when-not-to-use-a-cap">12. When not to use a cap</a></li><li><a href="#comparing-the-approaches">13. Comparing the approaches</a></li><li><a href="#conclusion-encapsulation-is-not-secrecy">14. Conclusion: encapsulation is not secrecy</a></li><li><a href="#references-and-further-reading">References and further reading</a></li></ol></nav></aside>
+<article><header class="docs-bookhead"><p class="docs-kicker"><a href="/articles/">ARTICLES</a> / LANGUAGE DESIGN</p>
+<h1>Beyond Getters: Separating an Object from Its Representation</h1><p class="docs-lead">Information hiding, Elegant Objects, and explicit public views in Okkama</p>
+<div class="docs-meta article-downloads"><a href="account-before.ok" download>Before refactor (.ok)</a><a href="account-after.ok" download>After refactor (.ok)</a></div>
+</header><div class="docs-prose">
+<h2 id="the-problem-with-invisible-implementation-details">1. The problem with invisible implementation details</h2>
+<p>Consider a seemingly innocent piece of Java code:</p>
+<pre class="java"><code><span class="article-token-keyword">public</span> <span class="article-token-keyword">final</span> <span class="article-token-keyword">class</span> Account {
+    <span class="article-token-keyword">private</span> <span class="article-token-keyword">final</span> <span class="article-token-keyword">long</span> balance;
+    <span class="article-token-keyword">private</span> <span class="article-token-keyword">final</span> <span class="article-token-keyword">long</span> reserved;
+    <span class="article-token-keyword">public</span> Account(<span class="article-token-keyword">long</span> balance, <span class="article-token-keyword">long</span> reserved) {
+        this.balance = balance;
+        this.reserved = reserved;
+    }
+    <span class="article-token-keyword">public</span> <span class="article-token-keyword">long</span> getBalance() {
+        <span class="article-token-keyword">return</span> balance;
+    }
+    <span class="article-token-keyword">public</span> <span class="article-token-keyword">long</span> getReserved() {
+        <span class="article-token-keyword">return</span> reserved;
+    }
+}</code></pre>
+<p>The fields are private. The object is immutable. Its internal state cannot be modified directly. By conventional standards, this looks like encapsulation. Yet a client can do this:</p>
+<pre class="java"><code><span class="article-token-keyword">long</span> available = account.getBalance() - account.getReserved();
+<span class="article-token-keyword">boolean</span> authorized = available &gt;= paymentAmount;</code></pre>
+<p>The client now knows something about the internal model of an account: available funds are represented as the difference between two quantities. Suppose that tomorrow we introduce multiple categories of reservations, a credit facility, pending settlements, or an independently maintained available balance.</p>
+<p>The object can change its implementation, but the assumptions made by its clients remain. The fields were private. The representation was not. This distinction is fundamental to object-oriented design, and it predates most contemporary discussions about object-oriented programming by several decades.</p>
+<p>In this article, we will revisit that distinction, examine the position advocated by Elegant Objects, and introduce a mechanism in the Okkama programming language called a <em>cap</em>: a named, read-only projection of an object that separates its observable representation from its internal organization.</p>
+<p>The central question is not whether objects should expose information. It is whether exposing information necessarily means exposing implementation.</p>
+<h2 id="a-problem-older-than-modern-object-oriented-programming">2. A problem older than modern object-oriented programming</h2>
+<p>The origins of this discussion are neither Java nor the contemporary debate about getters and setters. They can be traced back to some of the foundations of software engineering.</p>
+<h3 id="david-parnas-and-information-hiding">1972 — David Parnas and information hiding</h3>
+<p>In his paper <a href="https://doi.org/10.1145/361598.361623">On the Criteria To Be Used in Decomposing Systems into Modules</a>, David Parnas challenged the conventional approach to modular decomposition. Rather than organizing modules primarily around the steps of an algorithm, he proposed organizing them around design decisions that might change.</p>
+<p>A module should conceal such a decision from the rest of the system. For example, a module responsible for storing a collection should not require its clients to know whether the collection is implemented using an array, a linked structure, or another representation.</p>
+<p>The important property is not that the implementation is inaccessible. It is that other components do not depend on it. This is the essence of information hiding. Applied to our account example, the question is not whether <code>balance</code> and <code>reserved</code> are declared private.</p>
+<p>The question is whether their relationship has become somebody else’s responsibility.</p>
+<h3 id="barbara-liskov-and-abstract-data-types">1974 — Barbara Liskov and abstract data types</h3>
+<p>Two years later, Barbara Liskov and Stephen Zilles published <a href="https://doi.org/10.1145/800233.807045">Programming with Abstract Data Types</a>. Their work established an approach in which programmers define abstractions in terms of their operations rather than their underlying representations.</p>
+<p>A stack, for example, is understood through its operations. Whether it is implemented using an array or a linked list is a separate concern. The abstraction must remain meaningful when its representation changes.</p>
+<p>This idea is particularly important because it demonstrates that information hiding does not require objects to behave exclusively through commands. A stack can report whether it is empty. A collection can report its size.</p>
+<p>A monetary value can participate in a comparison. Providing information and preserving abstraction are not contradictory goals.</p>
+<h3 id="from-abstraction-to-object-thinking">From abstraction to object thinking</h3>
+<p>Later object-oriented design traditions put increasing emphasis on responsibilities, collaboration, and the distribution of behavior among objects. The responsibility-driven design approach developed by Rebecca Wirfs-Brock and her colleagues encouraged developers to think about what objects are responsible for rather than treating them primarily as collections of attributes.</p>
+<p>David West’s <em>Object Thinking</em>, published in 2004, further explored the conceptual distinction between behavioral objects and conventional data-centric software structures. The principle commonly known as <em>Tell, Don’t Ask</em> expresses a related idea: when an object possesses the information required to make a domain decision, the decision should generally belong to that object.</p>
+<p>However, it is not necessary to interpret this principle as a prohibition against all queries. In his 2013 article <a href="https://martinfowler.com/bliki/TellDontAsk.html">Tell Don’t Ask</a>, Martin Fowler explicitly warns that eliminating queries indiscriminately can produce unnecessarily convoluted designs.</p>
+<p>This tension is where the modern discussion becomes interesting.</p>
+<h3 id="elegant-objects">Elegant Objects</h3>
+<p>In his 2014 article <a href="https://www.yegor256.com/2014/09/16/getters-and-setters-are-evil.html">Getters/Setters. Evil. Period.</a>, Yegor Bugayenko presents a considerably stricter position against accessors.</p>
+<p>His subsequent <em>Elegant Objects</em> books organize this and other ideas into a coherent design philosophy. Many of its central concerns have recognizable historical precedents:</p>
+<div class="article-table" role="region" aria-label="Comparison table" tabindex="0"><table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Principle</th>
+<th>Earlier intellectual tradition</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Concealing implementation decisions</td>
+<td>Information hiding</td>
+</tr>
+<tr class="even">
+<td>Defining abstractions through operations</td>
+<td>Abstract data types</td>
+</tr>
+<tr class="odd">
+<td>Objects as collaborating entities</td>
+<td>Object thinking</td>
+</tr>
+<tr class="even">
+<td>Assigning behavior to the responsible object</td>
+<td>Responsibility-driven design</td>
+</tr>
+<tr class="odd">
+<td>Avoiding external manipulation of state</td>
+<td>Encapsulation</td>
+</tr>
+<tr class="even">
+<td>Preferring composition over inheritance</td>
+<td>Object-oriented design patterns</td>
+</tr>
+</tbody>
+</table></div>
+<p>Elegant Objects is valuable as a synthesis and a disciplined interpretation of these principles. But it should not be understood as the historical origin of them. Nor should the rejection of conventional getters be confused with the rejection of all observable information.</p>
+<p>The latter distinction deserves more attention.</p>
+<h2 id="one-problem-five-approaches">3. One problem, five approaches</h2>
+<p>Let us return to the bank account. We need to support three operations:</p>
+<ul>
+<li>Determine whether a payment can be authorized.</li>
+<li>Display accounting and available balances to an account holder.</li>
+<li>Provide account information to an external reporting system.</li>
+</ul>
+<p>For simplicity, all monetary amounts are expressed as integer minor units in a single currency. The example omits concurrency, transaction isolation, overdraft policies, and other requirements of a production banking system.</p>
+<p>These requirements deliberately combine behavior with legitimate information access. A design that supports authorization but cannot expose a balance is incomplete. A design that exposes balances but delegates every business decision to its clients is equally unsatisfactory.</p>
+<h3 id="approach-1-an-object-with-getters">Approach 1: An object with getters</h3>
+<p>We have already seen the simplest implementation:</p>
+<pre class="java"><code><span class="article-token-keyword">public</span> <span class="article-token-keyword">final</span> <span class="article-token-keyword">class</span> Account {
+    <span class="article-token-keyword">private</span> <span class="article-token-keyword">final</span> <span class="article-token-keyword">long</span> balance;
+    <span class="article-token-keyword">private</span> <span class="article-token-keyword">final</span> <span class="article-token-keyword">long</span> reserved;
+    <span class="article-token-keyword">public</span> Account(<span class="article-token-keyword">long</span> balance, <span class="article-token-keyword">long</span> reserved) {
+        this.balance = balance;
+        this.reserved = reserved;
+    }
+    <span class="article-token-keyword">public</span> <span class="article-token-keyword">long</span> getBalance() {
+        <span class="article-token-keyword">return</span> balance;
+    }
+    <span class="article-token-keyword">public</span> <span class="article-token-keyword">long</span> getReserved() {
+        <span class="article-token-keyword">return</span> reserved;
+    }
+}</code></pre>
+<p>The client calculates available funds:</p>
+<pre class="java"><code><span class="article-token-keyword">long</span> available = account.getBalance() - account.getReserved();</code></pre>
+<p>The advantage is simplicity. The disadvantage is that clients can become responsible for interpreting the internal state of the account. Implementation knowledge escapes the object and is duplicated across its consumers.</p>
+<p>Nevertheless, getters are not inherently incapable of abstraction. A well-designed getter such as <code>getAvailableBalance()</code> could compute its result without exposing the underlying fields. The problem is not the <code>get</code> prefix.</p>
+<p>It is the accidental transformation of implementation details into public contracts.</p>
+<h3 id="approach-2-data-transfer-objects">Approach 2: Data Transfer Objects</h3>
+<p>Another option is to separate the data from the object entirely:</p>
+<pre class="java"><code><span class="article-token-keyword">public</span> <span class="article-token-keyword">record</span> AccountData(<span class="article-token-keyword">long</span> balance, <span class="article-token-keyword">long</span> reserved) {
+}</code></pre>
+<p>A service performs the calculation:</p>
+<pre class="java"><code><span class="article-token-keyword">public</span> <span class="article-token-keyword">final</span> <span class="article-token-keyword">class</span> PaymentPolicy {
+    <span class="article-token-keyword">public</span> <span class="article-token-keyword">boolean</span> permits(AccountData account, <span class="article-token-keyword">long</span> amount) {
+        <span class="article-token-keyword">return</span> amount &gt; <span class="article-token-number">0</span> &amp;&amp; account.balance() - account.reserved() &gt;= amount;
+    }
+}</code></pre>
+<p>This can be a perfectly legitimate architecture. Data-oriented designs have advantages, particularly when dealing with serialization, message processing, batch transformations, and explicit application boundaries.</p>
+<p>However, moving the data into a separate record does not automatically solve the representation problem. The policy still depends on the meaning and relationship of <code>balance</code> and <code>reserved</code>. A better transfer model might be:</p>
+<pre class="java"><code><span class="article-token-keyword">public</span> <span class="article-token-keyword">record</span> AccountSummary(<span class="article-token-keyword">long</span> balance, <span class="article-token-keyword">long</span> available) {
+}</code></pre>
+<p>Here the transfer schema no longer has to match the internal account model. This distinction matters. A DTO can be either a careless copy of internal state or a deliberately designed external contract.</p>
+<p>Only the former necessarily creates representation coupling. Furthermore, the original <a href="https://martinfowler.com/eaaCatalog/dataTransferObject.html">Data Transfer Object</a> pattern described by Fowler addresses communication across process boundaries, particularly the cost of remote calls.</p>
+<p>The contemporary use of the term is broader. A passive in-memory record is not automatically an instance of that original architectural pattern.</p>
+<h3 id="approach-3-a-behavioral-object">Approach 3: A behavioral object</h3>
+<p>Instead of making clients interpret the data, we can make authorization a responsibility of the account:</p>
+<pre class="java"><code><span class="article-token-keyword">public</span> <span class="article-token-keyword">final</span> <span class="article-token-keyword">class</span> Account {
+    <span class="article-token-keyword">private</span> <span class="article-token-keyword">final</span> <span class="article-token-keyword">long</span> balance;
+    <span class="article-token-keyword">private</span> <span class="article-token-keyword">final</span> <span class="article-token-keyword">long</span> reserved;
+    <span class="article-token-keyword">public</span> Account(<span class="article-token-keyword">long</span> balance, <span class="article-token-keyword">long</span> reserved) {
+        this.balance = balance;
+        this.reserved = reserved;
+    }
+    <span class="article-token-keyword">public</span> <span class="article-token-keyword">boolean</span> permits(<span class="article-token-keyword">long</span> amount) {
+        <span class="article-token-keyword">return</span> amount &gt; <span class="article-token-number">0</span> &amp;&amp; balance - reserved &gt;= amount;
+    }
+    <span class="article-token-keyword">public</span> <span class="article-token-keyword">long</span> balance() {
+        <span class="article-token-keyword">return</span> balance;
+    }
+    <span class="article-token-keyword">public</span> <span class="article-token-keyword">long</span> available() {
+        <span class="article-token-keyword">return</span> balance - reserved;
+    }
+}</code></pre>
+<p>Authorization becomes:</p>
+<pre class="java"><code><span class="article-token-keyword">if</span> (account.permits(paymentAmount)) {
+    <span class="article-token-comment">// Continue payment processing.</span>
+}</code></pre>
+<p>The account owns the decision. It also answers legitimate questions about its observable state. The client no longer needs to know whether the available amount is calculated, cached, or represented independently.</p>
+<p>This is already a substantial improvement. It also demonstrates that conventional object-oriented languages can provide representation independence without introducing any new language feature. Okkama does not claim otherwise.</p>
+<p>However, this design leaves two different categories of public access within the same method namespace:</p>
+<ul>
+<li>Operations expressing domain behavior.</li>
+<li>Projections describing observable state.</li>
+</ul>
+<p>For a small object, this is rarely a serious problem. As the object grows, its public interface may accumulate methods intended for unrelated consumers: user interfaces, persistence adapters, audit systems, reporting tools, and domain collaborators.</p>
+<p>The distinction between what an object does and how it may be observed remains implicit.</p>
+<h3 id="approach-4-an-elegant-objects-interpretation">Approach 4: An Elegant Objects interpretation</h3>
+<p>A stricter behavioral interpretation might move the amount, balance, and payment request into their own abstractions. For the display requirement, an object could interact with a destination:</p>
+<pre class="java"><code><span class="article-token-keyword">public</span> <span class="article-token-keyword">interface</span> AccountDisplay {
+    <span class="article-token-keyword">void</span> show(<span class="article-token-keyword">long</span> balance, <span class="article-token-keyword">long</span> available);
+}</code></pre>
+<pre class="java"><code><span class="article-token-keyword">public</span> <span class="article-token-keyword">final</span> <span class="article-token-keyword">class</span> Account {
+    <span class="article-token-keyword">private</span> <span class="article-token-keyword">final</span> <span class="article-token-keyword">long</span> balance;
+    <span class="article-token-keyword">private</span> <span class="article-token-keyword">final</span> <span class="article-token-keyword">long</span> reserved;
+    <span class="article-token-keyword">public</span> Account(<span class="article-token-keyword">long</span> balance, <span class="article-token-keyword">long</span> reserved) {
+        this.balance = balance;
+        this.reserved = reserved;
+    }
+    <span class="article-token-keyword">public</span> <span class="article-token-keyword">boolean</span> permits(<span class="article-token-keyword">long</span> amount) {
+        <span class="article-token-keyword">return</span> amount &gt; <span class="article-token-number">0</span> &amp;&amp; balance - reserved &gt;= amount;
+    }
+    <span class="article-token-keyword">public</span> <span class="article-token-keyword">void</span> displayOn(AccountDisplay display) {
+        display.show(balance, balance - reserved);
+    }
+}</code></pre>
+<p>The caller tells the account to perform an operation:</p>
+<pre class="java"><code>account.displayOn(screen);</code></pre>
+<p>No individual getter is required. The account remains responsible for interpreting its own representation. This example is one possible application of Elegant Objects principles, not a claim that the philosophy mandates this exact implementation.</p>
+<p>The design has a genuine advantage: knowledge of how balances are derived remains inside the account. But there is also a trade-off. The account must now know a display-oriented abstraction. Additional consumers might motivate further collaboration interfaces:</p>
+<pre class="java"><code>account.displayOn(screen);
+account.describeTo(report);
+account.writeTo(exporter);</code></pre>
+<p>These interfaces can be generalized, composed, or kept entirely outside the account through other object designs. Nevertheless, a strict rejection of observational access can encourage developers to express otherwise straightforward information exchange as behavior.</p>
+<p>Sometimes that behavior is meaningful. Sometimes it is merely a mechanism for transferring two integers without calling them getters. The question is whether a programming language can express such observational access directly without making it indistinguishable from the object’s behavioral interface.</p>
+<h2 id="a-necessary-distinction-this-is-not-automatically-active-record">4. A necessary distinction: this is not automatically Active Record</h2>
+<p>Before introducing caps, it is worth clarifying a common architectural confusion. An object that contains both data and behavior is not necessarily an Active Record. Neither is an object that knows how to present itself.</p>
+<p>Martin Fowler defines <a href="https://martinfowler.com/eaaCatalog/activeRecord.html">Active Record</a> as a persistence pattern in which an object represents database data and takes responsibility for its own database access, alongside domain behavior.</p>
+<p>For example:</p>
+<pre class="java"><code>account.save();
+account.delete();</code></pre>
+<p>An API such as this may indicate Active Record when the account itself encapsulates persistence operations associated with its database representation. In contrast:</p>
+<pre class="java"><code>account.displayOn(screen);</code></pre>
+<p>is not Active Record merely because the account participates in its own presentation. These are separate architectural dimensions.</p>
+<div class="article-table" role="region" aria-label="Comparison table" tabindex="0"><table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Pattern or concept</th>
+<th>Primary responsibility</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>DTO</td>
+<td>Transferring information across a boundary</td>
+</tr>
+<tr class="even">
+<td>Value Object</td>
+<td>Representing a concept through its value</td>
+</tr>
+<tr class="odd">
+<td>Domain Model</td>
+<td>Expressing domain concepts and behavior</td>
+</tr>
+<tr class="even">
+<td>Active Record</td>
+<td>Combining domain objects with their persistence access</td>
+</tr>
+<tr class="odd">
+<td>Data Mapper</td>
+<td>Separating domain objects from database representation</td>
+</tr>
+<tr class="even">
+<td>Presenter</td>
+<td>Preparing information for presentation</td>
+</tr>
+<tr class="odd">
+<td>Cap</td>
+<td>Exposing a named observational contract</td>
+</tr>
+</tbody>
+</table></div>
+<p>An Elegant Objects implementation can use Active Record, but it does not logically require it. The risk is more general: when every possible interaction must become behavior belonging to the object, responsibilities unrelated to the object’s domain may gradually accumulate inside it.</p>
+<p>That is a responsibility-allocation problem, not necessarily an Active Record problem. For persistence-heavy systems, <a href="https://martinfowler.com/eaaCatalog/dataMapper.html">Data Mapper</a> provides an established alternative in which domain objects need not know the database schema or even the existence of a database.</p>
+<p>Caps address another part of the design space: how an object exposes selected information to its consumers. They are orthogonal to persistence architecture.</p>
+<h2 id="okkama-making-observation-explicit">5. Okkama: making observation explicit</h2>
+<p>Okkama is a statically typed object-oriented programming language built around immutable object fields, composition, explicit contracts, and the absence of class inheritance. Its object model distinguishes between an object’s behavior and a particular way of observing it.</p>
+<p>The fifth approach uses a language construct called a <em>cap</em>. A cap is not simply another naming convention for getters. It is a named, typed, read-only projection whose definition belongs to the object.</p>
+<p>Consider the following implementation:</p>
+<pre class="okkama"><code><span class="article-token-keyword">module</span> accounts;
+
+<span class="article-token-keyword">object</span> Account {
+    <span class="article-token-keyword">has</span> balance, reserved <span class="article-token-keyword">is</span> <span class="article-token-keyword">int</span>;
+
+    Account(:balance, :reserved);
+
+    permits(amount <span class="article-token-keyword">is</span> <span class="article-token-keyword">int</span>) <span class="article-token-keyword">is</span> <span class="article-token-keyword">bool</span> {
+        amount &gt; <span class="article-token-number">0</span> &amp;&amp; balance - reserved &gt;= amount;
+    }
+    <span class="article-token-keyword">cap</span> Summary {
+        balance <span class="article-token-keyword">is</span> <span class="article-token-keyword">int</span> {
+            balance;
+        }
+        available <span class="article-token-keyword">is</span> <span class="article-token-keyword">int</span> {
+            balance - reserved;
+        }
+    }
+}</code></pre>
+<p>The account provides two distinct interfaces. Its behavioral interface answers a domain question:</p>
+<pre class="okkama"><code>account.permits(<span class="article-token-number">2500</span>);</code></pre>
+<p>Its observational interface describes the information it chooses to expose:</p>
+<pre class="okkama"><code><span class="article-token-keyword">let</span> summary = account::Summary;</code></pre>
+<p>The projection has its own nominal type:</p>
+<pre class="okkama"><code><span class="article-token-keyword">let</span> summary <span class="article-token-keyword">is</span> Account::Summary = account::Summary;</code></pre>
+<p>Individual members are accessed using the cap access operator:</p>
+<pre class="okkama"><code>summary::balance;
+summary::available;</code></pre>
+<p>The distinction is visible in the syntax itself. <code>account.permits(2500)</code> invokes behavior. <code>account::Summary</code> acquires a view. <code>summary::available</code> observes information through that view.</p>
+<figure>
+<img src="diagram-20.svg" alt="Account’s private fields feed two public surfaces: the permits action and the Summary cap." />
+<figcaption aria-hidden="true">Account’s private fields feed two public surfaces: the permits action and the Summary cap.</figcaption>
+</figure>
+<p>Behavior and observation are separate public surfaces over the same private representation. The behavioral object is not replaced with a passive record. Nor is the observational requirement disguised as an unrelated behavioral operation.</p>
+<p>Both become explicit parts of the object model.</p>
+<h2 id="the-cap-is-a-contract-not-a-field-list">6. The cap is a contract, not a field list</h2>
+<p>A particularly important property of caps is that their members do not need to correspond directly to stored fields. Consider this definition again:</p>
+<pre class="okkama"><code><span class="article-token-keyword">cap</span> Summary {
+    balance <span class="article-token-keyword">is</span> <span class="article-token-keyword">int</span> {
+        balance;
+    }
+    available <span class="article-token-keyword">is</span> <span class="article-token-keyword">int</span> {
+        balance - reserved;
+    }
+}</code></pre>
+<p>The object has no field called <code>available</code>. Nevertheless, its public representation contains one. Conversely, the object has a field called <code>reserved</code>, but its public summary does not expose it. The correspondence between internal and external representations is deliberately incomplete.</p>
+<p>This is not an incidental property. It is the purpose of the construct. A cap describes a selected interpretation of an object, expressed in terms of information that consumers are permitted to observe.</p>
+<p>The internal model can be richer, simpler, differently organized, or entirely unrelated in structure to that interpretation.</p>
+<h3 id="passing-a-view-instead-of-an-object">Passing a view instead of an object</h3>
+<p>Consider a consumer responsible for producing a textual account summary:</p>
+<pre class="okkama"><code><span class="article-token-keyword">object</span> Statement {
+
+    Statement();
+
+    text(summary <span class="article-token-keyword">is</span> Account::Summary) <span class="article-token-keyword">is</span> <span class="article-token-keyword">string</span> {
+        <span class="article-token-string">"Balance: "</span> + summary::balance.<span class="article-token-keyword">string</span>() + <span class="article-token-string">", available: "</span> + summary::available.<span class="article-token-keyword">string</span>();
+    }
+}</code></pre>
+<p>The <code>Statement</code> object does not receive an account. It receives its summary.</p>
+<pre class="okkama"><code><span class="article-token-keyword">let</span> account = Account(balance: <span class="article-token-number">10000</span>, reserved: <span class="article-token-number">3000</span>);
+<span class="article-token-keyword">let</span> statement = Statement().text(account::Summary);</code></pre>
+<p>The consumer has no account reference through this parameter with which to invoke the account’s behavioral operations. Its dependency is narrower by construction. In Java, a comparable boundary could be implemented using a dedicated interface, an immutable projection record, or an adapter.</p>
+<p>In Okkama, the observational boundary is a native language concept, rather than a convention expressed through additional general-purpose classes.</p>
+<h2 id="refactoring-the-internal-model">7. Refactoring the internal model</h2>
+<p>An abstraction is only as useful as its ability to survive change. Let us change the representation of our account. Initially, we maintained two quantities:</p>
+<pre class="okkama"><code><span class="article-token-keyword">has</span> balance, reserved <span class="article-token-keyword">is</span> <span class="article-token-keyword">int</span>;</code></pre>
+<p>Available funds were derived from them:</p>
+<pre class="okkama"><code>balance - reserved;</code></pre>
+<p>Imagine that a new accounting subsystem delivers available funds and restricted funds separately. We decide to represent the account using those quantities instead. The complete object becomes:</p>
+<pre class="okkama"><code><span class="article-token-keyword">module</span> accounts;
+
+<span class="article-token-keyword">object</span> Account {
+    <span class="article-token-keyword">has</span> spendable, restricted <span class="article-token-keyword">is</span> <span class="article-token-keyword">int</span>;
+
+    Account(:spendable, :restricted);
+
+    permits(amount <span class="article-token-keyword">is</span> <span class="article-token-keyword">int</span>) <span class="article-token-keyword">is</span> <span class="article-token-keyword">bool</span> {
+        amount &gt; <span class="article-token-number">0</span> &amp;&amp; spendable &gt;= amount;
+    }
+    <span class="article-token-keyword">cap</span> Summary {
+        balance <span class="article-token-keyword">is</span> <span class="article-token-keyword">int</span> {
+            spendable + restricted;
+        }
+        available <span class="article-token-keyword">is</span> <span class="article-token-keyword">int</span> {
+            spendable;
+        }
+    }
+}</code></pre>
+<p>The representation has changed. The authorization logic has changed. The way we construct an account has changed. The public summary has not. Two different internal representations produce the same observable contract.</p>
+<p>The original consumer remains unchanged:</p>
+<pre class="okkama"><code><span class="article-token-keyword">object</span> Statement {
+
+    Statement();
+
+    text(summary <span class="article-token-keyword">is</span> Account::Summary) <span class="article-token-keyword">is</span> <span class="article-token-keyword">string</span> {
+        <span class="article-token-string">"Balance: "</span> + summary::balance.<span class="article-token-keyword">string</span>() + <span class="article-token-string">", available: "</span> + summary::available.<span class="article-token-keyword">string</span>();
+    }
+}</code></pre>
+<p>We only need to adjust the construction boundary:</p>
+<pre class="okkama"><code><span class="article-token-keyword">let</span> account = Account(spendable: <span class="article-token-number">7000</span>, restricted: <span class="article-token-number">3000</span>);
+<span class="article-token-keyword">let</span> statement = Statement().text(account::Summary);</code></pre>
+<p>The observable result remains:</p>
+<pre class="text"><code>Balance: 10000, available: 7000</code></pre>
+<p>This is a simple example of representation independence. Formally, the two internal representations are related by the following transformation:</p>
+<pre class="text"><code>spendable = balance − reserved
+restricted = reserved</code></pre>
+<p>The original projection is <code>P₁(b, r) = (b, b − r)</code>. The refactored projection is <code>P₂(s, r) = (s + r, s)</code>. Substituting the transformation gives:</p>
+<pre class="text"><code>P₂(b − r, r) = (b, b − r) = P₁(b, r)</code></pre>
+<p>Under the assumptions of our example, both implementations expose equivalent observable values.</p>
+<p>The contract is stable even though the implementation is not.</p>
+<h3 id="what-exactly-remains-compatible">What exactly remains compatible?</h3>
+<div class="article-table" role="region" aria-label="Comparison table" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>Component</th>
+<th>Changed?</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Internal fields</td>
+<td>Yes</td>
+</tr>
+<tr class="even">
+<td>Internal representation</td>
+<td>Yes</td>
+</tr>
+<tr class="odd">
+<td>Constructor parameters</td>
+<td>Yes</td>
+</tr>
+<tr class="even">
+<td>Authorization implementation</td>
+<td>Yes</td>
+</tr>
+<tr class="odd">
+<td>Authorization signature</td>
+<td>No</td>
+</tr>
+<tr class="even">
+<td>Cap name</td>
+<td>No</td>
+</tr>
+<tr class="odd">
+<td>Cap member names and types</td>
+<td>No</td>
+</tr>
+<tr class="even">
+<td>Cap member semantics</td>
+<td>No</td>
+</tr>
+<tr class="odd">
+<td>Consumers of the cap</td>
+<td>No</td>
+</tr>
+</tbody>
+</table></div>
+<p>This is an important qualification. Caps do not make every change to an object backward-compatible. A public constructor is also part of an object’s contract. Clients constructing the object directly must adapt if that constructor changes.</p>
+<p>In a larger system, construction can be isolated behind a stable factory, repository, or composition boundary. Caps protect consumers of the projection, not every conceivable consumer of the object.</p>
+<h2 id="testing-the-observational-contract">8. Testing the observational contract</h2>
+<p>The stability of a cap is not just a matter of retaining field names. Its semantics must also remain stable. A cap whose <code>balance</code> member suddenly changes from accounting balance to available balance is incompatible even if its name and type remain identical.</p>
+<p>A contract test makes that expectation explicit. For the refactored implementation:</p>
+<pre class="okkama"><code><span class="article-token-keyword">test</span> <span class="article-token-string">"account summary preserves accounting semantics"</span> {
+    <span class="article-token-keyword">let</span> account = Account(spendable: <span class="article-token-number">7000</span>, restricted: <span class="article-token-number">3000</span>);
+    <span class="article-token-keyword">let</span> summary = account::Summary;
+    <span class="article-token-keyword">test</span>.<span class="article-token-keyword">is</span>(summary::balance, <span class="article-token-number">10000</span>);
+    <span class="article-token-keyword">test</span>.<span class="article-token-keyword">is</span>(summary::available, <span class="article-token-number">7000</span>);
+    <span class="article-token-keyword">test</span>.ok(account.permits(<span class="article-token-number">7000</span>));
+    <span class="article-token-keyword">test</span>.ok(!account.permits(<span class="article-token-number">7001</span>));
+}</code></pre>
+<p>The construction fixture changes alongside the representation. The observable assertions remain the same. This is the appropriate level at which to test representation independence: not by asserting which fields exist, but by asserting what the public contract means.</p>
+<p>The type system can protect the shape of that contract. Tests and specifications must protect its meaning.</p>
+<h2 id="multiple-representations-of-the-same-object">9. Multiple representations of the same object</h2>
+<p>An object does not necessarily have one canonical public representation. Different consumers may need different information. A customer-facing interface may need the accounting balance and available funds.</p>
+<p>An administrative tool may also need to observe restricted funds. Okkama can express these views independently:</p>
+<pre class="okkama"><code><span class="article-token-keyword">object</span> Account {
+    <span class="article-token-keyword">has</span> spendable, restricted <span class="article-token-keyword">is</span> <span class="article-token-keyword">int</span>;
+
+    Account(:spendable, :restricted);
+
+    permits(amount <span class="article-token-keyword">is</span> <span class="article-token-keyword">int</span>) <span class="article-token-keyword">is</span> <span class="article-token-keyword">bool</span> {
+        amount &gt; <span class="article-token-number">0</span> &amp;&amp; spendable &gt;= amount;
+    }
+    <span class="article-token-keyword">cap</span> Summary {
+        balance <span class="article-token-keyword">is</span> <span class="article-token-keyword">int</span> {
+            spendable + restricted;
+        }
+        available <span class="article-token-keyword">is</span> <span class="article-token-keyword">int</span> {
+            spendable;
+        }
+    }
+    <span class="article-token-keyword">cap</span> Accounting {
+        posted <span class="article-token-keyword">is</span> <span class="article-token-keyword">int</span> {
+            spendable + restricted;
+        }
+        restricted <span class="article-token-keyword">is</span> <span class="article-token-keyword">int</span> {
+            restricted;
+        }
+    }
+}</code></pre>
+<p>The views have different types:</p>
+<pre class="okkama"><code><span class="article-token-keyword">let</span> summary <span class="article-token-keyword">is</span> Account::Summary = account::Summary;
+<span class="article-token-keyword">let</span> accounting <span class="article-token-keyword">is</span> Account::Accounting = account::Accounting;</code></pre>
+<p>A consumer of <code>Account::Summary</code> is not automatically a consumer of <code>Account::Accounting</code>.</p>
+<figure>
+<img src="diagram-33.svg" alt="One Account exposes two cap types: Summary for the customer dashboard and Accounting for the accounting service." />
+<figcaption aria-hidden="true">One Account exposes two cap types: Summary for the customer dashboard and Accounting for the accounting service.</figcaption>
+</figure>
+<p>This resembles the motivation behind the Interface Segregation Principle, applied specifically to observation. Instead of requiring every consumer to depend on the complete public object, we provide a smaller representation appropriate to its responsibilities.</p>
+<p>However, these views are not security policies. If a consumer possesses the original account object and its caps are accessible, the existence of separate cap types does not by itself establish authorization rules.</p>
+<p>The distinction is about the interface available through a given reference. Application-level access control remains a separate responsibility.</p>
+<h2 id="why-caps-are-not-just-syntactic-sugar-for-getters">10. Why caps are not just syntactic sugar for getters</h2>
+<p>An obvious objection is that most of this can be implemented in existing languages. That objection is correct. We can introduce a Java interface:</p>
+<pre class="java"><code><span class="article-token-keyword">public</span> <span class="article-token-keyword">interface</span> AccountSummary {
+    <span class="article-token-keyword">long</span> balance();
+    <span class="article-token-keyword">long</span> available();
+}</code></pre>
+<p>We can return a projection:</p>
+<pre class="java"><code>AccountSummary summary = account.summary();</code></pre>
+<p>We can implement the projection using a dedicated object, an immutable record, or an adapter. We can enforce conventions through code reviews and static analysis. None of the underlying abstraction principles requires Okkama.</p>
+<p>The interesting difference is what the language recognizes as a distinct construct. A conventional method is general-purpose. It may represent an observation, a computation, a command, resource acquisition, or an interaction with another object.</p>
+<p>A cap member has a narrower purpose. According to Okkama’s language reference and style guide:</p>
+<ul>
+<li>A cap is a named, typed, read-only view.</li>
+<li>Its members can derive values from the owner’s private state.</li>
+<li>A cap body has no <code>self</code> and cannot invoke the owner’s actions.</li>
+<li>The intended style is to expose scalar values already available or inexpensive to derive, leaving substantial work to actions.</li>
+<li>Caps do not define equality.</li>
+</ul>
+<p>The language reference specifies the construct and its restrictions. The style guide adds design discipline that is not necessarily enforced by the compiler. Okkama does not ban getter-like actions. This combination makes the intention more explicit than a general-purpose method or a naming convention.</p>
+<p>It also explains why caps should not replace ordinary actions. A cap is a deliberately restricted abstraction for a deliberately restricted problem.</p>
+<h2 id="caps-dtos-and-persistence-can-coexist">11. Caps, DTOs, and persistence can coexist</h2>
+<p>A cap does not eliminate the need for Data Transfer Objects. Suppose the account summary must cross a network boundary. We still need to decide:</p>
+<ul>
+<li>How the values are serialized.</li>
+<li>Which external schema is supported.</li>
+<li>How the schema is versioned.</li>
+<li>Which consumers are authorized to receive it.</li>
+<li>How compatibility with older clients is maintained.</li>
+</ul>
+<p>A cap gives us the observational input to that process. It does not, merely by existing, define a wire protocol.</p>
+<blockquote>
+<p>Domain object → typed cap → transport adapter / DTO → network consumer The same reasoning applies to persistence. An account can expose suitable information to a persistence adapter while leaving database communication outside its domain behavior.</p>
+</blockquote>
+<p>This architecture is compatible with Data Mapper. But a public observational cap should not automatically be treated as a complete persistence representation. A persistence mechanism may need additional internal information to reconstruct the object faithfully.</p>
+<p>The public representation, the domain representation, the database representation, and the transport representation are separate concerns. Sometimes their structures coincide. They should not be assumed to coincide by default.</p>
+<h2 id="when-not-to-use-a-cap">12. When not to use a cap</h2>
+<p>Caps introduce a useful distinction, but they also introduce another design decision. Used carelessly, they can recreate the exact problems they were intended to solve.</p>
+<h3 id="do-not-expose-implementation-details-under-another-name">Do not expose implementation details under another name</h3>
+<p>Consider:</p>
+<pre class="okkama"><code><span class="article-token-keyword">cap</span> Internals {
+    balance <span class="article-token-keyword">is</span> <span class="article-token-keyword">int</span> {
+        balance;
+    }
+    reserved <span class="article-token-keyword">is</span> <span class="article-token-keyword">int</span> {
+        reserved;
+    }
+}</code></pre>
+<p>If every caller acquires this cap and implements authorization independently, we have recovered the getter-based architecture from our first example. The syntax is different. The coupling is the same.</p>
+<p>A cap is valuable only when its contract is designed at the appropriate level of abstraction.</p>
+<h3 id="do-not-relocate-domain-decisions-into-consumers">Do not relocate domain decisions into consumers</h3>
+<p>An account’s available balance is legitimate information. But this does not mean authorization should be implemented as:</p>
+<pre class="okkama"><code><span class="article-token-keyword">let</span> permitted = account::Summary::available &gt;= amount;</code></pre>
+<p>The consumer might forget restrictions relating to the account status, transaction limits, or other authorization rules. The appropriate interface remains:</p>
+<pre class="okkama"><code>account.permits(amount);</code></pre>
+<p>Observation and decision-making are different responsibilities. A cap can expose the information associated with a decision without transferring ownership of that decision.</p>
+<h3 id="do-not-turn-caps-into-computational-pipelines">Do not turn caps into computational pipelines</h3>
+<p>A cap should not become a hidden mechanism for performing database queries, network calls, complex aggregations, or expensive domain calculations. Those operations belong to behavioral interfaces.</p>
+<p>A cap may contain a derived value, but its purpose is projection rather than general-purpose execution. This distinction also makes the cost and intent of an operation easier to reason about, although the presence of a cap alone is not a formal complexity guarantee.</p>
+<h3 id="do-not-confuse-caps-with-polymorphic-behavioral-contracts">Do not confuse caps with polymorphic behavioral contracts</h3>
+<p>In the example, <code>Account::Summary</code> is associated with the nominal type <code>Account</code>. A similarly shaped cap belonging to another object type should not be assumed interchangeable merely because its members have identical names and types.</p>
+<p>When consumers require interchangeable implementations, a role or an appropriate adapter may be the better abstraction. Caps are not a universal replacement for interfaces.</p>
+<h3 id="do-not-confuse-caps-with-security-capabilities">Do not confuse caps with security capabilities</h3>
+<p>Despite the name, a cap should not automatically be interpreted as a complete implementation of the object-capability security model. Restricting a consumer to a read-only observational interface is useful for reducing dependencies.</p>
+<p>A comprehensive security model requires additional guarantees concerning authority, reference acquisition, delegation, and access to other resources. Caps should be understood according to the semantics actually provided by Okkama, not by analogy with a broader security model.</p>
+<h3 id="do-not-promise-unlimited-representation-independence">Do not promise unlimited representation independence</h3>
+<p>Even when the cap’s shape remains stable, an implementation change can alter:</p>
+<ul>
+<li>Observable values.</li>
+<li>Performance characteristics.</li>
+<li>Failure behavior.</li>
+<li>Domain invariants.</li>
+<li>Construction requirements.</li>
+<li>Persistence compatibility.</li>
+</ul>
+<p>The compiler cannot prove semantic equivalence between arbitrary implementations merely because both declare the same cap. Representation independence remains a design property. Caps provide a mechanism that helps establish and maintain it.</p>
+<h2 id="comparing-the-approaches">13. Comparing the approaches</h2>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Property</th>
+<th>Field getters</th>
+<th>DTO</th>
+<th>Behavioral object</th>
+<th>Strict behavioral interpretation</th>
+<th>Okkama cap</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Supports direct observation</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Often indirect</td>
+<td>Yes</td>
+</tr>
+<tr class="even">
+<td>Can hide internal representation</td>
+<td>Yes, if designed carefully</td>
+<td>Yes, if independently modeled</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Yes</td>
+</tr>
+<tr class="odd">
+<td>Keeps domain behavior in the object</td>
+<td>Not guaranteed</td>
+<td>Usually external</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Compatible</td>
+</tr>
+<tr class="even">
+<td>Named observational contract</td>
+<td>Requires additional design</td>
+<td>Yes</td>
+<td>Requires additional design</td>
+<td>Optional</td>
+<td>Native</td>
+</tr>
+<tr class="odd">
+<td>Restricted observational construct</td>
+<td>No</td>
+<td>Record-dependent</td>
+<td>No</td>
+<td>No</td>
+<td>Yes</td>
+</tr>
+<tr class="even">
+<td>Suitable as a wire format</td>
+<td>Not inherently</td>
+<td>Yes</td>
+<td>Not inherently</td>
+<td>Not inherently</td>
+<td>Not inherently</td>
+</tr>
+<tr class="odd">
+<td>Requires persistence responsibilities</td>
+<td>No</td>
+<td>No</td>
+<td>No</td>
+<td>No</td>
+<td>No</td>
+</tr>
+</tbody>
+</table>
+<p>The approaches are not mutually exclusive. A system may contain behavioral domain objects, immutable value objects, caps for local observation, DTOs for transport, and Data Mappers for persistence.</p>
+<p>The goal is not to find one construct that replaces every other architectural pattern. The goal is to give each responsibility an appropriate home.</p>
+<h2 id="conclusion-encapsulation-is-not-secrecy">14. Conclusion: encapsulation is not secrecy</h2>
+<p>There is a temptation in object-oriented design to equate encapsulation with the absence of observable state. But an object that cannot communicate meaningful information is not necessarily better encapsulated.</p>
+<p>It may simply be more difficult to collaborate with. The early work on information hiding offers a more useful criterion: clients should not depend on implementation decisions that the object ought to be free to change.</p>
+<p>Elegant Objects brings renewed attention to that principle through its rejection of passive objects and indiscriminate accessors. Okkama explores a related but slightly different direction. Rather than forcing every interaction into the category of behavior, it distinguishes behavior from observation at the language level.</p>
+<p>An object can answer domain questions. It can participate in collaborations. It can preserve its invariants. And it can expose meaningful information through a deliberately defined contract without making its private structure public.</p>
+<p>That contract is a cap. The idea is not that objects should reveal everything. Nor is it that objects should reveal nothing. <strong>An object should reveal what it means, not how it is built.</strong></p>
+<h2 id="references-and-further-reading">References and further reading</h2>
+<h3 id="historical-foundations">Historical foundations</h3>
+<ol type="1">
+<li>David L. Parnas (1972), <a href="https://doi.org/10.1145/361598.361623">On the Criteria To Be Used in Decomposing Systems into Modules</a>, <em>Communications of the ACM</em>, 15(12), 1053–1058.</li>
+<li>Barbara H. Liskov and Stephen N. Zilles (1974), <a href="https://doi.org/10.1145/800233.807045">Programming with Abstract Data Types</a>, <em>Proceedings of the ACM SIGPLAN Symposium on Very High Level Languages</em>, 50–59.</li>
+<li>Barbara H. Liskov and Stephen N. Zilles (1975), <a href="https://research.ibm.com/publications/specification-techniques-for-data-abstractions--1">Specification Techniques for Data Abstractions</a>, <em>International Conference on Reliable Software</em>.</li>
+<li>Rebecca Wirfs-Brock, Brian Wilkerson, and Lauren Wiener (1990), <em>Designing Object-Oriented Software</em>. Prentice Hall.</li>
+<li>Erich Gamma, Richard Helm, Ralph Johnson, and John Vlissides (1994), <em>Design Patterns: Elements of Reusable Object-Oriented Software</em>. Addison-Wesley.</li>
+<li>David West (2004), <em>Object Thinking</em>. Microsoft Press.</li>
+</ol>
+<h3 id="object-oriented-design-and-architectural-patterns">Object-oriented design and architectural patterns</h3>
+<ul>
+<li>Martin Fowler (2002), <em>Patterns of Enterprise Application Architecture</em>: <a href="https://martinfowler.com/eaaCatalog/activeRecord.html">Active Record</a>, <a href="https://martinfowler.com/eaaCatalog/dataTransferObject.html">Data Transfer Object</a>, <a href="https://martinfowler.com/eaaCatalog/dataMapper.html">Data Mapper</a>.</li>
+<li>Martin Fowler (2013), <a href="https://martinfowler.com/bliki/TellDontAsk.html">Tell Don’t Ask</a>.</li>
+<li>Yegor Bugayenko (2014), <a href="https://www.yegor256.com/2014/09/16/getters-and-setters-are-evil.html">Getters/Setters. Evil. Period.</a>.</li>
+<li>Yegor Bugayenko (2016), <em>Elegant Objects</em>, Volume 1.</li>
+</ul>
+<h3 id="okkama-documentation">Okkama documentation</h3>
+<ul>
+<li><a href="https://github.com/Okkama-lang/okkama/blob/v0.6.10/docs/agents/language.md#313-caps">Language reference: §3.13, Caps</a>.</li>
+<li><a href="https://github.com/Okkama-lang/okkama/blob/v0.6.10/docs/agents/style.md#15-when-callers-must-see-parts-grant-a-cap-review">Style guide (draft): §1.5, When callers must see parts, grant a cap</a>.</li>
+<li><a href="https://github.com/Okkama-lang/okkama">Okkama source code and documentation</a>.</li>
+</ul>
+
+</div></article></main>
+<footer class="footer"><div class="shell footer-inner"><a class="brand" href="/" aria-label="Okkama, home"><span class="brand-mark" aria-hidden="true">0&lt;</span><span>okkama<span class="brand-dot">.</span></span></a><p>Objects. Roles. Explicit transitions.</p><div><a href="/docs/">Docs</a><a href="/articles/">Articles</a><a href="https://github.com/Okkama-lang/okkama">GitHub</a></div></div></footer>
+</body></html>

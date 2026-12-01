@@ -1,0 +1,45 @@
+module accounts;
+
+import "io/stdout" take Stdout;
+
+object Account {
+    has spendable, restricted is int;
+
+    Account(:spendable, :restricted);
+
+    permits(amount is int) is bool {
+        amount > 0 && spendable >= amount;
+    }
+    cap Summary {
+        balance is int {
+            spendable + restricted;
+        }
+        available is int {
+            spendable;
+        }
+    }
+}
+
+object Statement {
+
+    Statement();
+
+    text(summary is Account::Summary) is string {
+        "Balance: " + summary::balance.string() + ", available: " + summary::available.string();
+    }
+}
+
+main() is int {
+    let account = Account(spendable: 7000, restricted: 3000);
+    Stdout().writeln(Statement().text(account::Summary));
+    0;
+}
+
+test "account summary preserves accounting semantics" {
+    let account = Account(spendable: 7000, restricted: 3000);
+    let summary = account::Summary;
+    test.is(summary::balance, 10000);
+    test.is(summary::available, 7000);
+    test.ok(account.permits(7000));
+    test.ok(!account.permits(7001));
+}
