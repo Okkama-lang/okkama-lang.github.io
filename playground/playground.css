@@ -1,7 +1,7 @@
 /* The playground: the site's midnight, warm white and signal yellow, plus a light theme.
    Tokens on :root; the light theme follows the system unless the reader picks one (data-theme). */
 :root{
-  --pg-editor-bg:#050a15;--pg-active-line:#ffffff07;--pg-selection:#ffc32333;--pg-match:#ffc3231f;--pg-caret:#ffc323;
+  --pg-editor-bg:#050a15;--pg-active-line:#ffffff07;--pg-selection:#253550;--pg-match:#ffc3231f;--pg-caret:#ffc323;
   --pg-shadow:#0008;--pg-error:#ff7a7a;--pg-warning:#ffc323;--pg-ok:#a2d4a0;--pg-accent:#ffc323;--pg-header:#040816f5;
   --pg-footer:#080c18;--pg-nav:#c3c7d0;--pg-input:#0b101e;--pg-code-size:13px;
   --ok-keyword:#dca2f6;--ok-control:#dca2f6;--ok-type:#f4cd77;--ok-string:#a2d4a0;--ok-comment:#7b8ba6;--ok-number:#f2b485;
@@ -11,7 +11,7 @@
 @media (prefers-color-scheme: light){
   :root:not([data-theme="dark"]){
     --bg:#f6f5f0;--panel:#ffffff;--panel-light:#eeece5;--text:#0b101e;--muted:#4d5466;--subtle:#6b7283;--line:#dcd9cf;color-scheme:light;
-    --pg-editor-bg:#fffefa;--pg-active-line:#0b101e08;--pg-selection:#ffc32366;--pg-match:#ffc32333;--pg-caret:#0b101e;
+    --pg-editor-bg:#fffefa;--pg-active-line:#0b101e08;--pg-selection:#dce8fa;--pg-match:#ffc32333;--pg-caret:#0b101e;
     --pg-shadow:#0b101e22;--pg-error:#c62828;--pg-warning:#9a6700;--pg-ok:#2e7d32;--pg-accent:#8a6200;--pg-header:#f6f5f0f5;
     --pg-footer:#eeece5;--pg-nav:#3a4152;--pg-input:#ffffff;
     --ok-keyword:#8a35b8;--ok-control:#8a35b8;--ok-type:#8a5a00;--ok-string:#2e7d32;--ok-comment:#6b7487;--ok-number:#b5501b;
@@ -21,7 +21,7 @@
 }
 :root[data-theme="light"]{
   --bg:#f6f5f0;--panel:#ffffff;--panel-light:#eeece5;--text:#0b101e;--muted:#4d5466;--subtle:#6b7283;--line:#dcd9cf;color-scheme:light;
-  --pg-editor-bg:#fffefa;--pg-active-line:#0b101e08;--pg-selection:#ffc32366;--pg-match:#ffc32333;--pg-caret:#0b101e;
+  --pg-editor-bg:#fffefa;--pg-active-line:#0b101e08;--pg-selection:#dce8fa;--pg-match:#ffc32333;--pg-caret:#0b101e;
   --pg-shadow:#0b101e22;--pg-error:#c62828;--pg-warning:#9a6700;--pg-ok:#2e7d32;--pg-accent:#8a6200;--pg-header:#f6f5f0f5;
   --pg-footer:#eeece5;--pg-nav:#3a4152;--pg-input:#ffffff;
   --ok-keyword:#8a35b8;--ok-control:#8a35b8;--ok-type:#8a5a00;--ok-string:#2e7d32;--ok-comment:#6b7487;--ok-number:#b5501b;
@@ -90,6 +90,8 @@
 .pg-editor{flex:1;min-height:0;overflow:hidden}
 .pg-editor .cm-editor{height:100%}
 .pg-editor .cm-editor.cm-focused{outline:none}
+/* Counter the site-wide highlight foreground; drawSelection paints its own background. */
+.pg-editor .cm-content::selection,.pg-editor .cm-content *::selection{color:var(--text)}
 .pg-pane-bottom{display:flex;gap:16px;align-items:center;justify-content:space-between;padding:9px 16px;border-top:1px solid var(--line);font-family:var(--mono);font-size:10px;color:var(--muted);min-height:36px}
 .pg-pane-bottom>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #summary{flex:1;text-align:center}
