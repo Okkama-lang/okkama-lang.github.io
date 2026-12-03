@@ -1,0 +1,81 @@
+module payment_transitions;
+import "io/stdout" take Stdout;
+enum PaymentError is Error = (
+    invalid_amount,
+    insufficient_funds
+);
+
+object Payment {
+    has id is int;
+    has authorized_amount is int;
+    has captured_amount is int = 0;
+    has capture_count is int = 0;
+    has version is int = 0;
+
+    Payment(:id, :authorized_amount);
+
+    captured(amount is int) is ^Payment {
+        confirm amount > 0
+            else throw PaymentError.invalid_amount;
+
+        confirm captured_amount + amount <= authorized_amount
+            else throw PaymentError.insufficient_funds;
+
+        ^captured_amount = captured_amount + amount;
+        ^capture_count = capture_count + 1;
+        ^version = version + 1;
+    }
+
+    cap Statement {
+        payment_id is int { id; }
+        authorized is int { authorized_amount; }
+        captured is int { captured_amount; }
+
+        remaining is int {
+            authorized_amount - captured_amount;
+        }
+
+        captures is int { capture_count; }
+        revision is int { version; }
+    }
+}
+object CaptureAudit {
+    CaptureAudit();
+
+    difference(
+        before is Payment::Statement,
+        after is Payment::Statement
+    ) is int {
+        confirm before::payment_id == after::payment_id;
+        confirm before::revision <= after::revision;
+
+        after::captured - before::captured;
+    }
+}
+object Order {
+    has id is int;
+    has payment is Payment;
+
+    Order(:id, :payment);
+
+    payment_captured(amount is int) is ^Order {
+        ^payment = payment.captured(amount);
+    }
+}
+object Probe { Probe(); accepted(order is Order) is int { 1; } }
+main() is int {
+let initial = Payment(
+    id: 42,
+    authorized_amount: 10000
+);
+
+let first = initial.captured(3000);
+let second = first.captured(4500);
+let difference = CaptureAudit().difference(
+    initial::Statement,
+    second::Statement
+);
+Stdout().writeln(difference.string());
+let initial_order = Order(id: 1, payment: initial); let updated = initial_order.payment_captured(3000); Stdout().writeln(Probe().accepted(updated).string());
+if difference == 7500 { 0; } else { 1; }
+}

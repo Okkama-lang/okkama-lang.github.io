@@ -1,0 +1,476 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="A payment model with partial captures, explicit revisions, and tests that show what successors do and do not guarantee.">
+<title>Modeling Payment State Transitions with Okkama Successors · Okkama</title>
+<link rel="canonical" href="https://okkama-lang.github.io/articles/successors-payment-transitions/"><link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/docs/reader.css"><link rel="stylesheet" href="/articles/articles.css">
+<script defer src="/app.js"></script>
+</head><body class="docs-body">
+<a class="skip-link" href="#content">Skip to content</a>
+<header class="header"><div class="shell header-inner">
+<a class="brand" href="/" aria-label="Okkama, home"><span class="brand-mark" aria-hidden="true">0&lt;</span><span>okkama<span class="brand-dot">.</span></span></a>
+<button class="menu-toggle" type="button" aria-expanded="false" aria-controls="navigation" aria-label="Open menu"><span></span><span></span></button>
+<nav class="nav" id="navigation" aria-label="Main navigation"><a href="/start/">Try Okkama</a><a href="/playground/">Playground</a><a href="/tutorial/">Tutorial</a><a href="/docs/">Docs</a><a href="/articles/" aria-current="true">Articles</a><a href="/man/">Standard library</a><a class="nav-github" href="https://github.com/Okkama-lang/okkama">GitHub</a></nav></div></header>
+<main class="docs-reader article-reader" id="content">
+<aside><nav class="docs-side" aria-label="On this page"><strong>On this page</strong><ol><li><a href="#the-problem">The problem</a></li><li><a href="#the-mutable-version">The mutable version</a></li><li><a href="#an-immutable-payment">An immutable payment</a></li><li><a href="#a-successor-in-okkama">A successor in Okkama</a></li><li><a href="#two-partial-captures">Two partial captures</a></li><li><a href="#observing-a-transition">Observing a transition</a></li><li><a href="#what-changes-together">What changes together</a></li><li><a href="#you-cant-throw-away-a-successor-by-accident">You can’t throw away a successor by accident</a></li><li><a href="#applying-a-sequence-of-captures">Applying a sequence of captures</a></li><li><a href="#adding-fields-without-rewriting-every-transition">Adding fields without rewriting every transition</a></li><li><a href="#testing-transitions">Testing transitions</a></li><li><a href="#when-two-callers-start-from-the-same-payment">When two callers start from the same payment</a></li><li><a href="#composing-transitions">Composing transitions</a></li><li><a href="#what-to-watch-for">What to watch for</a></li><li><a href="#dividing-the-responsibility">Dividing the responsibility</a></li><li><a href="#conclusion">Conclusion</a></li><li><a href="#further-reading">Further reading</a></li></ol></nav></aside>
+<article><header class="docs-bookhead"><p class="docs-kicker"><a href="/articles/">ARTICLES</a> / PRACTICAL GUIDE</p>
+<h1>Modeling Payment State Transitions with Okkama Successors</h1><p class="docs-lead">A payment model with partial captures, explicit revisions, and tests that show what successors do and do not guarantee.</p>
+<div class="docs-meta article-downloads" aria-label="Download example programs"><a href="payment-tests.ok" download>Payment contract tests (.ok)</a> <a href="payment-transitions.ok" download>Payment and audit example (.ok)</a> <a href="unused-successor-invalid.ok" download>Intentionally rejected: unused binding (.ok)</a></div>
+</header><div class="docs-prose">
+<p>Okkama examples were checked with the released Okkama 0.7.2 toolchain. Downloadable programs include the surrounding declarations and entry points. Files marked intentionally rejected should fail under <code>okkama check</code>.</p>
+<h2 id="the-problem">The problem</h2>
+<p>A shopper pays €100. The payment processor authorizes the full amount, but the merchant captures it in installments, perhaps as items ship. This is called a <em>partial capture</em>.</p>
+<p>Our <code>Payment</code> object has four rules to enforce:</p>
+<ul>
+<li>Each capture must be for a positive amount.</li>
+<li>Total captures must not exceed the authorization.</li>
+<li>Each successful capture increments the operation count.</li>
+<li>Each successful capture advances the payment revision.</li>
+</ul>
+<p>We’ll use integer minor units throughout. Assume we already have a valid authorization. This article models the payment in our application; it doesn’t implement the conversation with a payment gateway.</p>
+<h2 id="the-mutable-version">The mutable version</h2>
+<p>A conventional object-oriented version might look like this:</p>
+<pre class="java"><code><span class="article-token-keyword">public</span> <span class="article-token-keyword">void</span> capture(<span class="article-token-keyword">long</span> amount) {
+    <span class="article-token-keyword">if</span> (amount &lt;= <span class="article-token-number">0</span>) {
+        <span class="article-token-keyword">throw</span> new InvalidAmountException();
+    }
+
+    <span class="article-token-keyword">if</span> (amount &gt; authorizedAmount - capturedAmount) {
+        <span class="article-token-keyword">throw</span> new InsufficientFundsException();
+    }
+
+    capturedAmount += amount;
+    captureCount++;
+    version++;
+}</code></pre>
+<p>There’s nothing wrong with this division of responsibility. The object checks whether it can capture the amount and decides what to change. Its caller doesn’t need to know which fields are involved.</p>
+<p>Now try this:</p>
+<pre class="java"><code>Payment payment = new Payment(<span class="article-token-number">10000</span>);
+
+Payment original = payment;
+
+payment.capture(<span class="article-token-number">3000</span>);</code></pre>
+<p>What does <code>original</code> represent after the capture? Despite its name, it no longer represents the original payment state. Both names point to the same object, and that object has changed.</p>
+<p>If we need the original state for an audit or a comparison, we have to save it first. And when a mutable object is shared across threads without appropriate synchronization and safe publication, another thread can potentially see a mixture of old and new field values.</p>
+<p>Both problems have established solutions. Let’s see what changes if we organize the object differently.</p>
+<h2 id="an-immutable-payment">An immutable payment</h2>
+<p>Instead of changing an existing instance, let <code>captured</code> return the next payment state. In Java, we could write it like this:</p>
+<pre class="java"><code><span class="article-token-keyword">public</span> Payment captured(<span class="article-token-keyword">long</span> amount) {
+    <span class="article-token-keyword">if</span> (amount &lt;= <span class="article-token-number">0</span>) {
+        <span class="article-token-keyword">throw</span> new InvalidAmountException();
+    }
+
+    <span class="article-token-keyword">if</span> (amount &gt; authorizedAmount - capturedAmount) {
+        <span class="article-token-keyword">throw</span> new InsufficientFundsException();
+    }
+
+    <span class="article-token-keyword">return</span> new Payment(
+        id,
+        authorizedAmount,
+        capturedAmount + amount,
+        captureCount + <span class="article-token-number">1</span>,
+        version + <span class="article-token-number">1</span>
+    );
+}</code></pre>
+<p>The original is untouched. The operation still belongs to <code>Payment</code>, which enforces the rules instead of handing the decision to its caller.</p>
+<p>Two details are easy to miss. First, the constructor call has to carry forward the fields that don’t change: the payment ID and the authorized amount. Second, the following is legal Java:</p>
+<pre class="java"><code>payment.captured(<span class="article-token-number">3000</span>);</code></pre>
+<p>The method runs and the result is discarded. A caller who reads it as a mutating operation could walk away believing the payment has been updated. These two details are what successors address.</p>
+<h2 id="a-successor-in-okkama">A successor in Okkama</h2>
+<p>Here is the same payment in Okkama:</p>
+<pre class="okkama"><code><span class="article-token-keyword">enum</span> PaymentError <span class="article-token-keyword">is</span> <span class="article-token-keyword">Error</span> = (
+    invalid_amount,
+    insufficient_funds
+);
+
+<span class="article-token-keyword">object</span> Payment {
+    <span class="article-token-keyword">has</span> id <span class="article-token-keyword">is</span> <span class="article-token-keyword">int</span>;
+    <span class="article-token-keyword">has</span> authorized_amount <span class="article-token-keyword">is</span> <span class="article-token-keyword">int</span>;
+    <span class="article-token-keyword">has</span> captured_amount <span class="article-token-keyword">is</span> <span class="article-token-keyword">int</span> = <span class="article-token-number">0</span>;
+    <span class="article-token-keyword">has</span> capture_count <span class="article-token-keyword">is</span> <span class="article-token-keyword">int</span> = <span class="article-token-number">0</span>;
+    <span class="article-token-keyword">has</span> version <span class="article-token-keyword">is</span> <span class="article-token-keyword">int</span> = <span class="article-token-number">0</span>;
+
+    Payment(:id, :authorized_amount);
+
+    captured(amount <span class="article-token-keyword">is</span> <span class="article-token-keyword">int</span>) <span class="article-token-keyword">is</span> ^Payment {
+        <span class="article-token-keyword">confirm</span> amount &gt; <span class="article-token-number">0</span>
+            <span class="article-token-keyword">else</span> <span class="article-token-keyword">throw</span> PaymentError.invalid_amount;
+
+        <span class="article-token-keyword">confirm</span> captured_amount + amount &lt;= authorized_amount
+            <span class="article-token-keyword">else</span> <span class="article-token-keyword">throw</span> PaymentError.insufficient_funds;
+
+        ^captured_amount = captured_amount + amount;
+        ^capture_count = capture_count + <span class="article-token-number">1</span>;
+        ^version = version + <span class="article-token-number">1</span>;
+    }
+
+    <span class="article-token-keyword">cap</span> Statement {
+        payment_id <span class="article-token-keyword">is</span> <span class="article-token-keyword">int</span> { id; }
+        authorized <span class="article-token-keyword">is</span> <span class="article-token-keyword">int</span> { authorized_amount; }
+        captured <span class="article-token-keyword">is</span> <span class="article-token-keyword">int</span> { captured_amount; }
+
+        remaining <span class="article-token-keyword">is</span> <span class="article-token-keyword">int</span> {
+            authorized_amount - captured_amount;
+        }
+
+        captures <span class="article-token-keyword">is</span> <span class="article-token-keyword">int</span> { capture_count; }
+        revision <span class="article-token-keyword">is</span> <span class="article-token-keyword">int</span> { version; }
+    }
+}</code></pre>
+<p>Look at the action’s signature:</p>
+<pre class="okkama"><code>captured(amount <span class="article-token-keyword">is</span> <span class="article-token-keyword">int</span>) <span class="article-token-keyword">is</span> ^Payment</code></pre>
+<p>The caret marks a successor. An ordinary action returning <code>Payment</code> has to obtain that object some other way. A successor starts from its receiver and declares what changes.</p>
+<pre class="okkama"><code>^captured_amount = captured_amount + amount;</code></pre>
+<p>That line doesn’t assign into the existing payment. It gives the new payment its <code>captured_amount</code>. Fields without a staged replacement retain their original values. The body can therefore list just the effects of the domain operation:</p>
+<pre class="okkama"><code>^captured_amount = captured_amount + amount;
+^capture_count = capture_count + <span class="article-token-number">1</span>;
+^version = version + <span class="article-token-number">1</span>;</code></pre>
+<p>Neither the ID nor the authorized amount needs to appear in that list. The language takes care of carrying them forward.</p>
+<h2 id="two-partial-captures">Two partial captures</h2>
+<p>Let’s capture €30 and then €45:</p>
+<pre class="okkama"><code><span class="article-token-keyword">let</span> initial = Payment(
+    id: <span class="article-token-number">42</span>,
+    authorized_amount: <span class="article-token-number">10000</span>
+);
+
+<span class="article-token-keyword">let</span> first = initial.captured(<span class="article-token-number">3000</span>);
+<span class="article-token-keyword">let</span> second = first.captured(<span class="article-token-number">4500</span>);</code></pre>
+<p>We now have three states of the same payment.</p>
+<div class="article-table" role="region" aria-label="Article table" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>State</th>
+<th style="text-align: right;">Authorized</th>
+<th style="text-align: right;">Captured</th>
+<th style="text-align: right;">Remaining</th>
+<th style="text-align: right;">Captures</th>
+<th style="text-align: right;">Revision</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>initial</td>
+<td style="text-align: right;">10000</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">10000</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td>first</td>
+<td style="text-align: right;">10000</td>
+<td style="text-align: right;">3000</td>
+<td style="text-align: right;">7000</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="odd">
+<td>second</td>
+<td style="text-align: right;">10000</td>
+<td style="text-align: right;">7500</td>
+<td style="text-align: right;">2500</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">2</td>
+</tr>
+</tbody>
+</table></div>
+<p>Building <code>second</code> doesn’t change either <code>initial</code> or <code>first</code>. If we kept those values, we can still inspect them. That makes it straightforward to compare states, prepare an audit entry, or calculate what changed.</p>
+<h2 id="observing-a-transition">Observing a transition</h2>
+<p>Suppose we need the difference in captured funds between two states. With a mutable object, we would have had to save the earlier information before calling <code>capture</code>. Here, both objects already exist. A cap lets us give the comparison code only the view it needs.</p>
+<pre class="okkama"><code><span class="article-token-keyword">object</span> CaptureAudit {
+    CaptureAudit();
+
+    difference(
+        before <span class="article-token-keyword">is</span> Payment::Statement,
+        after <span class="article-token-keyword">is</span> Payment::Statement
+    ) <span class="article-token-keyword">is</span> <span class="article-token-keyword">int</span> {
+        <span class="article-token-keyword">confirm</span> before::payment_id == after::payment_id;
+        <span class="article-token-keyword">confirm</span> before::revision &lt;= after::revision;
+
+        after::captured - before::captured;
+    }
+}</code></pre>
+<p>The caller passes two statements:</p>
+<pre class="okkama"><code><span class="article-token-keyword">let</span> difference = CaptureAudit().difference(
+    initial::Statement,
+    second::Statement
+);</code></pre>
+<p>The result is <code>7500</code>. We didn’t make an extra copy of the original payment or save its fields by hand. And <code>CaptureAudit</code> receives a <code>Payment::Statement</code>, not a <code>Payment</code>: it cannot invoke the owner’s <code>captured()</code> action through the cap.</p>
+<p>The two features address different concerns. Successors give us separate states. Caps let us choose what the observer can see. This example compares two snapshots; it isn’t an audit log and doesn’t prove how one state descended from the other, especially if two transitions branched from the same revision.</p>
+<h2 id="what-changes-together">What changes together</h2>
+<p>A capture changes three fields:</p>
+<pre class="text"><code>captured_amount
+capture_count
+version</code></pre>
+<p>Reads inside the successor still see the receiver’s old state. If the payment starts here:</p>
+<pre class="text"><code>captured_amount = 3000
+capture_count   = 1
+version         = 1</code></pre>
+<p>then a capture of 4500 stages these values:</p>
+<pre class="text"><code>^captured_amount = 3000 + 4500
+^capture_count   = 1 + 1
+^version         = 1 + 1</code></pre>
+<p>The caller gets the completed next state:</p>
+<pre class="text"><code>captured_amount = 7500
+capture_count   = 2
+version         = 2</code></pre>
+<p>It never receives an intermediate payment whose total has advanced but whose revision hasn’t. Now try to capture more than the remaining authorization:</p>
+<pre class="okkama"><code><span class="article-token-keyword">let</span> failed = second.captured(<span class="article-token-number">5000</span>);
+<span class="article-token-keyword">let</span> statement = failed::Statement;</code></pre>
+<p>The action throws <code>PaymentError.insufficient_funds</code>. No successor is returned, and <code>second</code> is unchanged.</p>
+<p>This is not an ACID transaction. If the action had already sent a request to a payment gateway, throwing an error would not undo that request. In this example the successor models the transition; it doesn’t move money.</p>
+<h2 id="you-cant-throw-away-a-successor-by-accident">You can’t throw away a successor by accident</h2>
+<p>Okkama rejects this:</p>
+<pre class="okkama"><code><span class="article-token-keyword">let</span> payment = Payment(
+    id: <span class="article-token-number">42</span>,
+    authorized_amount: <span class="article-token-number">10000</span>
+);
+
+payment.captured(<span class="article-token-number">3000</span>);</code></pre>
+<p>The compiler knows the call constructs a next state. The result has to be used. You can bind it for later use:</p>
+<pre class="okkama"><code><span class="article-token-keyword">let</span> updated = payment.captured(<span class="article-token-number">3000</span>);</code></pre>
+<p>You can pass it to the next component:</p>
+<pre class="okkama"><code>repository.save(payment.captured(<span class="article-token-number">3000</span>));</code></pre>
+<p>Or feed it into another transition:</p>
+<pre class="okkama"><code><span class="article-token-keyword">let</span> updated = payment
+    .captured(<span class="article-token-number">3000</span>)
+    .captured(<span class="article-token-number">4500</span>);</code></pre>
+<p>A local binding by itself is not enough if it can leave scope without being consumed. But the rule doesn’t prove you used the right version for every subsequent operation. For example, the following code observes the updated statement and then saves the original payment:</p>
+<pre class="okkama"><code><span class="article-token-keyword">let</span> updated = payment.captured(<span class="article-token-number">3000</span>);
+<span class="article-token-keyword">let</span> statement = updated::Statement;
+Stdout().writeln(statement::captured);
+
+repository.save(payment);</code></pre>
+<p>The result was used. The compiler still has no way to know whether saving the old state was intentional. Successors catch discarded results; the domain and application still decide what to publish.</p>
+<h2 id="applying-a-sequence-of-captures">Applying a sequence of captures</h2>
+<p>We don’t always need to retain every intermediate payment. If a series of amounts is ready to apply, each step can use the result of the previous one:</p>
+<pre class="okkama"><code><span class="article-token-keyword">let</span> payment = [<span class="article-token-number">3000</span>, <span class="article-token-number">4500</span>, <span class="article-token-number">1000</span>].<span class="article-token-keyword">reduce</span>(
+    Payment(id: <span class="article-token-number">42</span>, authorized_amount: <span class="article-token-number">10000</span>)
+) -&gt; current, amount {
+    current.captured(amount);
+};</code></pre>
+<p>An ordinary loop also works:</p>
+<pre class="okkama"><code><span class="article-token-keyword">let</span> payment = Payment(
+    id: <span class="article-token-number">42</span>,
+    authorized_amount: <span class="article-token-number">10000</span>
+);
+
+<span class="article-token-keyword">for</span> [<span class="article-token-number">3000</span>, <span class="article-token-number">4500</span>, <span class="article-token-number">1000</span>] -&gt; amount {
+    payment = payment.captured(amount);
+}</code></pre>
+<p>The assignment here is a <em>rebind</em>. The local name <code>payment</code> now refers to the new value. Any code that retained a previous payment still has that prior state.</p>
+<p>Both forms arrive at the same statement:</p>
+<pre class="text"><code>authorized = 10000
+captured   = 8500
+remaining  = 1500
+captures   = 3
+revision   = 3</code></pre>
+<p>The loop reads like sequential code without relying on a mutable payment object.</p>
+<h2 id="adding-fields-without-rewriting-every-transition">Adding fields without rewriting every transition</h2>
+<p>Suppose payments grow three more fields:</p>
+<pre class="okkama"><code><span class="article-token-keyword">has</span> merchant_id <span class="article-token-keyword">is</span> <span class="article-token-keyword">int</span>;
+<span class="article-token-keyword">has</span> currency <span class="article-token-keyword">is</span> <span class="article-token-keyword">string</span>;
+<span class="article-token-keyword">has</span> external_reference <span class="article-token-keyword">is</span> <span class="article-token-keyword">string</span>;</code></pre>
+<p>A manual copy constructor approach makes us revisit every operation that builds the next payment. Captures are only the start: a mature system might also void an authorization, issue a refund, or record settlement.</p>
+<p>The successor needn’t change:</p>
+<pre class="okkama"><code>captured(amount <span class="article-token-keyword">is</span> <span class="article-token-keyword">int</span>) <span class="article-token-keyword">is</span> ^Payment {
+    <span class="article-token-keyword">confirm</span> amount &gt; <span class="article-token-number">0</span>
+        <span class="article-token-keyword">else</span> <span class="article-token-keyword">throw</span> PaymentError.invalid_amount;
+
+    <span class="article-token-keyword">confirm</span> captured_amount + amount &lt;= authorized_amount
+        <span class="article-token-keyword">else</span> <span class="article-token-keyword">throw</span> PaymentError.insufficient_funds;
+
+    ^captured_amount = captured_amount + amount;
+    ^capture_count = capture_count + <span class="article-token-number">1</span>;
+    ^version = version + <span class="article-token-number">1</span>;
+}</code></pre>
+<p>The three new fields carry forward automatically. We still have to update the constructor and any code that creates the initial object. And if a new field changes on capture, adding that rule is our responsibility. What disappears is the mechanical copying of fields that the action doesn’t care about. That matters as a long-lived domain model gets larger.</p>
+<h2 id="testing-transitions">Testing transitions</h2>
+<p>With independent values, a test can verify both the new result and the unchanged original:</p>
+<pre class="okkama"><code><span class="article-token-keyword">test</span> <span class="article-token-string">"partial capture preserves original state"</span> {
+    <span class="article-token-keyword">let</span> original = Payment(
+        id: <span class="article-token-number">42</span>,
+        authorized_amount: <span class="article-token-number">10000</span>
+    );
+
+    <span class="article-token-keyword">let</span> updated = original.captured(<span class="article-token-number">3000</span>);
+
+    <span class="article-token-keyword">let</span> before = original::Statement;
+    <span class="article-token-keyword">let</span> after = updated::Statement;
+
+    <span class="article-token-keyword">test</span>.<span class="article-token-keyword">is</span>(before::captured, <span class="article-token-number">0</span>);
+    <span class="article-token-keyword">test</span>.<span class="article-token-keyword">is</span>(before::remaining, <span class="article-token-number">10000</span>);
+    <span class="article-token-keyword">test</span>.<span class="article-token-keyword">is</span>(before::revision, <span class="article-token-number">0</span>);
+
+    <span class="article-token-keyword">test</span>.<span class="article-token-keyword">is</span>(after::captured, <span class="article-token-number">3000</span>);
+    <span class="article-token-keyword">test</span>.<span class="article-token-keyword">is</span>(after::remaining, <span class="article-token-number">7000</span>);
+    <span class="article-token-keyword">test</span>.<span class="article-token-keyword">is</span>(after::captures, <span class="article-token-number">1</span>);
+    <span class="article-token-keyword">test</span>.<span class="article-token-keyword">is</span>(after::revision, <span class="article-token-number">1</span>);
+
+    <span class="article-token-keyword">test</span>.<span class="article-token-keyword">is</span>(after::payment_id, before::payment_id);
+}</code></pre>
+<p>Now test two captures in a row:</p>
+<pre class="okkama"><code><span class="article-token-keyword">test</span> <span class="article-token-string">"multiple partial captures"</span> {
+    <span class="article-token-keyword">let</span> initial = Payment(
+        id: <span class="article-token-number">42</span>,
+        authorized_amount: <span class="article-token-number">10000</span>
+    );
+
+    <span class="article-token-keyword">let</span> updated = initial
+        .captured(<span class="article-token-number">3000</span>)
+        .captured(<span class="article-token-number">4500</span>);
+
+    <span class="article-token-keyword">let</span> statement = updated::Statement;
+
+    <span class="article-token-keyword">test</span>.<span class="article-token-keyword">is</span>(statement::captured, <span class="article-token-number">7500</span>);
+    <span class="article-token-keyword">test</span>.<span class="article-token-keyword">is</span>(statement::remaining, <span class="article-token-number">2500</span>);
+    <span class="article-token-keyword">test</span>.<span class="article-token-keyword">is</span>(statement::captures, <span class="article-token-number">2</span>);
+    <span class="article-token-keyword">test</span>.<span class="article-token-keyword">is</span>(statement::revision, <span class="article-token-number">2</span>);
+}</code></pre>
+<p>Finally, verify that a capture over the available amount fails without changing the payment we started from:</p>
+<pre class="okkama"><code><span class="article-token-keyword">test</span> <span class="article-token-string">"capture exceeding authorization is refused"</span> {
+    <span class="article-token-keyword">let</span> payment = Payment(
+        id: <span class="article-token-number">42</span>,
+        authorized_amount: <span class="article-token-number">10000</span>
+    ).captured(<span class="article-token-number">7500</span>);
+
+    <span class="article-token-keyword">let</span> refused = <span class="article-token-keyword">test</span>.throws(PaymentError) {
+        <span class="article-token-keyword">let</span> rejected = payment.captured(<span class="article-token-number">5000</span>);
+        <span class="article-token-keyword">let</span> statement = rejected::Statement;
+        statement::captured;
+    };
+    <span class="article-token-keyword">test</span>.<span class="article-token-keyword">is</span>(refused, PaymentError.insufficient_funds);
+
+    <span class="article-token-keyword">let</span> statement = payment::Statement;
+
+    <span class="article-token-keyword">test</span>.<span class="article-token-keyword">is</span>(statement::captured, <span class="article-token-number">7500</span>);
+    <span class="article-token-keyword">test</span>.<span class="article-token-keyword">is</span>(statement::remaining, <span class="article-token-number">2500</span>);
+    <span class="article-token-keyword">test</span>.<span class="article-token-keyword">is</span>(statement::revision, <span class="article-token-number">1</span>);
+}</code></pre>
+<p>No database, gateway, or coordination infrastructure is needed for these tests. That’s possible because this particular object does no external work, not because a successor makes arbitrary code pure.</p>
+<h2 id="when-two-callers-start-from-the-same-payment">When two callers start from the same payment</h2>
+<p>So far the captures have been sequential. What if two requests arrive at nearly the same time and both callers read the same starting state?</p>
+<pre class="okkama"><code><span class="article-token-keyword">let</span> payment = Payment(
+    id: <span class="article-token-number">42</span>,
+    authorized_amount: <span class="article-token-number">10000</span>
+);
+
+<span class="article-token-keyword">let</span> first = payment.captured(<span class="article-token-number">7000</span>);
+<span class="article-token-keyword">let</span> second = payment.captured(<span class="article-token-number">6000</span>);
+
+<span class="article-token-keyword">let</span> first_statement = first::Statement;
+<span class="article-token-keyword">let</span> second_statement = second::Statement;</code></pre>
+<p>Both candidates pass the check against a balance of 10000. Both are at revision 1:</p>
+<pre class="text"><code>              Payment #42
+              captured = 0
+              version  = 0
+                    |
+             +------+------+
+             |             |
+            7000          6000
+             |             |
+             v             v
+      captured = 7000  captured = 6000
+      version  = 1     version  = 1</code></pre>
+<p>The proposed captures add up to 13000. The objects are immutable, but somebody still needs to decide which state becomes current. One option is optimistic locking in the database:</p>
+<pre class="sql"><code>UPDATE payments
+SET captured_amount = :captured_amount,
+    capture_count = :capture_count,
+    version = :new_version
+WHERE id = :id
+  AND version = :expected_version;</code></pre>
+<p>Both callers write with an expected revision of zero. One changes the row; the other’s update affects zero rows. The second caller can reload the payment and re-evaluate a domain-only transition. If the 7000 capture was saved first, the next attempt is refused:</p>
+<pre class="text"><code>7000 + 6000 &gt; 10000</code></pre>
+<p>The successor doesn’t change. It decides whether a transition is allowed on a given payment; the application and persistence layers decide which transition wins. In a real payment system, you also need a plan for reserving funds, idempotency, ambiguous gateway responses, and reconciliation. A version check can’t prevent duplicate external captures if both requests have already been sent.</p>
+<h2 id="composing-transitions">Composing transitions</h2>
+<p>A payment may be part of a larger <code>Order</code>:</p>
+<pre class="okkama"><code><span class="article-token-keyword">object</span> Order {
+    <span class="article-token-keyword">has</span> id <span class="article-token-keyword">is</span> <span class="article-token-keyword">int</span>;
+    <span class="article-token-keyword">has</span> payment <span class="article-token-keyword">is</span> Payment;
+
+    Order(:id, :payment);
+
+    payment_captured(amount <span class="article-token-keyword">is</span> <span class="article-token-keyword">int</span>) <span class="article-token-keyword">is</span> ^Order {
+        ^payment = payment.captured(amount);
+    }
+}</code></pre>
+<p>The order delegates the capture to the payment and incorporates the resulting payment into the next order. Neither original instance changes. Within a small aggregate, composing transitions this way is natural.</p>
+<p>The cost appears in deep object graphs:</p>
+<pre class="text"><code>Order
+  └── Payment
+        └── CaptureHistory</code></pre>
+<p>If <code>CaptureHistory</code> changes, we need a new <code>Payment</code> that points to it and a new <code>Order</code> that points to that payment. Across many levels, explicitly propagating the change can take quite a bit of code. That’s a real design cost and a useful signal when choosing aggregate boundaries.</p>
+<h2 id="what-to-watch-for">What to watch for</h2>
+<p><strong>You have to pass the new state on.</strong> A component holding a previous payment won’t see a new one automatically. Instead of relying on updates through a shared reference, the application has to manage which revision it works with.</p>
+<p><strong>There may be allocation costs.</strong> A successor doesn’t require a deep copy of every value it contains. Unchanged parts can be shared. The actual cost depends on the object, the lifetime of its states, and the runtime.</p>
+<p><strong>The business rules are still yours.</strong> Forget to increment <code>version</code> or write the wrong condition for a capture, and the compiler won’t infer what you intended. The construct tells Okkama how to build a next state, not whether your domain model is correct.</p>
+<h2 id="dividing-the-responsibility">Dividing the responsibility</h2>
+<div class="article-table" role="region" aria-label="Article table" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>Property</th>
+<th>Who is responsible?</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Keeping the original instance unchanged</td>
+<td>The language</td>
+</tr>
+<tr class="even">
+<td>Carrying forward fields the action doesn’t replace</td>
+<td>The language</td>
+</tr>
+<tr class="odd">
+<td>Reading old field values while calculating new ones</td>
+<td>The language</td>
+</tr>
+<tr class="even">
+<td>Leaving the original intact if the successor throws</td>
+<td>The language</td>
+</tr>
+<tr class="odd">
+<td>Requiring the result to be used</td>
+<td>The language</td>
+</tr>
+<tr class="even">
+<td>Checking the remaining authorization</td>
+<td>The developer</td>
+</tr>
+<tr class="odd">
+<td>Advancing the payment revision correctly</td>
+<td>The developer</td>
+</tr>
+<tr class="even">
+<td>Choosing the current state</td>
+<td>The system architecture</td>
+</tr>
+<tr class="odd">
+<td>Coordinating competing operations</td>
+<td>The system architecture</td>
+</tr>
+<tr class="even">
+<td>Reconciling with the payment gateway</td>
+<td>The system architecture</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="conclusion">Conclusion</h2>
+<p>You can solve this problem with ordinary immutable Java objects, Kotlin’s copy mechanisms, or C# <code>with</code> expressions. Okkama gives a state transition a recognizable place in the object interface:</p>
+<pre class="okkama"><code>captured(amount <span class="article-token-keyword">is</span> <span class="article-token-keyword">int</span>) <span class="article-token-keyword">is</span> ^Payment</code></pre>
+<p>The declaration tells the caller they’re getting the next state, and the language won’t let them accidentally discard it. Inside the action, the code says what the capture changes:</p>
+<pre class="okkama"><code>^captured_amount = captured_amount + amount;
+^capture_count = capture_count + <span class="article-token-number">1</span>;
+^version = version + <span class="article-token-number">1</span>;</code></pre>
+<p><code>Payment</code> still sets the rules and hides its representation. The caller asks it to capture an amount rather than taking its fields apart and rebuilding it. That’s the practical value of successors: write what the operation changes, and let the language carry the rest forward.</p>
+<h2 id="further-reading">Further reading</h2>
+<ul>
+<li><a href="../successors-object-model/">Identity, State, and Mutation: Rethinking the Object Model</a> looks at the historical and architectural case for successors.</li>
+<li><a href="../caps-semantics/">Caps in Okkama: Semantics, Guarantees, and Trade-offs</a> explains the public views used for the statement.</li>
+<li><a href="https://github.com/Okkama-lang/okkama/blob/v0.7.2/docs/agents/language.md#34-successors-and-rebinding">Okkama Language Reference §3.4: Successors and rebinding</a> documents the syntax and its guarantees.</li>
+</ul>
+
+</div></article></main>
+<footer class="footer"><div class="shell footer-inner"><a class="brand" href="/" aria-label="Okkama, home"><span class="brand-mark" aria-hidden="true">0&lt;</span><span>okkama<span class="brand-dot">.</span></span></a><p>Objects. Roles. Explicit transitions.</p><div><a href="/docs/">Docs</a><a href="/articles/">Articles</a><a href="https://github.com/Okkama-lang/okkama">GitHub</a></div></div></footer>
+</body></html>

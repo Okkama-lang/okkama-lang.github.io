@@ -1,0 +1,26 @@
+module discarded_successor_invalid;
+role Depositable {
+    deposited(amount is int) is ^Depositable;
+}
+enum DepositError is Error = (non_positive);
+
+object Account does Depositable {
+    has balance is int = 0;
+
+    Account();
+
+    deposited(amount is int) is ^Account {
+        confirm amount > 0 else throw DepositError.non_positive;
+        ^balance = balance + amount;
+    }
+
+    cap Snapshot {
+        amount is int { balance; }
+    }
+}
+main() is int {
+let account = Account();
+account.deposited(100);
+
+0;
+}

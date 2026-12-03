@@ -1,0 +1,40 @@
+module account_versions;
+import "io/stdout" take Stdout;
+role Depositable {
+    deposited(amount is int) is ^Depositable;
+}
+enum DepositError is Error = (non_positive);
+
+object Account does Depositable {
+    has balance is int = 0;
+
+    Account();
+
+    deposited(amount is int) is ^Account {
+        confirm amount > 0 else throw DepositError.non_positive;
+        ^balance = balance + amount;
+    }
+
+    cap Snapshot {
+        amount is int { balance; }
+    }
+}
+object Sink { Sink(); keep(value is Depositable) is int { 0; } }
+main() is int {
+
+let original = Account();
+let first = original.deposited(100);
+let second = original.deposited(200);
+let first_snapshot = first::Snapshot;
+let second_snapshot = second::Snapshot;
+Stdout().writeln(original::Snapshot::amount.string());
+Stdout().writeln(first_snapshot::amount.string());
+Stdout().writeln(second_snapshot::amount.string());
+let via_role is Depositable = original;
+let role_version = via_role.deposited(100);
+let later = role_version.deposited(200);
+let same_role is Depositable = later;
+Sink().keep(same_role);
+
+0;
+}

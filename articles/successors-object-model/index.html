@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="What changes when an object builds its next state instead of changing in place?">
+<title>Identity, State, and Mutation: Rethinking the Object Model · Okkama</title>
+<link rel="canonical" href="https://okkama-lang.github.io/articles/successors-object-model/"><link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/docs/reader.css"><link rel="stylesheet" href="/articles/articles.css">
+<script defer src="/app.js"></script>
+</head><body class="docs-body">
+<a class="skip-link" href="#content">Skip to content</a>
+<header class="header"><div class="shell header-inner">
+<a class="brand" href="/" aria-label="Okkama, home"><span class="brand-mark" aria-hidden="true">0&lt;</span><span>okkama<span class="brand-dot">.</span></span></a>
+<button class="menu-toggle" type="button" aria-expanded="false" aria-controls="navigation" aria-label="Open menu"><span></span><span></span></button>
+<nav class="nav" id="navigation" aria-label="Main navigation"><a href="/start/">Try Okkama</a><a href="/playground/">Playground</a><a href="/tutorial/">Tutorial</a><a href="/docs/">Docs</a><a href="/articles/" aria-current="true">Articles</a><a href="/man/">Standard library</a><a class="nav-github" href="https://github.com/Okkama-lang/okkama">GitHub</a></nav></div></header>
+<main class="docs-reader article-reader" id="content">
+<aside><nav class="docs-side" aria-label="On this page"><strong>On this page</strong><ol><li><a href="#introduction">Introduction</a></li><li><a href="#historical-background">1. Historical background</a></li><li><a href="#three-notions-of-identity">2. Three notions of identity</a></li><li><a href="#identity-as-a-relation-between-states">3. Identity as a relation between states</a></li><li><a href="#aliasing-and-the-limits-of-local-reasoning">4. Aliasing and the limits of local reasoning</a></li><li><a href="#a-temporal-dimension-of-encapsulation">5. A temporal dimension of encapsulation</a></li><li><a href="#a-model-of-state-transitions">6. A model of state transitions</a></li><li><a href="#successors-in-okkama">7. Successors in Okkama</a></li><li><a href="#why-copying-is-not-quite-the-same-thing">8. Why copying is not quite the same thing</a></li><li><a href="#required-use-and-linearity">9. Required use and linearity</a></li><li><a href="#rebinding-names-without-mutating-objects">10. Rebinding names without mutating objects</a></li><li><a href="#successors-and-typestate">11. Successors and typestate</a></li><li><a href="#polymorphic-transitions">12. Polymorphic transitions</a></li><li><a href="#effects-and-the-limits-of-the-model">13. Effects and the limits of the model</a></li><li><a href="#persistent-data-structures-and-the-cost-of-immutability">14. Persistent data structures and the cost of immutability</a></li><li><a href="#branching-states-and-coordinating-change">15. Branching states and coordinating change</a></li><li><a href="#an-object-model-composed-of-contracts">16. An object model composed of contracts</a></li><li><a href="#guarantees-and-limitations">17. Guarantees and limitations</a></li><li><a href="#conclusion">Conclusion</a></li><li><a href="#further-reading">Further reading</a></li><li><a href="#references">References</a></li></ol></nav></aside>
+<article><header class="docs-bookhead"><p class="docs-kicker"><a href="/articles/">ARTICLES</a> / LANGUAGE DESIGN</p>
+<h1>Identity, State, and Mutation: Rethinking the Object Model</h1><p class="docs-lead">What changes when an object builds its next state instead of changing in place?</p>
+<div class="docs-meta article-downloads" aria-label="Download example programs"><a href="pair.ok" download>Swap two fields (.ok)</a> <a href="account-versions.ok" download>Account versions and roles (.ok)</a> <a href="discarded-successor-invalid.ok" download>Intentionally rejected: discarded result (.ok)</a></div>
+</header><div class="docs-prose">
+<p>Okkama examples were checked with the released Okkama 0.7.2 toolchain. Downloadable programs include the surrounding declarations and entry points. Files marked intentionally rejected should fail under <code>okkama check</code>.</p>
+<h2 id="introduction">Introduction</h2>
+<p>Much of the history of programming languages can be read as an effort to separate the meaning of a program from the machinery that executes it. We no longer have to name processor registers, lay out memory addresses, or arrange machine instructions by hand. Structured programming gave control flow dedicated constructs. Abstract data types and object-oriented programming gave us ways to hide design decisions. Type systems took on some of the responsibility for checking how components fit together.</p>
+<p>Through all of this, one of the most basic operations in conventional programming survived almost unchanged: writing a new value into an existing memory location. Object-oriented programming gave that operation a second job. Mutation became a way not merely to implement a computation, but to model change in the domain. An account balance changes, so we update a field. An order advances, so we assign a new status. A system is reconfigured, so we alter the object that represents its configuration. The correspondence is familiar enough to pass unquestioned.</p>
+<p>But does a change in the world require a change to the instance that represents it? Can an object define the evolution of its own state without mutating itself? What would that mean for encapsulation, type systems, concurrency, and the architecture of a larger program? And is a state transition important enough to name in the language itself?</p>
+<p>These are the questions behind successors in Okkama.</p>
+<h2 id="historical-background">1. Historical background</h2>
+<h3 id="the-object-as-a-participant-in-a-simulation">The object as a participant in a simulation</h3>
+<p>Ole-Johan Dahl and Kristen Nygaard began work on Simula in the early 1960s to solve problems in computer simulation. They needed a way to express entities with their own state and lifetime that could interact with one another. Simula developed constructs that would come to define object-oriented programming: classes, objects, inheritance, virtual operations, and dynamic instance creation. Nygaard and Dahl describe the development of these mechanisms in <em>The Development of the SIMULA Languages</em> [1].</p>
+<p>In a simulation it is natural to think of an object as something that persists in time. A participant retains its identity while its dealings with others change its state. A mutable region of memory, reached through a reference that stays the same, expresses that model rather well. But a historically useful representation need not be a semantic requirement. Mutation served the simulation model; that does not make mutation a prerequisite for object-oriented programming.</p>
+<h3 id="the-problem-of-assignment">The problem of assignment</h3>
+<p>While object-oriented programming was taking shape, researchers were developing formal ways to establish the correctness of imperative programs. In 1969, C. A. R. Hoare published <em>An Axiomatic Basis for Computer Programming</em> [2]. The assignment axiom, written here in simplified form, is fundamental to that account:</p>
+<pre class="text"><code>{ P[E/x] } x := E { P }</code></pre>
+<p>The precondition is obtained by substituting expression <code>E</code> for free occurrences of <code>x</code> in postcondition <code>P</code>. Assignment is now something we can reason about as a transformation of program state, not merely a write to memory. As programs add pointers, shared objects, and aliasing, however, identifying the consequences of a particular assignment becomes harder.</p>
+<p>In his 1978 paper <em>Can Programming Be Liberated from the von Neumann Style?</em> [3], John Backus challenged the extent to which conventional languages tie the meaning of a program to the state of the machine. He proposed a style based on functional composition and algebraic properties. He was not arguing against object orientation in particular, but his question survives inside the mutable object model: how much of a program’s meaning should depend on the sequence in which state is changed?</p>
+<h2 id="three-notions-of-identity">2. Three notions of identity</h2>
+<p>A conventional object reference often stands in for three different ideas:</p>
+<ul>
+<li><strong>Instance identity</strong> tells us whether two references designate the same runtime instance.</li>
+<li><strong>Domain identity</strong> tells us whether two representations concern the same entity in the modeled world.</li>
+<li><strong>Value equality</strong> tells us whether values or states are equal under some chosen semantics.</li>
+</ul>
+<p>Consider account number 42:</p>
+<pre class="text"><code>Account #42, balance = 100
+Account #42, balance = 150
+Account #42, balance = 120</code></pre>
+<p>This is one domain entity in three distinct states. It need not be one runtime instance. Two instances can describe the same state of the same account; two accounts can have identical balances and still be different entities. Instance identity, domain identity, and value equality answer different questions.</p>
+<p>That distinction fits Domain-Driven Design. In Eric Evans’s account of entities and value objects [4], an entity’s continuity does not reduce to its current attributes. Yet an entity need not be represented by a mutable object. A stable domain identifier can preserve its continuity while each state is represented by a separate immutable value.</p>
+<h2 id="identity-as-a-relation-between-states">3. Identity as a relation between states</h2>
+<p>Clojure gives a particularly clear account of this model. Its discussion of values and change [5] distinguishes an identity from the value that describes it at a given moment. The value itself need not change; what changes is the association between the identity and its current value. In the simplest model:</p>
+<pre class="text"><code>current : Identity × Time → State</code></pre>
+<p>For one account this might be:</p>
+<pre class="text"><code>current(42, t₀) = Account(42, 100)
+current(42, t₁) = Account(42, 150)
+current(42, t₂) = Account(42, 120)</code></pre>
+<p>A component that retained the value at <code>t₀</code> can still work with it at <code>t₂</code>. With a mutable instance, such a snapshot typically has to be copied or materialized explicitly. With immutable states, retaining the earlier value is enough.</p>
+<p>The next question is who decides which value is current. Clojure supplies mechanisms for coordinating changes to references. A successor in Okkama has a narrower job: it constructs a next state. It does not decide which candidate state the rest of the system should recognize as current. That remains an architectural decision.</p>
+<pre class="text"><code>1. Construction of the next state
+2. Publication of the current state</code></pre>
+<p>The first operation computes a value. The second manages an identity over time and coordinates the components that act on it. A mutable instance often makes the two look like a single operation.</p>
+<h2 id="aliasing-and-the-limits-of-local-reasoning">4. Aliasing and the limits of local reasoning</h2>
+<p>Suppose names <code>a</code> and <code>b</code> refer to the same instance:</p>
+<pre class="text"><code>a ───┐
+     ├──&gt; Object { balance = 100 }
+b ───┘</code></pre>
+<p>Mutation through <code>a</code> can affect what we subsequently observe through <code>b</code>:</p>
+<pre class="java"><code>Account a = new Account(<span class="article-token-number">100</span>);
+Account b = a;
+
+a.deposit(<span class="article-token-number">50</span>);
+
+assert b.balance() == <span class="article-token-number">150</span>;</code></pre>
+<p>To know what <code>b.balance()</code> returns, it is no longer enough to inspect operations performed through <code>b</code>. We must take into account any relevant aliases and the writes made through them. The problem becomes more visible when the reference crosses component boundaries:</p>
+<pre class="text"><code>Application Service ──┐
+Reporting Component ──┼──&gt; Account
+Audit Component ──────┘</code></pre>
+<p>Encapsulation can constrain mutation to a well-designed public interface. It does not stop the effects of those public operations from reaching other holders of the reference.</p>
+<h3 id="formal-approaches">Formal approaches</h3>
+<p>John Reynolds’s <em>Separation Logic: A Logic for Shared Mutable Data Structures</em> [6] describes ways to reason about programs over shared mutable storage. The separating conjunction allows assertions about disjoint portions of the heap to be composed. Separation logic aims to preserve local reasoning without removing mutation. Ownership, uniqueness, and borrowing disciplines approach the problem from other directions: all constrain what may change through shared state.</p>
+<p>Immutable objects take another path. Instead of proving that a write to the shared instance is permissible, they rule out that write to its own fields:</p>
+<pre class="text"><code>a ─────&gt; Object { balance = 150 }
+
+b ─────&gt; Object { balance = 100 }</code></pre>
+<p>That is a deliberately narrow guarantee. An object can still hold a reference to a resource, atomic cell, database connection, or another component whose behavior varies over time. The absence of writes to the original receiver’s fields does not imply transitive immutability or the absence of external state. A successor eliminates one kind of change through aliases, not every possible means by which two components can affect each other.</p>
+<h2 id="a-temporal-dimension-of-encapsulation">5. A temporal dimension of encapsulation</h2>
+<p>In the <a href="/articles/caps-semantics/">article on caps</a>, the question was how to hide an object’s internal representation. There is another question: how stable are a consumer’s observations over time?</p>
+<p>A component can receive an object whose representation is completely hidden and use only its public interface. That satisfies the usual structural account of encapsulation. Yet a second component may change what the first component observes, without the first having initiated a change. Independence from a representation does not by itself give independence from other consumers’ actions.</p>
+<p>I call this a <strong>temporal dimension of encapsulation</strong>. It is a lens for analyzing an object model, not a new definition of encapsulation. Holding a concrete immutable state gives a component a stable basis for computation: a successor constructed elsewhere does not change the value of a field in the instance it already holds.</p>
+<p>This stability does not extend automatically to arbitrary actions. An action might read a clock, make a request, or consult a changing resource. Stability of the receiver’s own state and stability of all its observable behavior are different guarantees. The first can follow from the object model; the second requires restrictions on effects.</p>
+<h2 id="a-model-of-state-transitions">6. A model of state transitions</h2>
+<p>Let the field types of an object <code>T</code> define a state space, and let one concrete state be a tuple:</p>
+<pre class="text"><code>S = T₁ × T₂ × ... × Tₙ</code></pre>
+<pre class="text"><code>s = (v₁, v₂, ..., vₙ)</code></pre>
+<p>In an idealized effect-free model, an action maps a receiver state and arguments to a result:</p>
+<pre class="text"><code>f : S × A → R</code></pre>
+<p>Here <code>S</code> is the state space, <code>A</code> the argument space, and <code>R</code> the result space. When the result belongs to the same state space, we obtain a transition:</p>
+<pre class="text"><code>δ : S × A → S</code></pre>
+<p>If the operation can reject an input for domain reasons, extend the result with an error alternative:</p>
+<pre class="text"><code>δ : S × A → S + E</code></pre>
+<p>The plus sign denotes a sum type; <code>E</code> is the space of errors. This model describes success and failure abstractly. It omits effects, nontermination, and runtime failure. To reason about effects, include a parameter <code>W</code> for the relevant state of the outside world:</p>
+<pre class="text"><code>δ : S × A × W → (S + E) × W</code></pre>
+<p>The successor leaves the original value <code>s</code> intact, but it can change <code>W</code>. A failure might look like this:</p>
+<pre class="text"><code>δ(s, a, w₀) = (error, w₁)</code></pre>
+<p>If no successor was returned, it does not follow that:</p>
+<pre class="text"><code>w₀ = w₁</code></pre>
+<p>Receiver immutability is not a transaction over the effects of the computation.</p>
+<h3 id="differential-state-construction">Differential state construction</h3>
+<p>An Okkama successor describes a partial set of replacements for the receiver’s fields. Let <code>K</code> contain the indices of fields the transition replaces. The next state is:</p>
+<pre class="text"><code>s′ = (v′₁, v′₂, …, v′ₙ)
+
+v′ᵢ = uᵢ  if i ∈ K
+v′ᵢ = vᵢ  if i ∉ K</code></pre>
+<p>A field that the transition leaves alone keeps its value. The operation can therefore be understood as computing a partial change and using it to construct the next instance. I use <strong>differential state construction</strong> as a descriptive name for this idea, not as the name of an established formal system.</p>
+<h2 id="successors-in-okkama">7. Successors in Okkama</h2>
+<p>Consider a pair whose two components can trade places:</p>
+<pre class="okkama"><code><span class="article-token-keyword">object</span> Pair {
+    <span class="article-token-keyword">has</span> first, second <span class="article-token-keyword">is</span> <span class="article-token-keyword">int</span>;
+
+    Pair(:first, :second);
+
+    swapped() <span class="article-token-keyword">is</span> ^Pair {
+        ^first = second;
+        ^second = first;
+    }
+
+    <span class="article-token-keyword">cap</span> Values {
+        left <span class="article-token-keyword">is</span> <span class="article-token-keyword">int</span> { first; }
+        right <span class="article-token-keyword">is</span> <span class="article-token-keyword">int</span> { second; }
+    }
+}</code></pre>
+<p>The return annotation <code>is ^Pair</code> declares a successor. The body stages the new field values. Reads of fields refer to the original receiver, so calling <code>swapped()</code> on a pair <code>(10, 20)</code> yields <code>(20, 10)</code>:</p>
+<pre class="text"><code>^first  = original.second
+^second = original.first</code></pre>
+<p>The first replacement does not change the input to the second. Sequential assignment would ordinarily need a temporary variable or a multiple-assignment construct. This does not mean the expressions in a successor run in parallel: the body can perform ordered computations and effects. The distinction is between where values are read and where replacements are staged:</p>
+<pre class="text"><code>Read space:  original object
+Write space: successor object</code></pre>
+<p>If the action fails, the caller does not receive the proposed next state. The original receiver’s fields are unchanged. On success the caller receives the completed transition.</p>
+<h2 id="why-copying-is-not-quite-the-same-thing">8. Why copying is not quite the same thing</h2>
+<p>Many languages can make modified versions of immutable values. Kotlin data classes generate a <code>copy()</code> method:</p>
+<pre class="kotlin"><code>val updated = account.copy(
+    balance = account.balance + amount
+)</code></pre>
+<p>C# uses a <code>with</code> expression for nondestructive updates:</p>
+<pre class="csharp"><code>var updated = account with {
+    Balance = account.Balance + amount
+};</code></pre>
+<p>Partial reconstruction by itself is not distinctive. The difference lies in what the language knows about the operation and how it fits the object model. A successor is a specialized action. It can be part of a behavioral contract; its implementation works from the owner’s internal state; its caller does not gain a general-purpose field replacement operation; and its result must be used.</p>
+<p>Of course a Kotlin or C# method can perform a copy internally, leaving the caller with a behavioral object and no access to the representation. This is not a contest over which language can support good object design. The point is to make a familiar pattern a category of language semantics. An ordinary method <em>can</em> construct a next state. A successor tells the compiler that it <em>does</em>, so the compiler can apply rules specific to that intention.</p>
+<h2 id="required-use-and-linearity">9. Required use and linearity</h2>
+<p>Moving from a mutable to an immutable model changes the meaning of a familiar call. In imperative Java, <code>account.deposit(100);</code> might update the existing object. An immutable method such as <code>account.deposited(100);</code> might instead return a new value that the caller accidentally discards. Rust’s <code>#[must_use]</code> attribute can warn about a directly discarded result; the user can configure the severity of that lint.</p>
+<p>In Okkama, required use is part of the successor’s semantics. In the excerpts below, assume <code>account</code> has the successor <code>deposited</code> defined in §12. This standalone call is rejected:</p>
+<pre class="okkama intentionally-invalid"><code>account.deposited(<span class="article-token-number">100</span>);</code></pre>
+<p>The caller must pass, store, return, call another action on, or rebind to the result. A local binding is often an intermediate step, but an unused binding can be rejected too. For example, a caller can keep the result and go on to use it:</p>
+<pre class="okkama"><code><span class="article-token-keyword">let</span> updated = account.deposited(<span class="article-token-number">100</span>);
+<span class="article-token-keyword">let</span> snapshot = updated::Snapshot;
+Stdout().writeln(snapshot::amount);</code></pre>
+<p>There is a tempting analogy here with linear types. Philip Wadler’s <em>Linear Types Can Change the World!</em> [7] explores applying ideas from linear logic to languages and the organization of mutable computations. In the conventional comparison, linear use means using a value exactly once; affine use means using it at most once.</p>
+<p>Successors impose neither discipline. We can retain more than one reference to the result, use it repeatedly, and keep using the original value:</p>
+<pre class="okkama"><code><span class="article-token-keyword">let</span> updated = account.deposited(<span class="article-token-number">100</span>);
+<span class="article-token-keyword">let</span> first = updated;
+<span class="article-token-keyword">let</span> second = updated;
+<span class="article-token-keyword">let</span> first_snapshot = first::Snapshot;
+<span class="article-token-keyword">let</span> second_snapshot = second::Snapshot;
+Stdout().writeln(first_snapshot::amount.<span class="article-token-keyword">string</span>() + <span class="article-token-string">", "</span> + second_snapshot::amount.<span class="article-token-keyword">string</span>());</code></pre>
+<p>We can also build several successors from the same state:</p>
+<pre class="okkama"><code><span class="article-token-keyword">let</span> first = account.deposited(<span class="article-token-number">100</span>);
+<span class="article-token-keyword">let</span> second = account.deposited(<span class="article-token-number">200</span>);
+<span class="article-token-keyword">let</span> first_snapshot = first::Snapshot;
+<span class="article-token-keyword">let</span> second_snapshot = second::Snapshot;
+Stdout().writeln(first_snapshot::amount.<span class="article-token-keyword">string</span>() + <span class="article-token-string">", "</span> + second_snapshot::amount.<span class="article-token-keyword">string</span>());</code></pre>
+<p>Required use is a much narrower guarantee. It prevents a computed transition from being silently ignored. It does not limit how many times the result is used or give any component exclusive authority over the current state of a domain entity.</p>
+<h2 id="rebinding-names-without-mutating-objects">10. Rebinding names without mutating objects</h2>
+<p>Immutable objects need not prohibit rebinding local names. Okkama supports:</p>
+<pre class="okkama"><code><span class="article-token-keyword">let</span> account = Account();
+
+account = account.deposited(<span class="article-token-number">100</span>);
+account = account.deposited(<span class="article-token-number">200</span>);</code></pre>
+<p>Think of the local environment as a mapping from names to values:</p>
+<pre class="text"><code>ρ : Name → Value</code></pre>
+<p>Rebinding computes the successor, then updates that mapping:</p>
+<pre class="text"><code>s&#39; = δ(ρ(account), amount)
+
+ρ&#39; = ρ[account ↦ s&#39;]</code></pre>
+<p>The value that used to be associated with <code>account</code> remains unchanged. What changes is the value the name designates. This permits a sequential, imperative shape:</p>
+<pre class="okkama"><code><span class="article-token-keyword">for</span> amounts -&gt; amount {
+    account = account.deposited(amount);
+}</code></pre>
+<p>Or the same sequence of states can be obtained with a fold:</p>
+<pre class="okkama"><code><span class="article-token-keyword">let</span> account = amounts.<span class="article-token-keyword">reduce</span>(Account()) -&gt; current, amount {
+    current.deposited(amount);
+};</code></pre>
+<p>These excerpts assume the same <code>Account</code> as §12 and an <code>amounts</code> array containing valid deposits; they show different ways to compute the same sequence of states, not a claim that arbitrary effectful implementations are interchangeable.</p>
+<p>Okkama limits rebinding to locals whose type has a successor. That ties the availability of the imperative idiom to a category of behavior on the type. It does not prove that every rebound value was produced by applying a successor to the preceding value. The compiler checks whether the type permits rebinding, not the provenance of every value assigned to the name. A stronger guarantee would require a different type discipline.</p>
+<h2 id="successors-and-typestate">11. Successors and typestate</h2>
+<p>In <em>Typestate: A Programming Language Concept for Enhancing Software Reliability</em> [8], Robert Strom and Shaula Yemini refine the idea of a type. A type may say which operations are available in principle; typestate tracks the subset that is legal at a particular program point. A classic resource lifecycle gives the idea:</p>
+<pre class="text"><code>Closed → Open → Closed</code></pre>
+<p>Reading is valid when the resource is open, not when it is closed. Both states can belong to one ordinary type, in which case the validity of a read may be decided dynamically. Typestate can move some of those checks to compile time.</p>
+<p>A successor models a transition, but does not alone enforce typestate. These are three illustrative signatures on the same <code>Order</code> type:</p>
+<pre class="text"><code>submitted() is ^Order
+paid(amount is int) is ^Order
+cancelled() is ^Order</code></pre>
+<p>Making <code>paid()</code> a successor does not establish that <code>submitted()</code> was called first. The action can enforce a domain rule dynamically. To rule out the call statically, one can instead give different phases distinct types:</p>
+<pre class="text"><code>DraftOrder
+    │ submitted()
+    ▼
+SubmittedOrder
+    │ paid(payment)
+    ▼
+PaidOrder</code></pre>
+<p>An operation that is illegal in a phase is absent from that phase’s interface. The two kinds of transition are:</p>
+<pre class="text"><code>Homogeneous transition:
+
+    T → T
+
+Heterogeneous transition:
+
+    T₁ → T₂</code></pre>
+<p>A successor builds the next state of the same concrete object type. An ordinary action can return another type to represent a phase change. They can coexist: objects within one phase can evolve through successors, while a change of phase is represented as a change of type. How far to separate phases is a trade-off among the guarantees needed, the complexity of the model, and the cost of maintaining additional types.</p>
+<h2 id="polymorphic-transitions">12. Polymorphic transitions</h2>
+<p>A role can declare a successor:</p>
+<pre class="okkama"><code><span class="article-token-keyword">role</span> Depositable {
+    deposited(amount <span class="article-token-keyword">is</span> <span class="article-token-keyword">int</span>) <span class="article-token-keyword">is</span> ^Depositable;
+}</code></pre>
+<p>A concrete object can implement the contract. The account below also supplies the read-only snapshot used in the preceding excerpts:</p>
+<pre class="okkama"><code><span class="article-token-keyword">enum</span> DepositError <span class="article-token-keyword">is</span> <span class="article-token-keyword">Error</span> = (non_positive);
+
+<span class="article-token-keyword">object</span> Account <span class="article-token-keyword">does</span> Depositable {
+    <span class="article-token-keyword">has</span> balance <span class="article-token-keyword">is</span> <span class="article-token-keyword">int</span> = <span class="article-token-number">0</span>;
+
+    Account();
+
+    deposited(amount <span class="article-token-keyword">is</span> <span class="article-token-keyword">int</span>) <span class="article-token-keyword">is</span> ^Account {
+        <span class="article-token-keyword">confirm</span> amount &gt; <span class="article-token-number">0</span> <span class="article-token-keyword">else</span> <span class="article-token-keyword">throw</span> DepositError.non_positive;
+        ^balance = balance + amount;
+    }
+
+    <span class="article-token-keyword">cap</span> Snapshot {
+        amount <span class="article-token-keyword">is</span> <span class="article-token-keyword">int</span> { balance; }
+    }
+}</code></pre>
+<p>A consumer can abstract not only over what an object does, but also over how it can evolve. It need not know the representation or the concrete type. From the consumer’s point of view the result still satisfies the behavioral contract:</p>
+<pre class="text"><code>R × A → R</code></pre>
+<p>Here <code>R</code> is a nominal role: matching a set of method signatures is not enough to implement it. What matters for this model is that a consumer can work with a sequence of states under the same role. Other object languages can approximate this by returning the same interface from a method. In Okkama, the role declaration retains the additional fact that the action is a successor.</p>
+<h2 id="effects-and-the-limits-of-the-model">13. Effects and the limits of the model</h2>
+<p>A successor can call other objects, perform I/O, and use external resources. Here is a variation on the account action, using <code>Stdout</code> from <code>io/stdout</code> in place of an audit sink:</p>
+<pre class="okkama"><code>deposited(amount <span class="article-token-keyword">is</span> <span class="article-token-keyword">int</span>) <span class="article-token-keyword">is</span> ^Account {
+    <span class="article-token-keyword">confirm</span> amount &gt; <span class="article-token-number">0</span> <span class="article-token-keyword">else</span> <span class="article-token-keyword">throw</span> DepositError.non_positive;
+    Stdout().writeln(<span class="article-token-string">"Deposit received"</span>);
+    ^balance = balance + amount;
+}</code></pre>
+<p>The audit message is an effect even though the receiver never changes. A successor is not necessarily referentially transparent, deterministic, safe to retry, or free of observable consequences when it fails. Those guarantees would need additional mechanisms.</p>
+<p>J. M. Lucassen and D. K. Gifford’s <em>Polymorphic Effect Systems</em> [9] explores how effects can enter static descriptions of computations. In schematic notation, a transition could carry an effect description <code>ε</code> alongside its output type:</p>
+<pre class="text"><code>δ : S × A → S ! ε</code></pre>
+<p>The system could then distinguish pure transitions from those touching external resources. That comes at a cost in type inference, polymorphism, and interoperation with libraries. Okkama does not attempt a static proof that successors are pure. It draws the narrower line between mutating the receiver and constructing its next state.</p>
+<h2 id="persistent-data-structures-and-the-cost-of-immutability">14. Persistent data structures and the cost of immutability</h2>
+<p>Building a new state at every change raises an immediate question of cost. Deep-copying an object and all its collections each time could make the approach unusable. Fortunately, keeping several versions of a value does not require duplicating every part.</p>
+<p>James Driscoll, Neil Sarnak, Daniel Sleator, and Robert Tarjan studied data structures that keep new and previous versions accessible in <em>Making Data Structures Persistent</em> [10]. Chris Okasaki’s <em>Purely Functional Data Structures</em> [11] develops techniques for implementing efficient immutable structures. One of the central tools is <em>structural sharing</em>: multiple versions retain references to the same unchanged parts.</p>
+<pre class="text"><code>Original state                 Successor
+      │                            │
+      ├──── Original field         ├──── Updated field
+      │                            │
+      └─────────────┬──────────────┘
+                    │
+            Shared immutable data</code></pre>
+<p>There are three different implementation questions. Can a new outer instance reuse the values of unchanged fields? Can the collections themselves create new versions efficiently? Can an implementation sometimes eliminate physical allocations by analyzing lifetime and observable behavior? A successor does not guarantee an efficient answer at every level. Even with good structure sharing, allocation, garbage collection, and retention of prior versions can all cost something.</p>
+<p>In principle, an implementation may be able to reuse storage when it proves that the old value can no longer be observed and that reuse preserves the semantics. This is related to work on uniqueness and linear types, but it is not a claim about any particular Okkama optimization. Performance has to be established for the implementation and workload in question.</p>
+<h2 id="branching-states-and-coordinating-change">15. Branching states and coordinating change</h2>
+<p>Thus far we have mostly treated state evolution as a sequence:</p>
+<pre class="text"><code>s₀ → s₁ → s₂ → s₃</code></pre>
+<p>A successor has no requirement that a state have exactly one future. We can derive different candidates from a common state:</p>
+<pre class="text"><code>           s₀
+          /  \
+        s₁    s₂
+       /        \
+     s₃          s₄</code></pre>
+<p>That is useful for simulation and for exploring outcomes without destroying the original state. It also means that an application with one canonical current state still needs a rule for coordination.</p>
+<p>Suppose two components read the balance of the same account as 100. One computes a successor with balance 150; the other computes one with balance 130. If both operations should take effect, neither candidate alone is an adequate final result. The system must order the operations, detect a conflict, or apply a domain-specific merge. The successor does none of this.</p>
+<p>Depending on the requirements, a system might use optimistic version checks, serialized application of transitions, atomic replacement, a transactional store, an actor, or an event-sourced design. These mechanisms make different promises. A successor can sit inside any of them; it does not replace them. Immutability lets us separate the computation of candidates from the coordination of competing changes. It does not remove the need for coordination.</p>
+<h2 id="an-object-model-composed-of-contracts">16. An object model composed of contracts</h2>
+<p>In <em>On Understanding Data Abstraction, Revisited</em> [12], William Cook distinguishes object abstraction from abstract data types. Constructs can look alike on the surface and still have different semantic properties. A similar concern motivated parts of Okkama’s design.</p>
+<p>An ordinary object method can compute a value, collaborate with another object, expose a representation, change state, or construct a separate object. A great deal of what the programmer means by calling a particular method is left to convention. Okkama names three narrower contracts:</p>
+<ul>
+<li>A <strong>role</strong> describes behavior available to a consumer.</li>
+<li>A <strong>cap</strong> describes a typed public projection.</li>
+<li>A <strong>successor</strong> declares an action for constructing the next state of its receiver.</li>
+</ul>
+<p>Under the same simplifying assumptions about errors and effects as before:</p>
+<pre class="text"><code>Behavior:
+
+    f : S × A → R
+
+Representation:
+
+    π : S → V
+
+State transition:
+
+    δ : S × A → S</code></pre>
+<p>These contracts compose. A role may expose successors while restricting other behavior, and the outcomes of those transitions can be observed through caps. We can design how an object collaborates, how it is presented, and how its state evolves as distinct questions.</p>
+<h2 id="guarantees-and-limitations">17. Guarantees and limitations</h2>
+<div class="article-table" role="region" aria-label="Article table" tabindex="0"><table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Property</th>
+<th>What the successor provides</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Receiver immutability</td>
+<td>It does not change the original receiver’s own fields.</td>
+</tr>
+<tr class="even">
+<td>Differential construction</td>
+<td>Unchanged fields retain their values.</td>
+</tr>
+<tr class="odd">
+<td>Original-state reads</td>
+<td>Reading a receiver field uses the original state.</td>
+</tr>
+<tr class="even">
+<td>Explicit transitions</td>
+<td>A successor is a distinct category of action.</td>
+</tr>
+<tr class="odd">
+<td>Required use</td>
+<td>The caller cannot silently discard the result.</td>
+</tr>
+<tr class="even">
+<td>Polymorphic transitions</td>
+<td>Roles can declare successors.</td>
+</tr>
+<tr class="odd">
+<td>Controlled rebinding</td>
+<td>Locals of eligible types can be rebound explicitly.</td>
+</tr>
+<tr class="even">
+<td>Failure isolation</td>
+<td>Failure does not leave a partially mutated receiver.</td>
+</tr>
+</tbody>
+</table></div>
+<div class="article-table" role="region" aria-label="Article table" tabindex="0"><table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Not guaranteed</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Domain invariants or preservation of domain identity</td>
+<td>These come from the model and its implementation.</td>
+</tr>
+<tr class="even">
+<td>Referential transparency or transactional effects</td>
+<td>An action can interact with an external resource; its effects are not automatically undone.</td>
+</tr>
+<tr class="odd">
+<td>Deep immutability</td>
+<td>Reachable resources may have changing state.</td>
+</tr>
+<tr class="even">
+<td>A unique successor or linear use</td>
+<td>A state can branch, and a value can be used more than once.</td>
+</tr>
+<tr class="odd">
+<td>Typestate safety</td>
+<td>The compiler does not automatically track which transition sequences the domain allows.</td>
+</tr>
+<tr class="even">
+<td>A durable history</td>
+<td>Old states are not retained as a log automatically.</td>
+</tr>
+<tr class="odd">
+<td>Performance</td>
+<td>Costs depend on the implementation and workload.</td>
+</tr>
+</tbody>
+</table></div>
+<p>These boundaries are deliberate. The language can give the construction of the next state a defined meaning. The correctness of the larger system remains a separate question.</p>
+<h2 id="conclusion">Conclusion</h2>
+<p>A specialized language construct can be worthwhile even when a general-purpose construct could perform the same computation. It communicates an intention, rules out operations that do not fit it, and gives the compiler information it would otherwise lack. Successors apply that principle to state transitions in object-oriented programs.</p>
+<p>Object-oriented programming grew out of a need to represent entities that persist and change over time. Their changes do not have to be implemented by changing a particular instance in place. Once we distinguish the entity’s identity, its state, and the object representing that state, we can keep a behavioral object model without mutating its instances.</p>
+<p>The responsibility for a transition still lives with the object that knows what it means. It need not move into procedural or functional code maintained by the consumer. Meanwhile the choices about what counts as the current state, how competing transitions are coordinated, and what effects are allowed stay visible at the level where the program can make them.</p>
+<p>Object-oriented programming without mutation is already possible. The more interesting question is what an object model must express for a transition to stand on its own as an architectural operation, rather than arise implicitly from a write to memory. Okkama’s successors are one answer.</p>
+<h2 id="further-reading">Further reading</h2>
+<p><a href="../successors-payment-transitions/">Modeling Payment State Transitions with Okkama Successors</a> takes one domain operation from a mutable model to a runnable successor, including tests and a storage boundary.</p>
+<h2 id="references">References</h2>
+<ol type="1">
+<li>Kristen Nygaard and Ole-Johan Dahl. <a href="https://doi.org/10.1145/960118.808391">The Development of the SIMULA Languages</a>. <em>History of Programming Languages</em>, 1978.</li>
+<li>C. A. R. Hoare. <a href="https://doi.org/10.1145/363235.363259">An Axiomatic Basis for Computer Programming</a>. <em>Communications of the ACM</em>, 1969.</li>
+<li>John Backus. <a href="https://doi.org/10.1145/359576.359579">Can Programming Be Liberated from the von Neumann Style? A Functional Style and Its Algebra of Programs</a>. <em>Communications of the ACM</em>, 1978.</li>
+<li>Eric Evans. <em>Domain-Driven Design: Tackling Complexity in the Heart of Software</em>. Addison-Wesley, 2003.</li>
+<li>Clojure. <a href="https://clojure.org/about/state">Values and Change: Clojure’s Approach to Identity and State</a>.</li>
+<li>John C. Reynolds. <a href="https://doi.org/10.1109/LICS.2002.1029817">Separation Logic: A Logic for Shared Mutable Data Structures</a>. <em>LICS</em>, 2002.</li>
+<li>Philip Wadler. <a href="https://homepages.inf.ed.ac.uk/wadler/topics/linear-logic.html">Linear Types Can Change the World!</a>. <em>Programming Concepts and Methods</em>, 1990.</li>
+<li>Robert E. Strom and Shaula Yemini. <a href="https://research.ibm.com/publications/typestate-a-programming-language-concept-for-enhancing-software-reliability">Typestate: A Programming Language Concept for Enhancing Software Reliability</a>. <em>IEEE Transactions on Software Engineering</em>, 1986.</li>
+<li>J. M. Lucassen and D. K. Gifford. <a href="https://doi.org/10.1145/73560.73564">Polymorphic Effect Systems</a>. <em>POPL</em>, 1988.</li>
+<li>James R. Driscoll, Neil Sarnak, Daniel D. Sleator, and Robert E. Tarjan. <a href="https://doi.org/10.1016/0022-0000(89)90034-2">Making Data Structures Persistent</a>. <em>Journal of Computer and System Sciences</em>, 1989.</li>
+<li>Chris Okasaki. <em>Purely Functional Data Structures</em>. Cambridge University Press, 1998.</li>
+<li>William R. Cook. <a href="https://doi.org/10.1145/1640089.1640133">On Understanding Data Abstraction, Revisited</a>. <em>OOPSLA</em>, 2009.</li>
+</ol>
+<h3 id="language-documentation">Language documentation</h3>
+<ul>
+<li><a href="https://github.com/Okkama-lang/okkama/blob/v0.7.2/docs/agents/language.md">Okkama Language Reference for v0.7.2</a>, §3.4 (successors and rebinding), §3.5 (roles), and §3.13 (caps).</li>
+<li><a href="https://kotlinlang.org/docs/data-classes.html">Kotlin: Data classes</a>.</li>
+<li><a href="https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/operators/with-expression">C#: The <code>with</code> expression</a>.</li>
+<li><a href="https://doc.rust-lang.org/reference/attributes/diagnostics.html#the-must_use-attribute">The Rust Reference: The <code>must_use</code> attribute</a>.</li>
+</ul>
+
+</div></article></main>
+<footer class="footer"><div class="shell footer-inner"><a class="brand" href="/" aria-label="Okkama, home"><span class="brand-mark" aria-hidden="true">0&lt;</span><span>okkama<span class="brand-dot">.</span></span></a><p>Objects. Roles. Explicit transitions.</p><div><a href="/docs/">Docs</a><a href="/articles/">Articles</a><a href="https://github.com/Okkama-lang/okkama">GitHub</a></div></div></footer>
+</body></html>

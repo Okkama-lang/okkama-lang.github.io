@@ -1,0 +1,46 @@
+module unused_binding;
+enum PaymentError is Error = (
+    invalid_amount,
+    insufficient_funds
+);
+
+object Payment {
+    has id is int;
+    has authorized_amount is int;
+    has captured_amount is int = 0;
+    has capture_count is int = 0;
+    has version is int = 0;
+
+    Payment(:id, :authorized_amount);
+
+    captured(amount is int) is ^Payment {
+        confirm amount > 0
+            else throw PaymentError.invalid_amount;
+
+        confirm captured_amount + amount <= authorized_amount
+            else throw PaymentError.insufficient_funds;
+
+        ^captured_amount = captured_amount + amount;
+        ^capture_count = capture_count + 1;
+        ^version = version + 1;
+    }
+
+    cap Statement {
+        payment_id is int { id; }
+        authorized is int { authorized_amount; }
+        captured is int { captured_amount; }
+
+        remaining is int {
+            authorized_amount - captured_amount;
+        }
+
+        captures is int { capture_count; }
+        revision is int { version; }
+    }
+}
+main() is int {
+let payment = Payment(id: 42, authorized_amount: 10000);
+let updated = payment.captured(3000);
+
+0;
+}

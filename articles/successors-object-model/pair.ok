@@ -1,0 +1,27 @@
+module pair;
+import "io/stdout" take Stdout;
+object Pair {
+    has first, second is int;
+
+    Pair(:first, :second);
+
+    swapped() is ^Pair {
+        ^first = second;
+        ^second = first;
+    }
+
+    cap Values {
+        left is int { first; }
+        right is int { second; }
+    }
+}
+main() is int {
+
+let before = Pair(first: 1, second: 2);
+let after = before.swapped();
+let original = before::Values;
+let swapped = after::Values;
+Stdout().writeln(original::left.string() + ", " + original::right.string());
+Stdout().writeln(swapped::left.string() + ", " + swapped::right.string());
+0;
+}

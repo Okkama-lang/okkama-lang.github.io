@@ -1,0 +1,98 @@
+module payment_tests;
+enum PaymentError is Error = (
+    invalid_amount,
+    insufficient_funds
+);
+
+object Payment {
+    has id is int;
+    has authorized_amount is int;
+    has captured_amount is int = 0;
+    has capture_count is int = 0;
+    has version is int = 0;
+
+    Payment(:id, :authorized_amount);
+
+    captured(amount is int) is ^Payment {
+        confirm amount > 0
+            else throw PaymentError.invalid_amount;
+
+        confirm captured_amount + amount <= authorized_amount
+            else throw PaymentError.insufficient_funds;
+
+        ^captured_amount = captured_amount + amount;
+        ^capture_count = capture_count + 1;
+        ^version = version + 1;
+    }
+
+    cap Statement {
+        payment_id is int { id; }
+        authorized is int { authorized_amount; }
+        captured is int { captured_amount; }
+
+        remaining is int {
+            authorized_amount - captured_amount;
+        }
+
+        captures is int { capture_count; }
+        revision is int { version; }
+    }
+}
+test "partial capture preserves original state" {
+    let original = Payment(
+        id: 42,
+        authorized_amount: 10000
+    );
+
+    let updated = original.captured(3000);
+
+    let before = original::Statement;
+    let after = updated::Statement;
+
+    test.is(before::captured, 0);
+    test.is(before::remaining, 10000);
+    test.is(before::revision, 0);
+
+    test.is(after::captured, 3000);
+    test.is(after::remaining, 7000);
+    test.is(after::captures, 1);
+    test.is(after::revision, 1);
+
+    test.is(after::payment_id, before::payment_id);
+}
+test "multiple partial captures" {
+    let initial = Payment(
+        id: 42,
+        authorized_amount: 10000
+    );
+
+    let updated = initial
+        .captured(3000)
+        .captured(4500);
+
+    let statement = updated::Statement;
+
+    test.is(statement::captured, 7500);
+    test.is(statement::remaining, 2500);
+    test.is(statement::captures, 2);
+    test.is(statement::revision, 2);
+}
+test "capture exceeding authorization is refused" {
+    let payment = Payment(
+        id: 42,
+        authorized_amount: 10000
+    ).captured(7500);
+
+    let refused = test.throws(PaymentError) {
+        let rejected = payment.captured(5000);
+        let statement = rejected::Statement;
+        statement::captured;
+    };
+    test.is(refused, PaymentError.insufficient_funds);
+
+    let statement = payment::Statement;
+
+    test.is(statement::captured, 7500);
+    test.is(statement::remaining, 2500);
+    test.is(statement::revision, 1);
+}
