@@ -25,7 +25,7 @@ When moving to a new release, update the Quickstart links and version labels, re
 
 Articles are served as static HTML from `/articles/`. To edit the caps article,
 modify `articles/okkama-caps/article.md` (not the generated `index.html`), then
-regenerate the article and its listing with Python 3 and Pandoc:
+regenerate the article with Python 3 and Pandoc (the existing listing is preserved):
 
 ```sh
 python3 scripts/build-articles.py
@@ -41,3 +41,7 @@ for example in articles/okkama-caps/account-{before,after}.ok; do
   okkama -t "$example" || exit 1
 done
 ```
+
+The successors essays use the same tools. Edit their `article.md` sources, then
+run `python3 scripts/build-successor-articles.py` to update both pages and
+their entries in the article listing.

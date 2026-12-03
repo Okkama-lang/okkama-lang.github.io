@@ -58,4 +58,6 @@ index_body=f'''<main class="docs-home" id="content"><p class="docs-kicker">OKKAM
 <div class="docs-cards"><a class="docs-card" href="/articles/okkama-caps/"><small>LANGUAGE DESIGN · ENGLISH</small>
 <strong>{html.escape(title)}</strong><p>{desc}</p><span>Read article →</span></a></div>
 </main>'''
-(root/'articles/index.html').write_text(scaffold('Articles',desc,index_body,True))
+listing = root/'articles/index.html'
+if not listing.exists():
+    listing.write_text(scaffold('Articles',desc,index_body,True))
