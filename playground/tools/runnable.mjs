@@ -56,6 +56,13 @@ for (const example of index.examples) {
   // A test suite (NAME-tests) runs its tests, as `okkama run -t` does (#1127).
   const ran = JSON.parse((example.tests ? runtime.test : runtime.run)(spb, JSON.stringify({ stdin: '' })));
   if (example.tests) counts.tests++;
+  if (example.expected === null) {
+    // The playground's own examples have no expected output: what they print may depend on the scheduler.
+    example.runs = true;
+    counts.runs++;
+    if (ran.exit !== 0) mismatches.push(`${example.name}: exit ${ran.exit}`);
+    continue;
+  }
   const stdout = ran.output.filter(piece => piece.stream === 'stdout').map(piece => piece.text).join('');
   // As build.py compares: the output without its last newlines, by lines.
   const trimmed = stdout.replace(/\n+$/, '');

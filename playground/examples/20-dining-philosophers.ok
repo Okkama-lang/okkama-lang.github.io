@@ -1,0 +1,90 @@
+module playground/dining v1.0.0;
+
+// Dining philosophers: five async tasks around a table, five forks between
+// them. Each philosopher needs both neighbouring forks to eat, and a fork is
+// a Lock, so only one task holds it at a time.
+//
+// A deadlock needs a cycle: everyone holds one fork and waits for the next.
+// Here everyone picks up the lower-numbered of their two forks first. A task
+// then only ever waits for a fork numbered higher than the one it holds, so
+// a chain of waits climbs and cannot come back round into a cycle.
+// Philosophers 0 and 4 both reach for fork 0 first; whoever loses waits
+// holding nothing.
+//
+// The pauses only let the tasks interleave; correctness does not rely on
+// them. The order of meals is up to the scheduler: this promises that
+// everyone finishes, not that anyone is served fairly.
+import "io/stdout" take Stdout;
+import "async/lock" take Lock, LockGuard;
+import "async/atomic" take Atomic;
+import "async/collect" take AllFutures;
+import "time/clock" take SystemClock;
+import "time/duration" take Duration;
+import "collections/sequence" take Sequencing;
+
+object Fork {
+    has number is int;
+    has lock is Lock;
+
+    Fork(:number) {
+        lock = Lock();
+    }
+
+    number() is int { number; }
+
+    // Waits until nobody holds the fork; closing the guard puts it down.
+    async taken() is LockGuard { await lock.guard(); }
+}
+
+object Philosopher {
+    has seat is int;
+    has first is Fork;     // the lower-numbered fork
+    has second is Fork;    // the higher-numbered fork
+    has meals is int;
+    has eaten is Atomic<int>;
+
+    Philosopher(seat is int, left is Fork, right is Fork, meals is int) {
+        self.seat = seat;
+        self.first = if left.number() < right.number() { left; } else { right; };
+        self.second = if left.number() < right.number() { right; } else { left; };
+        self.meals = meals;
+        self.eaten = Atomic(0);
+    }
+
+    async pause() is void {
+        await SystemClock().wait(Duration(seconds: rat(1, 1000)));
+    }
+
+    async eat(meal is int) is void {
+        let low = await first.taken();
+        defer low.close();
+        await self.pause();    // holding one fork: the others move meanwhile
+        let high = await second.taken();
+        defer high.close();
+        Stdout().writeln("philosopher " + seat.string() + " eats meal " + meal.string()
+            + " with forks " + first.number().string() + " and " + second.number().string());
+        eaten.replace(eaten.value() + 1);
+        await self.pause();
+    }
+
+    async dine() is int {
+        for 1..=meals -> meal {
+            await self.pause();    // think
+            await self.eat(meal);
+        }
+        eaten.value();
+    }
+}
+
+async main() is int {
+    let rounds = 3;
+    let forks is @Fork = (0..5).map() -> n { Fork(number: n); };
+    let diners is @Future<int> = (0..5).map() -> seat {
+        spawn Philosopher(seat: seat, left: forks[seat], right: forks[(seat + 1) % 5], meals: rounds).dine();
+    };
+    let all is AllFutures<int> = AllFutures(origins: diners);
+    let eaten is Sequencing<int> = await all.results();
+    let full = eaten.filter() -> n { n == rounds; };
+    Stdout().writeln(full.size().string() + "/5 philosophers ate " + rounds.string() + " times each");
+    if full.size() == 5 { 0; } else { 1; }
+}

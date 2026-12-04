@@ -5,7 +5,9 @@
 
 Reads OKKAMA_CHECKOUT/docs/OkkamaBible/examples (every NAME.ok, its NAME.expected, and the modules the
 examples import from subdirectories, such as shop/money.ok) and the chapter titles from
-docs/OkkamaBible/chapters/en. An example opens at /playground/?example=NAME.
+docs/OkkamaBible/chapters/en. The playground's own examples, playground/examples/NN-NAME.ok, join the chapter
+NN with "origin": "playground"; they have no expected output, since what they print may depend on the
+scheduler, and runnable.mjs only checks that they run and exit 0. An example opens at /playground/?example=NAME.
 """
 import json
 import os
@@ -50,6 +52,22 @@ def main():
                 "rejected": stem.endswith("-rejected"),
                 "tests": stem.endswith("-tests"),
             })
+    # The playground's own examples (not the Bible's), in the chapter their name starts with.
+    own = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "examples")
+    for name in sorted(os.listdir(own)) if os.path.isdir(own) else []:
+        if not name.endswith(".ok"):
+            continue
+        stem = name[:-3]
+        examples.append({
+            "name": stem,
+            "chapter": stem[:2] if re.match(r"\d\d-", stem) else "",
+            "source": open(os.path.join(own, name), encoding="utf-8").read(),
+            "expected": None,
+            "rejected": False,
+            "tests": False,
+            "origin": "playground",
+        })
+    examples.sort(key=lambda example: example["name"] + ".ok")
     used = {chapter for chapter in (example["chapter"] for example in examples) if chapter}
     out = {
         "chapters": {key: title for key, title in chapters.items() if key in used},
