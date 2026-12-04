@@ -1311,9 +1311,10 @@ function openExample(name, { updateUrl = true } = {}) {
     ? (example.tests ? ' A test suite: Run runs its tests (okkama run -t).' : ' It runs here: press Run.')
     : example.rejected ? ' The compiler rejects it on purpose.'
       : ' It needs files, processes or the environment, so it does not run here.';
+  const own = example.origin === 'playground';
   $('example-hint').textContent = (chapter
-    ? `From the Okkama Bible, chapter ${Number(example.chapter)}: ${chapter}.`
-    : 'From the Okkama Bible.') + runs;
+    ? `${own ? 'A playground example for' : 'From the Okkama Bible,'} chapter ${Number(example.chapter)}: ${chapter}.`
+    : own ? 'A playground example.' : 'From the Okkama Bible.') + runs;
   if (updateUrl) setUrl({ example: example.name });
   if (state.view === 'expected' && example.expected === null) selectView('problems');
   else render();

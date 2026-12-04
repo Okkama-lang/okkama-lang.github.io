@@ -6,8 +6,9 @@
 # builds okkama-wasm (the compiler) and sparrow-wasm (the runtime) for wasm32-unknown-unknown, runs wasm-bindgen
 # --target web on each into playground/pkg/, copies the CLDR tables the runtime fetches on demand
 # (okkama-runtime-core/data/cldr-*.dat, the files sparrow-wasm's `requirements` names), writes pkg/manifest.json
-# (version, commit, sizes) and playground/examples.json (the Bible's examples), and marks the examples that run
-# in the playground (tools/runnable.mjs: built and run on the two modules under Node, compared with the Bible).
+# (version, commit, sizes) and playground/examples.json (the Bible's examples and the playground's own from
+# playground/examples/), and marks the examples that run in the playground (tools/runnable.mjs: built and run on
+# the two modules under Node, compared with the Bible).
 # wasm-bindgen must be the version okkama-rs/Cargo.lock pins (cargo install wasm-bindgen-cli --version X).
 set -eu
 checkout=$(cd "$1" && pwd)
