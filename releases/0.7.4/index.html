@@ -12,16 +12,16 @@
 <header class="header"><div class="shell header-inner">
 <a class="brand" href="/" aria-label="Okkama, home"><span class="brand-mark" aria-hidden="true">0&lt;</span><span>okkama<span class="brand-dot">.</span></span></a>
 <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="navigation" aria-label="Open menu"><span></span><span></span></button>
-<nav class="nav" id="navigation" aria-label="Main navigation"><a href="/start/">Try Okkama</a><a href="/playground/">Playground</a><a href="/tutorial/">Tutorial</a><a href="/docs/">Docs</a><a href="/articles/">Articles</a><a href="/releases/" >Releases</a><a href="/man/">Standard library</a><a class="nav-github" href="https://github.com/Okkama-lang/okkama">GitHub</a></nav></div></header>
+<nav class="nav" id="navigation" aria-label="Main navigation"><a href="/start/">Try Okkama</a><a href="/playground/">Playground</a><a href="/tutorial/">Tutorial</a><a href="/docs/">Docs</a><a href="/articles/">Articles</a><a href="/releases/">Releases</a><a href="/man/">Standard library</a><a class="nav-github" href="https://github.com/Okkama-lang/okkama">GitHub</a></nav></div></header>
 <main class="docs-home" id="content">
 <p class="docs-kicker"><a href="/releases/">OKKAMA / RELEASES</a> / 0.7.4</p>
 <h1>What’s new in 0.7.4<span class="docs-dot">.</span></h1>
-<p class="docs-lead">Lint catches more of what the compiler sees. Task deadlines no longer hide results that still arrive. Rust extensions get more ways to cooperate with cancellation.</p>
+<p class="docs-lead">Lint catches more of what the compiler sees. A task can still return a result after its deadline. Rust extensions get more ways to cooperate with cancellation.</p>
 <p><strong>Release preview.</strong> 0.7.4 has not shipped yet. The notes below describe the release candidate; downloads are not available yet.</p>
 <p><a href="https://github.com/Okkama-lang/okkama/blob/release/074/CHANGELOG.md#unreleased">Full changelog for 0.7.4 (draft) ↗</a></p>
 <div class="docs-cards">
 <section class="docs-card"><h2>Fewer surprises between lint and check</h2><p><code>okkama lint</code> now reports diagnostics from later compiler stages that it previously missed. It also stops flagging an import as unused when a built-in operation relies on it to load a module.</p></section>
-<section class="docs-card"><h2>A deadline requests cancellation</h2><p><code>Within</code> and <code>Before</code> ask the task to stop when the deadline expires. If the task completes with a value or its own error instead, the caller sees that result. <code>TimedOut</code> means the deadline’s cancellation actually stopped the task.</p></section>
+<section class="docs-card"><h2>A deadline requests cancellation</h2><p><code>Within</code> and <code>Before</code> ask the task to stop when the deadline expires. The wrapper waits for the task’s actual outcome. For example, if the task catches cancellation and returns a fallback, the caller gets that fallback. A deadline can still produce <code>TimedOut</code> when the task ends in cancellation.</p></section>
 <section class="docs-card"><h2>Rust extensions can cooperate with the runtime</h2><p>A blocking Rust function can observe cancellation. An extension can also report the native memory a state holds, so a large buffer counts as more than a small handle. These changes do not require a new ABI version.</p><p><a href="https://github.com/Okkama-lang/okkama/blob/release/074/docs/extensions.md">Rust extension guide ↗</a></p></section>
 </div>
 <h2>Before you upgrade</h2>
