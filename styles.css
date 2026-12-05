@@ -50,7 +50,7 @@
 @media(max-width:640px){.code-panel pre{padding:14px;font-size:.8125rem}.terminal-body pre{font-size:.8125rem}.example-explanation{min-height:0}}
 
 /* Release announcement and long-form notes. */
-.hero-actions .button-release{border:1px solid var(--yellow);background:transparent;color:var(--yellow)}
-.hero .button-release:hover{background:var(--yellow);color:var(--bg)}
+.hero-release-link{color:var(--yellow);font-size:.875rem;font-weight:600;line-height:1.5}
+.hero-release-link:hover,.hero-release-link:focus-visible{text-decoration:underline;text-underline-offset:.2em}
 .release-prose{max-width:72ch}
 .release-prose h2{margin-block:1.6em .4em;padding-top:0;border:0;font-size:clamp(1.35rem,3vw,1.75rem)}
