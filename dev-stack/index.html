@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dev Stack Builder | Okkama</title>
+<meta name="description" content="Build a local Docker Compose and VS Code Dev Container stack for Okkama.">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<style>
+:root{color-scheme:dark;--bg:#14171a;--panel:#1d2227;--line:#39424a;--text:#f2f3ef;--muted:#adb8bd;--accent:#f2cb57;font:16px/1.55 system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text)}main{max-width:74rem;margin:auto;padding:3rem 1.25rem}header p{max-width:52ch;color:var(--muted)}.kicker{color:var(--accent);text-transform:uppercase;letter-spacing:.15em;font-size:.8rem;font-weight:700}h1{font-size:clamp(2.4rem,7vw,4rem);line-height:1.1;margin:.25em 0}.layout{display:grid;grid-template-columns:17rem minmax(0,1fr);gap:1rem;margin-top:2rem}section{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:1rem}h2{margin:.1rem 0 .75rem;font-size:1.2rem}.options label{display:flex;align-items:center;gap:.5rem;padding:.45rem 0}.options input{accent-color:var(--accent);width:18px;height:18px}button,select{font:inherit;border-radius:7px;border:1px solid var(--line);background:#252c32;color:var(--text);padding:.48rem .7rem}button{cursor:pointer}button:hover{border-color:var(--accent)}button.primary{background:var(--accent);color:#17140a;font-weight:750}.toolbar{display:flex;gap:.5rem;flex-wrap:wrap;margin:.75rem 0}select{max-width:100%}textarea{display:block;width:100%;min-height:22rem;resize:vertical;background:#101315;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:.75rem;line-height:1.45;font-family:ui-monospace,monospace;tab-size:2;white-space:pre}textarea:focus,input:focus-visible,button:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}small,#status,.note{color:var(--muted)}#status{min-height:1.5rem}code{color:#ffe297}@media(max-width:720px){main{padding:1.5rem .85rem}.layout{grid-template-columns:1fr}textarea{min-height:18rem}}
+</style>
+</head>
+<body>
+<main>
+<header><a class="kicker" href="/">Okkama</a><span class="kicker"> / Developer tools</span><h1>Dev Stack Builder</h1><p>Pick local services, edit the generated files, and take the whole workspace with you. Everything stays in this browser.</p></header>
+<div class="layout">
+<section aria-labelledby="services"><h2 id="services">Services</h2><div class="options">
+<label><input checked disabled type="checkbox">Okkama 0.7.4</label>
+<label><input value="postgres" checked type="checkbox">PostgreSQL</label>
+<label><input value="redis" type="checkbox">Redis</label>
+<label><input value="mysql" type="checkbox">MySQL</label>
+<label><input value="mongodb" type="checkbox">MongoDB</label>
+<label><input value="clickhouse" type="checkbox">ClickHouse</label>
+<label><input value="valkey" type="checkbox">Valkey</label>
+<label><input value="memcached" type="checkbox">Memcached</label>
+<label><input value="etcd" type="checkbox">etcd</label>
+<label><input value="kafka" type="checkbox">Kafka</label>
+<label><input value="rabbitmq" type="checkbox">RabbitMQ</label>
+<label><input value="metrics" type="checkbox">Prometheus</label>
+</div><div class="toolbar"><button id="pgredis">Postgres + Redis</button><button id="mysql">MySQL only</button><button id="analytics">Postgres + ClickHouse</button></div>
+<small>Linux amd64 toolkit. Apple Silicon uses Docker Desktop emulation. These presets are for local development.</small></section>
+<section aria-labelledby="files"><h2 id="files">Preview &amp; edit</h2>
+<label for="file">File</label> <select id="file"></select>
+<div class="toolbar"><button class="primary" id="archive">Download ZIP</button><button id="download">Download this file</button><button id="reset">Reset this file</button></div>
+<textarea id="editor" aria-label="File contents" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off"></textarea>
+<div id="status" role="status" aria-live="polite"></div>
+<small class="note">ZIP preserves paths and includes your edits. Service selection starts containers; it does not install Okkama clients. Prometheus scrapes your app’s <code>/metrics</code> once the app exposes it.</small>
+</section></div>
+</main>
+<script>
+(function(g){
+'use strict';
+const addons={
+ valkey:{
+   yaml:`    image: valkey/valkey:8.0
+    command: ["valkey-server", "--appendonly", "yes"]
+    volumes: ["valkeydata:/data"]
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 24`,
+   env:{VALKEY_URL:'redis://valkey:6379/0'},volume:'valkeydata',ready:true,
+   help:'Valkey: valkey:6379 (Redis wire protocol). Can coexist with Redis on the internal network.'
+ },
+ memcached:{
+   yaml:`    image: memcached:1.6-bookworm
+    command: ["memcached", "-m", "64", "-U", "0"]`,
+   env:{MEMCACHED_ADDR:'memcached:11211'},ready:false,
+   help:'Memcached: memcached:11211; in-memory only. Service startup is not a readiness guarantee; the client should retry initial connections.'
+ },
+ kafka:{
+   yaml:`    image: apache/kafka:4.1.1
+    environment:
+      KAFKA_NODE_ID: "1"
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: "PLAINTEXT://:9092,CONTROLLER://:9093"
+      KAFKA_ADVERTISED_LISTENERS: "PLAINTEXT://kafka:9092"
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: "PLAINTEXT:PLAINTEXT,CONTROLLER:PLAINTEXT"
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_CONTROLLER_QUORUM_VOTERS: "1@kafka:9093"
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: "1"
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: "1"
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: "1"
+      KAFKA_SHARE_COORDINATOR_STATE_TOPIC_REPLICATION_FACTOR: "1"
+      KAFKA_SHARE_COORDINATOR_STATE_TOPIC_MIN_ISR: "1"
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: "0"
+      KAFKA_LOG_DIRS: /var/lib/kafka/data
+    volumes: ["kafkadata:/var/lib/kafka/data"]
+    healthcheck:
+      test: ["CMD", "/opt/kafka/bin/kafka-topics.sh", "--bootstrap-server", "kafka:9092", "--list"]
+      interval: 10s
+      timeout: 10s
+      retries: 24
+      start_period: 30s`,
+   env:{KAFKA_BOOTSTRAP_SERVERS:'kafka:9092'},volume:'kafkadata',ready:true,
+   help:'Kafka: kafka:9092; single-node KRaft (no ZooKeeper), internal listener only. For a host client configure a separate advertised listener.'
+ },
+ mongodb:{
+   yaml:`    image: mongo:8.0
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: okkama
+      MONGO_INITDB_ROOT_PASSWORD: okkama_dev
+      MONGO_INITDB_DATABASE: okkama
+    volumes: ["mongodata:/data/db"]
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--host", "mongodb", "-u", "okkama", "-p", "okkama_dev", "--authenticationDatabase", "admin", "--eval", "db.adminCommand({ping:1}).ok"]
+      interval: 5s
+      timeout: 5s
+      retries: 30`,
+   env:{MONGODB_URI:'mongodb://okkama:okkama_dev@mongodb:27017/okkama?authSource=admin'},volume:'mongodata',ready:true,
+   help:'MongoDB: mongodb:27017, standalone local instance; use MONGODB_URI. It is not a replica set.'
+ },
+ etcd:{
+   yaml:`    image: gcr.io/etcd-development/etcd:v3.6.0
+    entrypoint: ["/usr/local/bin/etcd"]
+    command:
+      - "--name=local"
+      - "--data-dir=/etcd-data"
+      - "--listen-client-urls=http://0.0.0.0:2379"
+      - "--advertise-client-urls=http://etcd:2379"
+      - "--listen-peer-urls=http://0.0.0.0:2380"
+      - "--initial-advertise-peer-urls=http://etcd:2380"
+      - "--initial-cluster=local=http://etcd:2380"
+    volumes: ["etcddata:/etcd-data"]
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/etcdctl", "--endpoints=http://127.0.0.1:2379", "endpoint", "health"]
+      interval: 5s
+      timeout: 5s
+      retries: 20`,
+   env:{ETCD_ENDPOINT:'http://etcd:2379'},volume:'etcddata',ready:true,
+   help:'etcd: http://etcd:2379; single-node development profile for KV, configuration, leases and watches. No auth or TLS; no host port.'
+ },
+ rabbitmq:{
+   yaml:`    image: rabbitmq:4.1-management
+    environment:
+      RABBITMQ_DEFAULT_USER: okkama
+      RABBITMQ_DEFAULT_PASS: okkama_dev
+    volumes: ["rabbitdata:/var/lib/rabbitmq"]
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_port_connectivity"]
+      interval: 10s
+      timeout: 10s
+      retries: 24`,
+   env:{AMQP_URL:'amqp://okkama:okkama_dev@rabbitmq:5672/%2F'},volume:'rabbitdata',ready:true,
+   help:'RabbitMQ: rabbitmq:5672. The management UI is available inside the Compose network at rabbitmq:15672; it is not published.'
+ },
+ clickhouse:{
+   yaml:`    image: clickhouse/clickhouse-server:25.8
+    environment:
+      CLICKHOUSE_DB: okkama
+      CLICKHOUSE_USER: okkama
+      CLICKHOUSE_PASSWORD: okkama_dev
+    volumes: ["clickdata:/var/lib/clickhouse"]
+    healthcheck:
+      test: ["CMD", "clickhouse-client", "--host", "clickhouse", "--user", "okkama", "--password", "okkama_dev", "--database", "okkama", "--query", "SELECT 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 30`,
+   env:{CLICKHOUSE_URL:'http://clickhouse:8123',CLICKHOUSE_DATABASE:'okkama',CLICKHOUSE_USER:'okkama',CLICKHOUSE_PASSWORD:'okkama_dev'},volume:'clickdata',ready:true,
+   help:'ClickHouse: HTTP at clickhouse:8123, native protocol at clickhouse:9000. Independent of PostgreSQL or MySQL; select both for an OLTP + analytics stack.'
+ }
+};
+const names=['postgres','redis','mysql',...Object.keys(addons),'metrics'];
+const checks={
+ postgres:`    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "okkama", "-d", "okkama"]
+      interval: 5s
+      timeout: 3s
+      retries: 30`,
+ redis:`    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 30`,
+ mysql:`    healthcheck:
+      test: ["CMD-SHELL", "mysql -uokkama -p\\\"$$MYSQL_PASSWORD\\\" okkama -e 'SELECT 1' >/dev/null"]
+      interval: 5s
+      timeout: 5s
+      retries: 30`
+};
+function make(selection=[]){
+ const enabled=names.filter(k=>selection.includes(k));
+ const db=enabled.filter(k=>k!=='metrics');
+ const extra=db.filter(k=>Object.hasOwn(addons,k));
+ const metrics=enabled.includes('metrics');
+ let y=`services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    platform: linux/amd64
+    working_dir: /workspace
+    command: ["sleep", "infinity"]
+    volumes:
+      - .:/workspace
+`;
+ if(db.length){
+    const env={
+      postgres:{PGHOST:'postgres',PGPORT:'5432',PGDATABASE:'okkama',PGUSER:'okkama',PGPASSWORD:'okkama_dev'},
+      redis:{REDIS_URL:'redis://redis:6379/0'},
+      mysql:{MYSQL_HOST:'mysql',MYSQL_PORT:'3306',MYSQL_DATABASE:'okkama',MYSQL_USER:'okkama',MYSQL_PASSWORD:'okkama_dev'}
+    };
+    y+='    environment:\n'+db.flatMap(k=>Object.entries(env[k] ?? addons[k].env).map(([a,b])=>'      '+a+': '+JSON.stringify(b))).join('\n')+'\n';
+    y+='    depends_on:\n'+db.map(k=>'      '+k+':\n        condition: '+(addons[k]?.ready===false?'service_started':'service_healthy')).join('\n')+'\n';
+ }
+ if(db.includes('postgres'))y+=`  postgres:
+    image: postgres:17-bookworm
+    environment:
+      POSTGRES_USER: okkama
+      POSTGRES_PASSWORD: okkama_dev
+      POSTGRES_DB: okkama
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+${checks.postgres}
+`;
+ if(db.includes('redis'))y+=`  redis:
+    image: redis:7.4-bookworm
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redisdata:/data
+${checks.redis}
+`;
+ if(db.includes('mysql'))y+=`  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: okkama
+      MYSQL_USER: okkama
+      MYSQL_PASSWORD: okkama_dev
+      MYSQL_ROOT_PASSWORD: okkama_root_dev
+    volumes:
+      - mysqldata:/var/lib/mysql
+${checks.mysql}
+`;
+ for(const k of extra)y+='  '+k+':\n'+addons[k].yaml+'\n';
+ if(metrics)y+=`  prometheus:
+    image: prom/prometheus:v3.5.0
+    profiles: [metrics]
+    depends_on:
+      app:
+        condition: service_started
+    ports:
+      - "127.0.0.1:9090:9090"
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - promdata:/prometheus
+`;
+ const vols=db.map(k=>({postgres:'pgdata',redis:'redisdata',mysql:'mysqldata'})[k] ?? addons[k].volume).filter(Boolean).concat(metrics?['promdata']:[]);
+ if(vols.length)y+='volumes:\n'+vols.map(x=>'  '+x+':').join('\n')+'\n';
+ const docker=`FROM debian:bookworm-slim
+ARG TARGETARCH
+RUN set -eux; \\
+    test "$TARGETARCH" = amd64; \\
+    apt-get update; \\
+    apt-get install -y --no-install-recommends ca-certificates curl git; \\
+    curl --fail --silent --show-error --location --retry 3 --output /tmp/okkama.deb \\
+      https://github.com/Okkama-lang/okkama/releases/download/v0.7.4/okkama-0.7.4-linux-x86_64.deb; \\
+    echo 'c9bced3d35da1aa85d9207d585d4fa2692b9ce63bc86f5df8a836b8aec056436  /tmp/okkama.deb' | sha256sum -c -; \\
+    apt-get install -y --no-install-recommends /tmp/okkama.deb; \\
+    useradd --create-home --shell /bin/bash developer; \\
+    rm -rf /tmp/okkama.deb /var/lib/apt/lists/*
+USER developer
+WORKDIR /workspace
+`;
+ const dev={name:'Okkama workspace',dockerComposeFile:'../compose.yaml',service:'app',runServices:[...db,'app',...(metrics?['prometheus']:[])],workspaceFolder:'/workspace',remoteUser:'developer',shutdownAction:'stopCompose'};
+ const cmd=metrics?'docker compose --profile metrics':'docker compose';
+ const readme=`# Okkama Dev Stack
+
+A local development template for Okkama 0.7.4. This builds the app image locally from the checksum-pinned official GNU/Linux amd64 release. On Apple Silicon, Docker Desktop needs amd64 emulation. No Linux arm64 Okkama image is bundled. No GHCR login required.
+
+\`\`\`sh
+${cmd} up -d --build
+docker compose exec app okkama env
+docker compose exec app okkama run main.ok
+docker compose exec app bash
+\`\`\`
+
+Or open this folder in VS Code with Dev Containers and choose **Reopen in Container**. If your tooling does not start the metrics profile from the explicit runServices list, run the Compose command above first.
+
+${db.includes('postgres')?'* PostgreSQL: postgres:5432, database/user okkama, password okkama_dev. Use the bundled Okkama stdlib PostgreSQL client.\n':''}${db.includes('redis')?'* Redis: redis://redis:6379/0. The service is installed; add your chosen compatible Okkama client separately.\n':''}${db.includes('mysql')?'* MySQL: mysql:3306, database/user okkama, password okkama_dev. The service is installed; add your chosen compatible Okkama client separately.\n':''}${metrics?'* Prometheus: http://127.0.0.1:9090/targets. Your application must serve Prometheus text at http://app:8080/metrics (bind to 0.0.0.0 inside app); until then the target correctly shows DOWN. main.ok is a CLI smoke example, not a metrics endpoint.\n':''}
+${extra.map(k=>'* '+addons[k].help).join('\n')}
+
+Only server components are included; add compatible Okkama packages for external service clients as needed.
+
+The app uses service names on the internal network, not localhost. Ports for databases are deliberately not published. Credentials are local fixtures, not for production. Data lives in named volumes. Run \`docker compose down\` to stop without deleting it. Use a different Compose project name per checkout if you need separate stacks.
+`;
+ const files={'compose.yaml':y,'Dockerfile':docker,'.devcontainer/devcontainer.json':JSON.stringify(dev,null,2)+'\n','main.ok':'module sample;\n\nimport "io/stdout" take Stdout;\n\nmain() is int {\n    Stdout().writeln("Okkama dev stack ready");\n    0;\n}\n','README.md':readme};
+ if(metrics)files['prometheus.yml']='global:\n  scrape_interval: 15s\nscrape_configs:\n  - job_name: okkama\n    metrics_path: /metrics\n    static_configs:\n      - targets: ["app:8080"]\n';
+ return files;
+}
+const U=new TextEncoder();
+function crc(bytes){let c=0xffffffff;for(const x of bytes){c^=x;for(let i=0;i<8;i++)c=(c>>>1)^((c&1)?0xedb88320:0);}return (c^0xffffffff)>>>0;}
+function zip(files){
+ const chunks=[],central=[];let offset=0, clen=0,count=0;
+ const header=n=>{const a=new Uint8Array(n);const d=new DataView(a.buffer);return [a,(i,v)=>d.setUint16(i,v,true),(i,v)=>d.setUint32(i,v,true)]};
+ for(const [path,content] of Object.entries(files)){
+  const name=U.encode(path),data=U.encode(content),sum=crc(data);
+  const [a,a2,a4]=header(30);
+  a4(0,0x04034b50);a2(4,20);a2(6,2048);a2(12,33);a4(14,sum);a4(18,data.length);a4(22,data.length);a2(26,name.length);
+  const [b,b2,b4]=header(46);
+  b4(0,0x02014b50);b2(4,20);b2(6,20);b2(8,2048);b2(14,33);b4(16,sum);b4(20,data.length);b4(24,data.length);b2(28,name.length);b4(42,offset);
+  chunks.push(a,name,data);central.push(b,name);offset+=a.length+name.length+data.length;clen+=b.length+name.length;count++;
+ }
+ const [e,e2,e4]=header(22);e4(0,0x06054b50);e2(8,count);e2(10,count);e4(12,clen);e4(16,offset);
+ return new Blob([...chunks,...central,e],{type:'application/zip'});
+}
+g.OkkamaStack={make,zip,names};
+if(typeof module==='object')module.exports=g.OkkamaStack;
+})(globalThis);
+</script>
+<script>
+'use strict';
+const pick=document.querySelector('#file'),editor=document.querySelector('#editor'),status=document.querySelector('#status');
+const toggles=[...document.querySelectorAll('.options input:not(:disabled)')];
+let selected=['postgres'],original=OkkamaStack.make(selected),files={...original};
+function notice(t=''){status.textContent=t;}
+function render(prefer=pick.value){pick.replaceChildren(); for(const key of Object.keys(files)){const opt=document.createElement('option');opt.value=key;opt.textContent=key;pick.append(opt);}pick.value=Object.hasOwn(files,prefer)?prefer:'compose.yaml';editor.value=files[pick.value];}
+function sync(){for(const input of toggles)input.checked=selected.includes(input.value);}
+function change(next){
+ if(next.join()===selected.join())return;
+ if(Object.keys(files).some(k=>files[k]!==original[k]) && !confirm('Regenerate the files and discard your manual edits?')) {sync();return;}
+ selected=OkkamaStack.names.filter(k=>next.includes(k));original=OkkamaStack.make(selected);files={...original};sync();render();notice('Files regenerated.');
+}
+function save(blob,name){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),10000);}
+for(const input of toggles)input.addEventListener('change',()=>change(toggles.filter(x=>x.checked).map(x=>x.value)));
+pick.addEventListener('change',()=>{editor.value=files[pick.value];notice();});
+editor.addEventListener('input',()=>{files[pick.value]=editor.value;notice('Edits will be included in the download.');});
+document.querySelector('#archive').onclick=()=>{save(OkkamaStack.zip(files),'okkama-dev-stack-v2.1.zip');notice('ZIP includes all current files and edits.');};
+document.querySelector('#download').onclick=()=>save(new Blob([files[pick.value]],{type:'text/plain;charset=utf-8'}),pick.value.split('/').at(-1));
+document.querySelector('#reset').onclick=()=>{files[pick.value]=original[pick.value];editor.value=files[pick.value];notice('Current file reset.');};
+document.querySelector('#pgredis').onclick=()=>change(['postgres','redis']);
+document.querySelector('#mysql').onclick=()=>change(['mysql']);
+document.querySelector('#analytics').onclick=()=>change(['postgres','clickhouse']);
+render();
+</script>
+</body>
+</html>
