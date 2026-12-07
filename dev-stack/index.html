@@ -255,7 +255,7 @@ RUN set -eux; \\
 USER developer
 WORKDIR /workspace
 `;
- const dev={name:'Okkama workspace',dockerComposeFile:'../compose.yaml',service:'app',runServices:[...db,'app',...(metrics?['prometheus']:[])],workspaceFolder:'/workspace',remoteUser:'developer',shutdownAction:'stopCompose'};
+ const dev={name:'Okkama workspace',dockerComposeFile:'../compose.yaml',service:'app',runServices:[...db,'app',...(metrics?['prometheus']:[])],workspaceFolder:'/workspace',remoteUser:'developer',shutdownAction:'stopCompose',customizations:{vscode:{settings:{'okkama.serverPath':'/usr/bin/okkama','okkama.stdlibPath':'/usr/lib/okkama/std'}}},postAttachCommand:['sh','/workspace/.devcontainer/install-okkama-vscode.sh']};
  const cmd=metrics?'docker compose --profile metrics':'docker compose';
  const readme=`# Okkama Dev Stack
 
@@ -268,7 +268,7 @@ docker compose exec app okkama run main.ok
 docker compose exec app bash
 \`\`\`
 
-Or open this folder in VS Code with Dev Containers and choose **Reopen in Container**. If your tooling does not start the metrics profile from the explicit runServices list, run the Compose command above first.
+Or open this folder in VS Code with Dev Containers and choose **Reopen in Container**. VS Code installs the pinned Okkama extension on attach for syntax highlighting and the language server. If installation fails, run \`sh .devcontainer/install-okkama-vscode.sh\` in the container terminal, then reload the VS Code window if prompted. If your tooling does not start the metrics profile from the explicit runServices list, run the Compose command above first.
 
 ${db.includes('postgres')?'* PostgreSQL: postgres:5432, database/user okkama, password okkama_dev. Use the bundled Okkama stdlib PostgreSQL client.\n':''}${db.includes('redis')?'* Redis: redis://redis:6379/0. The service is installed; add your chosen compatible Okkama client separately.\n':''}${db.includes('mysql')?'* MySQL: mysql:3306, database/user okkama, password okkama_dev. The service is installed; add your chosen compatible Okkama client separately.\n':''}${metrics?'* Prometheus: http://127.0.0.1:9090/targets. Your application must serve Prometheus text at http://app:8080/metrics (bind to 0.0.0.0 inside app); until then the target correctly shows DOWN. main.ok is a CLI smoke example, not a metrics endpoint.\n':''}
 ${extra.map(k=>'* '+addons[k].help).join('\n')}
@@ -277,7 +277,7 @@ Only server components are included; add compatible Okkama packages for external
 
 The app uses service names on the internal network, not localhost. Ports for databases are deliberately not published. Credentials are local fixtures, not for production. Data lives in named volumes. Run \`${cmd} down\` to stop without deleting it. Use a different Compose project name per checkout if you need separate stacks.
 `;
- const files={'compose.yaml':y,'Dockerfile':docker,'.devcontainer/devcontainer.json':JSON.stringify(dev,null,2)+'\n','main.ok':'module sample;\n\nimport "io/stdout" take Stdout;\n\nmain() is int {\n    Stdout().writeln("Okkama dev stack ready");\n    0;\n}\n','README.md':readme};
+ const files={'compose.yaml':y,'Dockerfile':docker,'.devcontainer/devcontainer.json':JSON.stringify(dev,null,2)+'\n','.devcontainer/install-okkama-vscode.sh':"#!/bin/sh\nset -eu\nif ! command -v code >/dev/null 2>&1; then\n  echo \"Okkama: run this installer from the VS Code Dev Container terminal.\" >&2\n  exit 1\nfi\nif code --list-extensions --show-versions | grep -Fxiq \"local.okkama-vscode@0.11.0\"; then exit 0; fi\ntmp=$(mktemp -d)\ntrap 'rm -rf \"$tmp\"' EXIT\nvsix=\"$tmp/okkama-vscode-0.11.0-okkama-0.7.4.vsix\"\ncurl --fail --silent --show-error --location --retry 3 https://okkama-lang.github.io/dev-stack/okkama-vscode-0.11.0-okkama-0.7.4.vsix -o \"$vsix\"\necho \"7044f39c369fa7b3f6844d5a334aa80fbfd808b50c18f188c13988ab56e737c7  $vsix\" | sha256sum -c -\ncode --install-extension \"$vsix\"\n",'main.ok':'module sample;\n\nimport "io/stdout" take Stdout;\n\nmain() is int {\n    Stdout().writeln("Okkama dev stack ready");\n    0;\n}\n','README.md':readme};
  if(metrics)files['prometheus.yml']='global:\n  scrape_interval: 15s\nscrape_configs:\n  - job_name: okkama\n    metrics_path: /metrics\n    static_configs:\n      - targets: ["app:8080"]\n';
  return files;
 }
@@ -318,7 +318,7 @@ function save(blob,name){const url=URL.createObjectURL(blob),a=document.createEl
 for(const input of toggles)input.addEventListener('change',()=>change(toggles.filter(x=>x.checked).map(x=>x.value)));
 pick.addEventListener('change',()=>{editor.value=files[pick.value];notice();});
 editor.addEventListener('input',()=>{files[pick.value]=editor.value;notice('Edits will be included in the download.');});
-document.querySelector('#archive').onclick=()=>{save(OkkamaStack.zip(files),'okkama-dev-stack-v2.1.zip');notice('ZIP includes all current files and edits.');};
+document.querySelector('#archive').onclick=()=>{save(OkkamaStack.zip(files),'okkama-dev-stack-v2.2.zip');notice('ZIP includes all current files and edits.');};
 document.querySelector('#download').onclick=()=>save(new Blob([files[pick.value]],{type:'text/plain;charset=utf-8'}),pick.value.split('/').at(-1));
 document.querySelector('#reset').onclick=()=>{files[pick.value]=original[pick.value];editor.value=files[pick.value];notice('Current file reset.');};
 document.querySelector('#pgredis').onclick=()=>change(['postgres','redis']);
