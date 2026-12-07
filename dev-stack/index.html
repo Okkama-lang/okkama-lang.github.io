@@ -33,6 +33,7 @@
 <section aria-labelledby="files"><h2 id="files">Preview &amp; edit</h2>
 <label for="file">File</label> <select id="file"></select>
 <div class="toolbar"><button class="primary" id="archive">Download ZIP</button><button id="download">Download this file</button><button id="reset">Reset this file</button></div>
+<p class="note"><small>For VS Code, extract the ZIP and open the extracted folder. Keep <code>.devcontainer/</code>, <code>compose.yaml</code>, and <code>Dockerfile</code> together.</small></p>
 <textarea id="editor" aria-label="File contents" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off"></textarea>
 <div id="status" role="status" aria-live="polite"></div>
 <small class="note">ZIP preserves paths and includes your edits. Service selection starts containers; it does not install Okkama clients. Prometheus scrapes your app’s <code>/metrics</code> once the app exposes it.</small>
@@ -274,7 +275,7 @@ ${extra.map(k=>'* '+addons[k].help).join('\n')}
 
 Only server components are included; add compatible Okkama packages for external service clients as needed.
 
-The app uses service names on the internal network, not localhost. Ports for databases are deliberately not published. Credentials are local fixtures, not for production. Data lives in named volumes. Run \`docker compose down\` to stop without deleting it. Use a different Compose project name per checkout if you need separate stacks.
+The app uses service names on the internal network, not localhost. Ports for databases are deliberately not published. Credentials are local fixtures, not for production. Data lives in named volumes. Run \`${cmd} down\` to stop without deleting it. Use a different Compose project name per checkout if you need separate stacks.
 `;
  const files={'compose.yaml':y,'Dockerfile':docker,'.devcontainer/devcontainer.json':JSON.stringify(dev,null,2)+'\n','main.ok':'module sample;\n\nimport "io/stdout" take Stdout;\n\nmain() is int {\n    Stdout().writeln("Okkama dev stack ready");\n    0;\n}\n','README.md':readme};
  if(metrics)files['prometheus.yml']='global:\n  scrape_interval: 15s\nscrape_configs:\n  - job_name: okkama\n    metrics_path: /metrics\n    static_configs:\n      - targets: ["app:8080"]\n';
