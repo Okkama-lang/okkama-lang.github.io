@@ -7,7 +7,7 @@
   <meta name="description" content="Okkama is a general-purpose, statically typed language designed for complex backend software. It makes state changes, absence, failures, and component boundaries explicit.">
   <title>Okkama | A language for complex backend software</title>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="styles.css?v=hero-release-link">
+  <link rel="stylesheet" href="styles.css?v=rust-integration">
   <script src="app.js" defer></script>
 </head>
 <body>
@@ -26,6 +26,7 @@
         <p class="hero-detail">Keep state changes visible, handle missing data and failures explicitly, and give each part of the system only the operations it needs.</p>
         <div class="hero-actions"><a class="button button-yellow" href="#code">See the code</a><a class="button button-text" href="/start/">Try Okkama</a><a class="hero-release-link" href="/releases/0.7.4/">What’s new in 0.7.4</a></div>
         <div class="hero-meta"><span class="tiny-square"></span>Early-stage language</div>
+        <a class="hero-rust-link" href="#rust">Bring your Rust libraries <span aria-hidden="true">↓</span></a>
       </div>
       <div class="hero-art">
         <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
@@ -38,6 +39,26 @@
     </section>
 
     <section class="principle-strip" aria-label="Four Okkama principles"><div class="shell strip-inner"><span><i>01</i>Immutable objects</span><span><i>02</i>Explicit state</span><span><i>03</i>Roles and composition</span><span><i>04</i>Typed errors</span></div></section>
+
+    <section class="rust-section shell" id="rust" aria-labelledby="rust-title">
+      <div class="rust-copy">
+        <p class="eyebrow"><span class="status-dot"></span> RUST INTEROPERABILITY</p>
+        <h2 id="rust-title">Bring your Rust libraries.</h2>
+        <p>Keep your application logic in Okkama and reuse the Rust code you already have. Wrap the functions you need with the <code>okkama-ext</code> SDK and call them from Okkama through its native extension ABI.</p>
+        <div class="rust-links">
+          <a class="inline-link" href="https://github.com/Okkama-lang/okkama/blob/v0.7.4/docs/extensions.md#from-an-empty-project-to-a-blade-package">Build a Rust extension</a>
+          <a class="inline-link" href="https://crates.io/crates/okkama-ext">SDK on crates.io</a>
+        </div>
+      </div>
+      <div class="rust-details">
+        <ol class="rust-flow" aria-label="How Rust code reaches an Okkama app">
+          <li>Rust crate</li>
+          <li>Native extension</li>
+          <li>Okkama app</li>
+        </ol>
+        <p>Blade can build and package the adapter alongside your Okkama code. See the guide for the tested SDK, host and platform combinations.</p>
+      </div>
+    </section>
 
     <section class="section shell ideas" id="ideas" aria-labelledby="ideas-title">
       <div class="section-top"><p class="eyebrow"><span class="section-index">01 /</span> THE IDEAS</p><p class="section-side-note">For code with rules<br> about what happens next.</p></div>
