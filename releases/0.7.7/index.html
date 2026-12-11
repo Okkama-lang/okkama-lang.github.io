@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="What’s new in Okkama 0.7.7: multiple apps with Blade, clearer diagnostics, and more accurate HTTP request logs.">
+<title>What’s new in Okkama 0.7.7 · Okkama</title>
+<link rel="canonical" href="https://okkama-lang.github.io/releases/0.7.7/">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/docs/reader.css">
+<script defer src="/app.js"></script>
+</head><body class="docs-body">
+<a class="skip-link" href="#content">Skip to content</a>
+<header class="header"><div class="shell header-inner">
+<a class="brand" href="/" aria-label="Okkama, home"><span class="brand-mark" aria-hidden="true">0&lt;</span><span>okkama<span class="brand-dot">.</span></span></a>
+<button class="menu-toggle" type="button" aria-expanded="false" aria-controls="navigation" aria-label="Open menu"><span></span><span></span></button>
+<nav class="nav" id="navigation" aria-label="Main navigation"><a href="/start/">Try Okkama</a><a href="/playground/">Playground</a><a href="/tutorial/">Tutorial</a><a href="/docs/">Docs</a><a href="/articles/">Articles</a><a href="/releases/">Releases</a><a href="/man/">Standard library</a><a class="nav-github" href="https://github.com/Okkama-lang/okkama">GitHub</a></nav></div></header>
+<main class="docs-home" id="content">
+<p class="docs-kicker"><a href="/releases/">OKKAMA / RELEASES</a> / 0.7.7</p>
+<h1>What’s new in 0.7.7<span class="docs-dot">.</span></h1>
+<p class="docs-lead">Build multiple apps from one project, find errors at the right source line, and see what your HTTP server actually sent.</p>
+<div class="docs-prose release-prose">
+<p><strong>Released December 11, 2026.</strong> Okkama 0.7.7 is part of the 0.7.x development series.</p>
+<p><a href="https://github.com/Okkama-lang/okkama/blob/v0.7.7/CHANGELOG.md#077--2026-12-11">Full changelog for 0.7.7 ↗</a></p>
+<h2>One Blade project, multiple apps</h2>
+<p>Keep a CLI and a web app in one project without combining their entry points or builds. Declare each app by its project-relative path, then use <code>blade build cmd/web</code> or <code>blade run cmd/web</code> to work on one app. <code>blade build --all</code> builds them independently, and <code>blade run --all</code> starts them together after every build succeeds. Existing projects with a single build and run configuration still work.</p>
+<h2>Errors that take you to the source</h2>
+<p>When the matching <code>.spb.map</code> is available, an uncaught error in a built program run through <code>blade run</code> or <code>okkama exec</code> now points to the source instead of showing VM instructions by default. Mistyped CLI options can also get a correction: <code>-interface</code> is still rejected, but the parser can suggest <code>--interface</code> when that option is declared.</p>
+<h2>HTTP logs report what was sent</h2>
+<p>Access logs now reflect how each exchange ended, rather than just what the handler returned. A response cut short can retain its status and be marked <code>cut</code>; an exchange with nothing sent is reported separately. The logged duration now includes writing the response.</p>
+<h2>Sparrow Tweed</h2>
+<p>Tweed is now the consistent name for the current version of Sparrow across the project.</p>
+<h2>Downloads</h2>
+<p><a href="https://github.com/Okkama-lang/okkama/releases/tag/v0.7.7">Download Okkama 0.7.7 ↗</a> for macOS and Linux. The VS Code extension is available as a separate <a href="https://github.com/Okkama-lang/okkama/releases/download/v0.7.7/okkama-vscode-0.7.7.vsix"><code>.vsix</code> download</a> (<a href="https://github.com/Okkama-lang/okkama/releases/download/v0.7.7/okkama-vscode-0.7.7.vsix.sha256">SHA-256</a>). Install Okkama first, then choose <strong>Extensions: Install from VSIX…</strong> in VS Code. The Okkama installers do not install the extension.</p>
+</div>
+</main>
+<footer class="footer"><div class="shell footer-inner"><a class="brand" href="/" aria-label="Okkama, home"><span class="brand-mark" aria-hidden="true">0&lt;</span><span>okkama<span class="brand-dot">.</span></span></a><p>Objects. Roles. Explicit transitions.</p><div><a href="/docs/">Docs</a><a href="/articles/">Articles</a><a href="/releases/">Releases</a><a href="https://github.com/Okkama-lang/okkama">GitHub</a></div></div></footer>
+</body></html>
