@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="What’s new in Okkama 0.7.5: async cleanup, HTTP/2, and the VS Code extension.">
+<title>What’s new in Okkama 0.7.5 · Okkama</title>
+<link rel="canonical" href="https://okkama-lang.github.io/releases/0.7.5/">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/docs/reader.css">
+<script defer src="/app.js"></script>
+</head><body class="docs-body">
+<a class="skip-link" href="#content">Skip to content</a>
+<header class="header"><div class="shell header-inner">
+<a class="brand" href="/" aria-label="Okkama, home"><span class="brand-mark" aria-hidden="true">0&lt;</span><span>okkama<span class="brand-dot">.</span></span></a>
+<button class="menu-toggle" type="button" aria-expanded="false" aria-controls="navigation" aria-label="Open menu"><span></span><span></span></button>
+<nav class="nav" id="navigation" aria-label="Main navigation"><a href="/start/">Try Okkama</a><a href="/playground/">Playground</a><a href="/tutorial/">Tutorial</a><a href="/docs/">Docs</a><a href="/articles/">Articles</a><a href="/releases/">Releases</a><a href="/man/">Standard library</a><a class="nav-github" href="https://github.com/Okkama-lang/okkama">GitHub</a></nav></div></header>
+<main class="docs-home" id="content">
+<p class="docs-kicker"><a href="/releases/">OKKAMA / RELEASES</a> / 0.7.5</p>
+<h1>What’s new in 0.7.5<span class="docs-dot">.</span></h1>
+<p class="docs-lead">Async cleanup runs at shutdown, HTTP/2 does less work per frame, and the VS Code extension is available as a separate download.</p>
+<div class="docs-prose release-prose">
+<p><strong>Released December 11, 2026.</strong> Okkama 0.7.5 is part of the 0.7.x development series.</p>
+<p><a href="https://github.com/Okkama-lang/okkama/blob/v0.7.5/CHANGELOG.md#075--2026-12-11">Full changelog for 0.7.5 ↗</a></p>
+<h2>Async cleanup runs at shutdown</h2>
+<p>At program shutdown, Okkama now awaits <code>async destroy</code> for values it kept until the end. Values, futures, and groups that a running task still borrows no longer get destroyed underneath it.</p>
+<h2>Less work per HTTP/2 frame</h2>
+<p>HTTP/2 reads frames from a buffer instead of making several transport reads per frame, and sends queued frames together. The shared HTTP client also stops retaining connection state from a request that timed out or was cancelled while other requests still needed the connection.</p>
+<h2>Better diagnostics in VS Code</h2>
+<p>The language server analyzes the files of a module together, so diagnostics, hover, and go to definition can use declarations in sibling files. It also leaves out missing-documentation warnings while you edit. Command-line <code>okkama lint</code> and the documentation checks are unchanged.</p>
+<p>The English-language VS Code extension is available as a separate <a href="https://github.com/Okkama-lang/okkama/releases/download/v0.7.5/okkama-vscode-0.7.5.vsix"><code>.vsix</code> download</a> (<a href="https://github.com/Okkama-lang/okkama/releases/download/v0.7.5/okkama-vscode-0.7.5.vsix.sha256">SHA-256</a>). Install Okkama first, then choose <strong>Extensions: Install from VSIX…</strong> in VS Code. The Okkama installers do not install the extension.</p>
+<h2>Before you upgrade</h2>
+<p>If your program relies on shutdown cleanup, test that the cleanup can finish after the program’s other tasks have been cancelled. An <code>async destroy</code> that cannot make progress now reports a cleanup error rather than completing silently.</p>
+<p><a href="https://github.com/Okkama-lang/okkama/releases/tag/v0.7.5">Download Okkama 0.7.5 ↗</a></p>
+</div>
+</main>
+<footer class="footer"><div class="shell footer-inner"><a class="brand" href="/" aria-label="Okkama, home"><span class="brand-mark" aria-hidden="true">0&lt;</span><span>okkama<span class="brand-dot">.</span></span></a><p>Objects. Roles. Explicit transitions.</p><div><a href="/docs/">Docs</a><a href="/articles/">Articles</a><a href="/releases/">Releases</a><a href="https://github.com/Okkama-lang/okkama">GitHub</a></div></div></footer>
+</body></html>
