@@ -73,7 +73,7 @@ the history (<code>~/.okkama_history</code>), and Ctrl-R searches it.
 Without a terminal, stdin is read line by line, so scripts can be piped
 in. <code>build</code> emits Sparrow bytecode, the only target; the
 <code>sparrow</code> binary runs <code>.spb</code> on the Sparrow
-runtime (its current version is called Tomato).
+runtime (its current version is called Tweed).
 <code>sparrow check out.spb</code> verifies without execution. See the
 <a
 href="https://github.com/Okkama-lang/okkama/blob/v0.6.2/okkama-rs/README.md">Rust
@@ -1448,7 +1448,7 @@ does not ask for another batch, and an empty source runs no body. The
 protocol is nominal, like <code>Iterable&lt;T&gt;</code>, and a source
 that does both is walked in batches. It exists for speed: a cursor costs
 an object and three role calls per item, while a batch costs one call
-per batch and the array loop per item, about ten times less on Tomato.
+per batch and the array loop per item, about ten times less on Sparrow.
 <code>file.text()</code> hands out lines and <code>file.binary()</code>
 bytes this way, with the batch made by the runtime.</p>
 <p>A traversal owns what it walks (#483, #484):</p>
@@ -5589,12 +5589,12 @@ immediate (SIGKILL), so the worker's Okkama defers and
 <code>destroy</code> blocks do not run. A worker leads its own process
 group on Sparrow, and the whole group is killed, so processes the worker
 started go with it (#359).</p>
-<p>The worker is the same program run again by the same engine: Tomato
+<p>The worker is the same program run again by the same engine: Sparrow
 runs its <code>.spb</code> (one compiled in memory is written to a
 temporary file first). It gets an explicit working directory; source
 filenames are made absolute in the parent before the worker changes
 directory, so relative CLI source paths work too. An embedder that runs
-programs which <code>spawn</code> must pass Tomato the worker command,
+programs which <code>spawn</code> must pass Sparrow the worker command,
 and a <code>spawn</code> without one fails with
 <code>process workers require an explicit worker command</code>.
 Arguments and results cross as binary <code>OKW2</code> frames, an
