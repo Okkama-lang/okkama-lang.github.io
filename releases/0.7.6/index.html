@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="What’s new in Okkama 0.7.6: a shared ABI signature check and more reliable release tests.">
+<title>What’s new in Okkama 0.7.6 · Okkama</title>
+<link rel="canonical" href="https://okkama-lang.github.io/releases/0.7.6/">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/docs/reader.css">
+<script defer src="/app.js"></script>
+</head><body class="docs-body">
+<a class="skip-link" href="#content">Skip to content</a>
+<header class="header"><div class="shell header-inner">
+<a class="brand" href="/" aria-label="Okkama, home"><span class="brand-mark" aria-hidden="true">0&lt;</span><span>okkama<span class="brand-dot">.</span></span></a>
+<button class="menu-toggle" type="button" aria-expanded="false" aria-controls="navigation" aria-label="Open menu"><span></span><span></span></button>
+<nav class="nav" id="navigation" aria-label="Main navigation"><a href="/start/">Try Okkama</a><a href="/playground/">Playground</a><a href="/tutorial/">Tutorial</a><a href="/docs/">Docs</a><a href="/articles/">Articles</a><a href="/releases/">Releases</a><a href="/man/">Standard library</a><a class="nav-github" href="https://github.com/Okkama-lang/okkama">GitHub</a></nav></div></header>
+<main class="docs-home" id="content">
+<p class="docs-kicker"><a href="/releases/">OKKAMA / RELEASES</a> / 0.7.6</p>
+<h1>What’s new in 0.7.6<span class="docs-dot">.</span></h1>
+<p class="docs-lead">A maintenance release with a shared check for native signatures and a more reliable release process.</p>
+<div class="docs-prose release-prose">
+<p><strong>Released December 11, 2026.</strong> Okkama 0.7.6 is part of the 0.7.x development series. The language, standard library, and supported extension signatures are unchanged from 0.7.5.</p>
+<p><a href="https://github.com/Okkama-lang/okkama/blob/v0.7.6/CHANGELOG.md#076--2026-12-11">Full changelog for 0.7.6 ↗</a></p>
+<h2>One rule for checking native signatures</h2>
+<p>The Sparrow bytecode verifier and the native extension binder now share one signature check. Each still applies its own rules for naming handles, and a contract test covers the distinction. The same signatures are accepted in both versions.</p>
+<h2>More reliable release tests</h2>
+<p>Blade’s toolchain tests now retry a short-lived “text file busy” error when starting a freshly written test executable. This fixes a race in the release checks, not a change to Blade’s behavior for applications.</p>
+<h2>Build the CLI image from a published release</h2>
+<p>The image workflow can now select a published version, verify the archive against its release checksum, and record the commit behind the release tag.</p>
+<h2>Downloads</h2>
+<p><a href="https://github.com/Okkama-lang/okkama/releases/tag/v0.7.6">Download Okkama 0.7.6 ↗</a> for macOS and Linux. The VS Code extension is available as a separate <a href="https://github.com/Okkama-lang/okkama/releases/download/v0.7.6/okkama-vscode-0.7.6.vsix"><code>.vsix</code> download</a> (<a href="https://github.com/Okkama-lang/okkama/releases/download/v0.7.6/okkama-vscode-0.7.6.vsix.sha256">SHA-256</a>). Install Okkama first, then choose <strong>Extensions: Install from VSIX…</strong> in VS Code. The Okkama installers do not install the extension.</p>
+</div>
+</main>
+<footer class="footer"><div class="shell footer-inner"><a class="brand" href="/" aria-label="Okkama, home"><span class="brand-mark" aria-hidden="true">0&lt;</span><span>okkama<span class="brand-dot">.</span></span></a><p>Objects. Roles. Explicit transitions.</p><div><a href="/docs/">Docs</a><a href="/articles/">Articles</a><a href="/releases/">Releases</a><a href="https://github.com/Okkama-lang/okkama">GitHub</a></div></div></footer>
+</body></html>
