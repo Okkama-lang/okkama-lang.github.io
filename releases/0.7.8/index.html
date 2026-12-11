@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="What’s new in Okkama 0.7.8: built-in support for PKCS#1 RSA private keys.">
+<title>What’s new in Okkama 0.7.8 · Okkama</title>
+<link rel="canonical" href="https://okkama-lang.github.io/releases/0.7.8/">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/docs/reader.css">
+<script defer src="/app.js"></script>
+</head><body class="docs-body">
+<a class="skip-link" href="#content">Skip to content</a>
+<header class="header"><div class="shell header-inner">
+<a class="brand" href="/" aria-label="Okkama, home"><span class="brand-mark" aria-hidden="true">0&lt;</span><span>okkama<span class="brand-dot">.</span></span></a>
+<button class="menu-toggle" type="button" aria-expanded="false" aria-controls="navigation" aria-label="Open menu"><span></span><span></span></button>
+<nav class="nav" id="navigation" aria-label="Main navigation"><a href="/start/">Try Okkama</a><a href="/playground/">Playground</a><a href="/tutorial/">Tutorial</a><a href="/docs/">Docs</a><a href="/articles/">Articles</a><a href="/releases/">Releases</a><a href="/man/">Standard library</a><a class="nav-github" href="https://github.com/Okkama-lang/okkama">GitHub</a></nav></div></header>
+<main class="docs-home" id="content">
+<p class="docs-kicker"><a href="/releases/">OKKAMA / RELEASES</a> / 0.7.8</p>
+<h1>What’s new in 0.7.8<span class="docs-dot">.</span></h1>
+<p class="docs-lead">Use GitHub App private keys without converting them first.</p>
+<div class="docs-prose release-prose">
+<p><strong>Released December 11, 2026.</strong> Okkama 0.7.8 is part of the 0.7.x development series.</p>
+<p><a href="https://github.com/Okkama-lang/okkama/blob/v0.7.8/CHANGELOG.md#078--2026-12-11">Full changelog for 0.7.8 ↗</a></p>
+<h2>Read PKCS#1 RSA private keys</h2>
+<p>The standard library’s <code>crypto/key_format</code> module now accepts the <code>RSA PRIVATE KEY</code> PEM format used by GitHub App keys and older OpenSSL versions.</p>
+<p>Pass the PEM to <code>ParsedPrivateKey</code> and use its <code>pkcs8()</code> result to load an <code>RsaPrivateKey</code>. No separate OpenSSL conversion is needed.</p>
+<h2>Downloads</h2>
+<p><a href="https://github.com/Okkama-lang/okkama/releases/tag/v0.7.8">Download Okkama 0.7.8 ↗</a> for macOS and Linux. The VS Code extension is available as a separate <a href="https://github.com/Okkama-lang/okkama/releases/download/v0.7.8/okkama-vscode-0.7.8.vsix"><code>.vsix</code> download</a> (<a href="https://github.com/Okkama-lang/okkama/releases/download/v0.7.8/okkama-vscode-0.7.8.vsix.sha256">SHA-256</a>). Install Okkama first, then choose <strong>Extensions: Install from VSIX…</strong> in VS Code. The Okkama installers do not install the extension.</p>
+</div>
+</main>
+<footer class="footer"><div class="shell footer-inner"><a class="brand" href="/" aria-label="Okkama, home"><span class="brand-mark" aria-hidden="true">0&lt;</span><span>okkama<span class="brand-dot">.</span></span></a><p>Objects. Roles. Explicit transitions.</p><div><a href="/docs/">Docs</a><a href="/articles/">Articles</a><a href="/releases/">Releases</a><a href="https://github.com/Okkama-lang/okkama">GitHub</a></div></div></footer>
+</body></html>
