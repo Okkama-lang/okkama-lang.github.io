@@ -923,13 +923,13 @@ const run$ = {
 runtime.addEventListener('progress', ({ detail }) => {
   if (run$.phase !== 'loading') return;
   const percent = detail.total ? Math.min(100, Math.round(detail.loaded / detail.total * 100)) : null;
-  $('output-note').textContent = percent === null ? 'Loading Sparrow…' : `Loading Sparrow… ${percent}%`;
+  $('output-note').textContent = percent === null ? 'Loading Sparrow Tweed…' : `Loading Sparrow Tweed… ${percent}%`;
 });
 
 function loadRuntime() {
   return runtime.load().then(() => {
     runtimeReady = true;
-    if (compilerReady) setStatus('ready', `Ready · okkama ${engine.version.version} · Sparrow`);
+    if (compilerReady) setStatus('ready', `Ready · okkama ${engine.version.version} · Sparrow Tweed`);
     return runtime;
   });
 }
@@ -1069,13 +1069,13 @@ async function startRun() {
   newRunBox();
   if (!runtimeReady) {
     setRunPhase('loading');
-    runNote('Loading Sparrow…');
+    runNote('Loading Sparrow Tweed…');
     try {
       await loadRuntime();
     } catch (error) {
       setRunPhase('idle');
       runNote('');
-      finishRun([element('p', 'pg-trap-line', `Sparrow did not load: ${error.message || error}. Check the connection and try again.`)]);
+      finishRun([element('p', 'pg-trap-line', `Sparrow Tweed did not load: ${error.message || error}. Check the connection and try again.`)]);
       return undefined;
     }
     if (run$.phase !== 'loading') return undefined; // stopped while loading
@@ -1135,7 +1135,7 @@ async function startRun() {
     flushShow();
     runNote('');
     finishRun([outcome.trap
-      ? trapBox('Sparrow stopped on this program (a runtime trap). This is a bug in the runtime, not in your program; please report it with the code.', outcome.trap)
+      ? trapBox('Sparrow Tweed stopped on this program (a runtime trap). This is a bug in the runtime, not in your program; please report it with the code.', outcome.trap)
       : element('p', 'pg-trap-line', outcome.error)]);
     return undefined;
   }
@@ -1234,7 +1234,7 @@ function renderOutput() {
     return;
   }
   const empty = element('div', 'pg-empty');
-  empty.append(element('p', '', 'Press Run (Ctrl+Enter) to build the program and run it on Sparrow, in your browser.'));
+  empty.append(element('p', '', 'Press Run (Ctrl+Enter) to build the program and run it on Sparrow Tweed, in your browser.'));
   const limits = profile();
   const mib = bytes => `${Math.round(bytes / 1048576)} MiB`;
   const budget = limits.steps
