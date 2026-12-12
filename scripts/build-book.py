@@ -36,7 +36,7 @@ def doc(text, version):
 <title>{escape(text['title'])} · Okkama</title>
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/styles.css">
-<link rel="stylesheet" href="/docs/reader.css">
+<link rel="stylesheet" href="/docs/reader.css?v=9845a2f">
 <script defer src="/app.js"></script>
 <script defer src="/docs/reader.js"></script>
 </head><body class="docs-body">
@@ -44,7 +44,7 @@ def doc(text, version):
 <header class="header"><div class="shell header-inner">
 <a class="brand" href="/" aria-label="Okkama, home"><span class="brand-mark" aria-hidden="true">0&lt;</span><span>okkama<span class="brand-dot">.</span></span></a>
 <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="navigation" aria-label="Open menu"><span></span><span></span></button>
-<nav class="nav" id="navigation" aria-label="Main navigation"><a href="/start/">Try Okkama</a><a href="/playground/">Playground</a><a href="/tutorial/">Tutorial</a><a href="/docs/" aria-current="page">Docs</a><a href="/man/">Standard library</a><a class="nav-github" href="https://github.com/Okkama-lang/okkama">GitHub</a></nav>
+<nav class="nav" id="navigation" aria-label="Main navigation"><a href="/start/">Try Okkama</a><a href="/playground/">Playground</a><a href="/tutorial/">Tutorial</a><a href="/docs/" aria-current="page">Docs</a><a href="/articles/">Articles</a><a href="/man/">Standard library</a><a class="nav-github" href="https://github.com/Okkama-lang/okkama">GitHub</a></nav>
 </div></header>
 {text['body']}
 <footer class="docs-footer"><a href="/">Okkama</a><span>Documentation · {escape(version)}</span><a href="/docs/">Documentation home</a></footer>
@@ -54,7 +54,7 @@ def doc(text, version):
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('checkout', type=Path)
-    p.add_argument('--tag', default='v0.6.2')
+    p.add_argument('--tag', default='v0.8.0')
     args = p.parse_args()
     version = args.tag
     source = args.checkout.resolve()
@@ -62,11 +62,12 @@ def main():
     tracked = set(command('git', '-C', str(source), 'ls-tree', '-r', '--name-only', commit).splitlines())
     gitbook = f'{ORIGIN}/blob/{quote(version, safe="")}/docs/'
     manual = '''<a class="docs-card" href="/man/"><small>REFERENCE</small><strong>Standard library</strong><p>Search modules, objects and actions in the reference generated from <code>okkama man</code>.</p><span>Browse the reference →</span></a>'''
-    cards = f'''<a class="docs-card" href="/start/"><small>01 / GET RUNNING</small><strong>Quickstart</strong><p>Install Okkama and run your first payment example.</p><span>Start here →</span></a>
-<a class="docs-card" href="/tutorial/"><small>02 / BUILD A MODEL</small><strong>Hands-on tutorial</strong><p>Use roles and successors to model a payment that cannot be captured before authorization.</p><span>Open the tutorial →</span></a>
+    cards = f'''<a class="docs-card" href="/start/"><small>01 / GET RUNNING</small><strong>Quickstart</strong><p>Install Okkama and run a small program. The Quickstart uses a payment workflow as one example.</p><span>Start here →</span></a>
+<a class="docs-card" href="/tutorial/"><small>02 / BUILD A MODEL</small><strong>Hands-on tutorial</strong><p>Build a payment workflow and make the compiler reject a capture before authorization.</p><span>Open the tutorial →</span></a>
 <a class="docs-card" href="/docs/book/"><small>03 / GO DEEPER</small><strong>The Okkama Book</strong><p>Read the language guide in your browser, from first principles to objects, roles, and modules.</p><span>Read the book →</span></a>
 {manual}
-<a class="docs-card docs-card-bible" href="https://github.com/Okkama-lang/okkama/blob/develop/docs/OkkamaBible/OkkamaBible.pdf"><small>DEEP DIVE / PDF · 700+ PAGES</small><strong>The Okkama Bible</strong><p>The full-length guide to Okkama, from language fundamentals to advanced topics.</p><span>Read the Bible →</span></a>'''
+<a class="docs-card" href="{ORIGIN}/blob/{quote(version, safe='')}/README.md#using-okkama-with-ai-agents"><small>AI AGENTS</small><strong>Writing Okkama with an agent</strong><p>Run <code>okkama agents</code>: the language reference, the style guide and the std map an AI agent needs, checked against the compiler. <code>okkama agents init</code> writes your project's AGENTS.md.</p><span>How agents use it →</span></a>
+<a class="docs-card docs-card-bible" href="{ORIGIN}/blob/{quote(version, safe="")}/docs/OkkamaBible/OkkamaBible.pdf"><small>DEEP DIVE / PDF · 900+ PAGES</small><strong>The Okkama Bible</strong><p>The full-length guide to Okkama, from language fundamentals to advanced topics.</p><span>Read the Bible →</span></a>'''
     intro = f'''<main class="docs-home" id="content">
 <p class="docs-kicker">OKKAMA / DOCUMENTATION</p><h1>Learn Okkama<span class="docs-dot">.</span></h1>
 <p class="docs-lead">Get a program running, work through a small domain model, or look up exactly the thing you came for.</p>
