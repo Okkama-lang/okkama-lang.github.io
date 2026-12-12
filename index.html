@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#040816">
-  <meta name="description" content="Okkama is a general-purpose, statically typed language that is great for writing backends, because it follows the standards of modern object-oriented programming.">
-  <title>Okkama | A general-purpose language, great for backends</title>
+  <meta name="description" content="Okkama is a general-purpose, statically typed programming language built for backend systems. Put a rule in the types, so skipping a step won’t compile.">
+  <title>Okkama | Build backends that know the rules</title>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="styles.css?v=rust-integration">
+  <link rel="stylesheet" href="styles.css?v=home-080">
   <script src="app.js" defer></script>
 </head>
 <body>
@@ -20,12 +20,10 @@
   <main id="main">
     <section class="hero shell" aria-labelledby="hero-title">
       <div class="hero-copy">
-        <p class="eyebrow"><span class="status-dot"></span>GENERAL-PURPOSE · STATICALLY TYPED · OBJECT-ORIENTED</p>
-        <h1 id="hero-title">General-purpose.<br> <span>Great for backends.</span></h1>
-        <p class="hero-description">Okkama is a general-purpose, statically typed language that is great for writing backends, because it follows the standards of modern object-oriented programming: OOP at its best.</p>
-        <p class="hero-detail">Every part of a program gets the narrowest contract that is sufficient for its job. Roles narrow what it may do, caps narrow what it may see, successors say what happened, and an object that could be invalid is never built.</p>
+        <h1 id="hero-title">Build backends<br> <span>that know the rules.</span></h1>
+        <p class="hero-description">Okkama is a general-purpose, statically typed programming language built for backend systems.</p>
+        <p class="hero-detail">A queued job can start. Only a running job can finish. In Okkama, you can put that rule in the types, so skipping a step won’t compile.</p>
         <div class="hero-actions"><a class="button button-yellow" href="#code">See the code</a><a class="button button-text" href="/start/">Try Okkama</a><a class="hero-release-link" href="/releases/0.8.0/">What’s new in 0.8.0</a></div>
-        <div class="hero-meta"><span class="tiny-square"></span>Early-stage language</div>
         <a class="hero-rust-link" href="#rust">Bring your Rust libraries <span aria-hidden="true">↓</span></a>
       </div>
       <div class="hero-art">
@@ -43,8 +41,8 @@
     <section class="rust-section shell" id="rust" aria-labelledby="rust-title">
       <div class="rust-copy">
         <p class="eyebrow"><span class="status-dot"></span> RUST INTEROPERABILITY</p>
-        <h2 id="rust-title">Bring your Rust libraries.</h2>
-        <p>Keep your application logic in Okkama and reuse the Rust code you already have. Wrap the functions you need with the <code>okkama-ext</code> SDK and call them from Okkama through its native extension ABI.</p>
+        <h2 id="rust-title">Bring the Rust code you already trust.</h2>
+        <p>Keep your domain logic in Okkama. Wrap the Rust functions you need with the <code>okkama-ext</code> SDK, and Blade can package the adapter alongside your app.</p>
         <div class="rust-links">
           <a class="inline-link" href="https://github.com/Okkama-lang/okkama/blob/v0.8.0/docs/extensions.md#from-an-empty-project-to-a-blade-package">Build a Rust extension</a>
           <a class="inline-link" href="https://crates.io/crates/okkama-ext">SDK on crates.io</a>
@@ -56,7 +54,7 @@
           <li>Native extension</li>
           <li>Okkama app</li>
         </ol>
-        <p>Blade can build and package the adapter alongside your Okkama code. See the guide for the tested SDK, host and platform combinations.</p>
+        <p>See the guide for the tested SDK, host and platform combinations.</p>
       </div>
     </section>
 
@@ -64,17 +62,17 @@
 
     <section class="section shell ideas" id="ideas" aria-labelledby="ideas-title">
       <div class="section-top"><p class="eyebrow"><span class="section-index">01 /</span> THE IDEAS</p><p class="section-side-note">For code with rules<br> about what happens next.</p></div>
-      <h2 id="ideas-title">Put business rules<br> where callers can see them.</h2>
+      <h2 id="ideas-title">Objects that own<br> their rules.</h2>
       <div class="ideas-grid">
-        <article class="idea"><div class="idea-symbol" aria-hidden="true">{ <span>↗</span> }</div><h3>Prevent skipped<br> steps.</h3><p>A queued job can be started, but it cannot be marked complete. The compiler rejects the wrong call wherever it appears.</p><span class="idea-code">Queued → Running → Completed</span></article>
-        <article class="idea"><div class="idea-symbol" aria-hidden="true">a <span>→</span> a′</div><h3>Keep outcomes<br> explicit.</h3><p>A missing value is distinct from failure. When outcomes form a closed set, <code>match</code> checks that code handles every case.</p><span class="idea-code">Maybe · enum · match</span></article>
-        <article class="idea"><div class="idea-symbol" aria-hidden="true"><span>+</span> <span>+</span> =</div><h3>Expose only what<br> callers need.</h3><p>Roles limit what a caller may do; caps limit what it may see. Objects keep their state private and compose without inheritance.</p><span class="idea-code">role · cap · does · fake</span></article>
+        <article class="idea"><div class="idea-symbol" aria-hidden="true">{ <span>↗</span> }</div><h3>Put the next step<br> in the type.</h3><p>A draft can be submitted. A submitted application can be reviewed. Each gives callers only the actions that make sense at that point.</p><span class="idea-code">Draft → Submitted → Reviewed</span></article>
+        <article class="idea"><div class="idea-symbol" aria-hidden="true"><span>+</span> <span>+</span> =</div><h3>Keep the object,<br> change what callers see.</h3><p>A role gives a caller the actions it needs. A cap gives it a named view of the data. Neither exposes the object’s private fields.</p><span class="idea-code">role · cap · does · fake</span></article>
+        <article class="idea"><div class="idea-symbol" aria-hidden="true">a <span>→</span> a′</div><h3>Leave fewer cases<br> to guesswork.</h3><p>Not found and couldn’t look it up are different outcomes. Name them separately, and let the compiler check that your code handles every case when you match on the result.</p><span class="idea-code">Maybe · enum · match</span></article>
       </div>
       <div class="language-notes"><span><b>No null.</b> Use Maybe&lt;T&gt;.</span><span><b>No truthiness.</b> Use bool.</span><span><b>No setters.</b> Use actions.</span></div>
     </section>
 
     <section class="code-section" id="code" aria-labelledby="code-title"><div class="shell code-layout">
-      <div class="code-intro"><p class="eyebrow"><span class="section-index">02 /</span> A TASTE OF THE CODE</p><h2 id="code-title">A queued job can’t complete.</h2><p>Switch the receiver from <code>running</code> to <code>queued</code>. The compiler rejects the call.</p><div class="example-explanation" aria-live="polite"><span class="small-label" id="example-kicker">JOB LIFECYCLE</span><h3 id="example-title">The next action depends on the state.</h3><p id="example-description">This model checks the order of calls. A real queue still needs to handle retries and concurrent workers.</p></div><a class="inline-link" href="https://github.com/Okkama-lang/okkama/tree/v0.8.0/examples" target="_blank" rel="noopener noreferrer">More examples </a></div>
+      <div class="code-intro"><p class="eyebrow"><span class="section-index">02 /</span> A TASTE OF THE CODE</p><h2 id="code-title">Try finishing a job that hasn’t started.</h2><p><code>running.complete()</code> compiles. <code>queued.complete()</code> doesn’t: that action isn’t available on a queued job. The rule is in the model, not in a comment you have to remember.</p><div class="example-explanation" aria-live="polite"><span class="small-label" id="example-kicker">JOB LIFECYCLE</span><h3 id="example-title">The next action depends on the state.</h3><p id="example-description">This model checks the order of calls. A real queue still needs to handle retries and concurrent workers.</p></div><a class="inline-link" href="https://github.com/Okkama-lang/okkama/tree/v0.8.0/examples" target="_blank" rel="noopener noreferrer">More examples </a></div>
 <div class="editor"><div class="editor-top"><div class="editor-tabs" role="tablist" aria-label="Okkama examples"><button id="tab-workflow" class="editor-tab" type="button" role="tab" aria-selected="true" aria-controls="panel-workflow" tabindex="0" data-example="workflow">Job lifecycle</button><button id="tab-successor" class="editor-tab" type="button" role="tab" aria-selected="false" aria-controls="panel-successor" tabindex="-1" data-example="successor">State updates</button><button id="tab-errors" class="editor-tab" type="button" role="tab" aria-selected="false" aria-controls="panel-errors" tabindex="-1" data-example="errors">Errors</button><button id="tab-roles" class="editor-tab" type="button" role="tab" aria-selected="false" aria-controls="panel-roles" tabindex="-1" data-example="roles">Roles</button></div><span class="editor-source-label">Okkama examples</span><span class="editor-lang">.ok</span></div><section class="example-source" id="panel-workflow" role="tabpanel" aria-labelledby="tab-workflow" data-example-panel="workflow" data-kicker="JOB LIFECYCLE" data-title="The next action depends on the state." data-description="This model checks the order of calls. A real queue still needs to handle retries and concurrent workers."><h3>The next action depends on the state.</h3><div class="editor-filebar"><span>job-lifecycle.ok · calling code</span></div><div class="code-panel" tabindex="0" aria-label="Job lifecycle excerpt"><pre><code><span class="token-keyword">let</span> queued = Jobs().enqueue();
 <span class="token-keyword">let</span> running = queued.start();
 <span class="token-keyword">let</span> completed = running.complete();  // OK
@@ -160,13 +158,13 @@
 
     <section class="purpose-section" id="purpose" aria-labelledby="purpose-title"><div class="shell purpose-layout"><div class="purpose-heading"><p class="eyebrow"><span class="section-index">04 /</span> WHY IT MATTERS</p><h2 id="purpose-title">Where Okkama<br> earns its keep.</h2><p>Try Okkama on a backend component where state changes, failures, and dependencies are getting hard to follow.</p><span class="purpose-mark" aria-hidden="true">0&lt;</span></div><div class="use-cases"><article><span class="use-number">01</span><div><h3>Domain models</h3><p>Model orders, imports, or payments with types that express the rules each operation depends on.</p><span class="use-tags">DDD · INVARIANTS · BEHAVIOR</span></div><span class="use-arrow" aria-hidden="true">↗</span></article><article><span class="use-number">02</span><div><h3>Explicit protocols</h3><p>An approval flow can expose different actions before and after review, so a caller sees only the steps that are valid now.</p><span class="use-tags">STATE VIEWS · CONTRACTS</span></div><span class="use-arrow" aria-hidden="true">↗</span></article><article><span class="use-number">03</span><div><h3>Testable boundaries</h3><p>Give a workflow a small interface for an external dependency and test the model separately from the real service.</p><span class="use-tags">BACKEND · TESTING</span></div><span class="use-arrow" aria-hidden="true">↗</span></article><p class="purpose-note">Okkama is early-stage. Start with a small model or prototype. Keep retries, database consistency, and external failures in your integration design.</p></div></div></section>
 
-    <section class="section shell start-section" id="start" aria-labelledby="start-title"><div class="section-top"><p class="eyebrow"><span class="section-index">05 /</span> YOUR FIRST STEPS</p><span class="section-side-note">One language. One VM.</span></div><div class="start-grid"><div><h2 id="start-title">Start<br> simple.</h2><p class="start-intro">Install Okkama and run a small job model. Then check the invalid version to see what the compiler catches.</p><a class="button button-yellow" href="/start/">Try Okkama</a><p class="platforms"><a href="/examples/job-lifecycle.ok" download>Job example</a> · <a href="/examples/job-lifecycle-invalid.ok" download>Invalid variant</a></p></div><div class="terminal"><div class="terminal-heading"><span><i></i><i></i><i></i></span><span>a background job lifecycle</span><button type="button" class="copy-button" id="copy-start" data-copy="#home-commands" aria-label="Copy quick-start commands">Copy</button></div><div class="terminal-body"><pre><code id="home-commands"># Download the two .ok files below
+    <section class="section shell start-section" id="start" aria-labelledby="start-title"><div class="section-top"><p class="eyebrow"><span class="section-index">05 /</span> YOUR FIRST STEPS</p><span class="section-side-note">One language. One VM.</span></div><div class="start-grid"><div><h2 id="start-title">Start with one rule your backend can’t afford to get wrong.</h2><p class="start-intro">Try the job example, then run the invalid version and see what the compiler catches. From there, open the <a href="/playground/">Playground</a> or spin up a local stack with <a href="/dev-stack/">Docker Compose</a>.</p><a class="button button-yellow" href="/start/">Try Okkama</a><p class="platforms"><a href="/examples/job-lifecycle.ok" download>Job example</a> · <a href="/examples/job-lifecycle-invalid.ok" download>Invalid variant</a></p></div><div class="terminal"><div class="terminal-heading"><span><i></i><i></i><i></i></span><span>a background job lifecycle</span><button type="button" class="copy-button" id="copy-start" data-copy="#home-commands" aria-label="Copy quick-start commands">Copy</button></div><div class="terminal-body"><pre><code id="home-commands"># Download the two .ok files below
 okkama job-lifecycle.ok
 okkama check job-lifecycle-invalid.ok
 
 # Explore the installed tools
 okkama man io/stdout
-okkama repl</code></pre></div><div class="engine-row"><span>Sparrow Tweed VM + JIT</span><span>REPL · LSP</span><span>okkama man</span></div></div></div>
+okkama repl</code></pre></div><div class="engine-row"><span>Sparrow Tweed VM + JIT</span><span>REPL · LSP</span><span>okkama man</span></div><p class="agents-note">Pairing with a coding agent? Run <code>okkama agents</code> for a language guide from your installed toolchain.</p></div></div>
       <div class="resources"><a href="/docs/book/"><span class="resource-icon" aria-hidden="true">{ }</span><div><h3>The Okkama Book</h3><p>From first principles to the language in depth, on this site</p></div></a><a href="/man/"><span class="resource-icon" aria-hidden="true">0&lt;</span><div><h3>Standard library</h3><p>Every module and action, searchable, from <code>okkama man</code></p></div></a><a href="/tutorial/"><span class="resource-icon" aria-hidden="true">&gt;_</span><div><h3>Guided tutorial</h3><p>Build a small domain model, one concept at a time</p></div></a></div>
     </section>
     <section class="closing shell" aria-label="The Okkama philosophy"><p>Good code<br> speaks <span>for itself.</span></p><a href="#code" class="closing-mark" aria-label="Back to the code examples">0&lt;</a></section>
