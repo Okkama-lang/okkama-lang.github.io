@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="What’s new in Okkama 0.8.0: the first stable release, checked documentation, and fixes from the review.">
+<title>What’s new in Okkama 0.8.0 · Okkama</title>
+<link rel="canonical" href="https://okkama-lang.github.io/releases/0.8.0/">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/docs/reader.css">
+<script defer src="/app.js"></script>
+</head><body class="docs-body">
+<a class="skip-link" href="#content">Skip to content</a>
+<header class="header"><div class="shell header-inner">
+<a class="brand" href="/" aria-label="Okkama, home"><span class="brand-mark" aria-hidden="true">0&lt;</span><span>okkama<span class="brand-dot">.</span></span></a>
+<button class="menu-toggle" type="button" aria-expanded="false" aria-controls="navigation" aria-label="Open menu"><span></span><span></span></button>
+<nav class="nav" id="navigation" aria-label="Main navigation"><a href="/start/">Try Okkama</a><a href="/playground/">Playground</a><a href="/tutorial/">Tutorial</a><a href="/docs/">Docs</a><a href="/articles/">Articles</a><a href="/releases/">Releases</a><a href="/man/">Standard library</a><a class="nav-github" href="https://github.com/Okkama-lang/okkama">GitHub</a></nav></div></header>
+<main class="docs-home" id="content">
+<p class="docs-kicker"><a href="/releases/">OKKAMA / RELEASES</a> / 0.8.0</p>
+<h1>What’s new in 0.8.0<span class="docs-dot">.</span></h1>
+<p class="docs-lead">The first stable release of Okkama. Start here if you’re building on the language.</p>
+<div class="docs-prose release-prose">
+<p><strong>Released December 12, 2026.</strong> Okkama 0.8.0 is the baseline for the language, standard library, and tools developed through the 0.7 series.</p>
+<p><a href="https://github.com/Okkama-lang/okkama/blob/v0.8.0/CHANGELOG.md#080--2026-12-12">Full changelog for 0.8.0 ↗</a></p>
+<h2>A stable line to build on</h2>
+<p>The 0.8.x line receives fixes. Even minor versions are stable from here on, and odd minor versions are for development. New features and breaking changes land on the development line first, starting with 0.9.x.</p>
+<h2>Documentation checked against the release</h2>
+<p>The Book, the Bible, and the Sparrow Book were checked in English and Russian. Runnable examples were executed and error examples were checked against their stated diagnostics. The <a href="https://github.com/Okkama-lang/okkama/tree/v0.8.0#readme">new README</a> gives newcomers a short introduction and a worked domain example.</p>
+<h2>Fixes surfaced by the review</h2>
+<p>The compiler now checks the receiver before evaluating arguments in calls through roles or bound actions on objects still under construction. Cap names can use any letter case. Converting a rational to floating point rounds once, and WebSocket sessions close cleanly when their input is already at end of stream.</p>
+<h2>The stack at 0.8.0</h2>
+<p>Build with immutable objects, roles that narrow behavior, caps that narrow representation, and explicit state transitions. Sparrow Tweed runs the same bytecode in its JIT and interpreter. The standard library includes HTTP, WebSocket, PostgreSQL, and SQLite; the Rust extension SDK lets you bring in Rust libraries through an adapter.</p>
+<h2>Downloads</h2>
+<p><a href="https://github.com/Okkama-lang/okkama/releases/tag/v0.8.0">Download Okkama 0.8.0 ↗</a> for macOS 12+ (Apple Silicon or Intel) or Linux x86_64. The VS Code extension is a separate <a href="https://github.com/Okkama-lang/okkama/releases/download/v0.8.0/okkama-vscode-0.8.0.vsix"><code>.vsix</code> download</a> (<a href="https://github.com/Okkama-lang/okkama/releases/download/v0.8.0/okkama-vscode-0.8.0.vsix.sha256">SHA-256</a>). Install Okkama first, then choose <strong>Extensions: Install from VSIX…</strong> in VS Code.</p>
+</div>
+</main>
+<footer class="footer"><div class="shell footer-inner"><a class="brand" href="/" aria-label="Okkama, home"><span class="brand-mark" aria-hidden="true">0&lt;</span><span>okkama<span class="brand-dot">.</span></span></a><p>Objects. Roles. Explicit transitions.</p><div><a href="/docs/">Docs</a><a href="/articles/">Articles</a><a href="/releases/">Releases</a><a href="https://github.com/Okkama-lang/okkama">GitHub</a></div></div></footer>
+</body></html>
