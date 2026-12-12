@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="What’s new in Okkama 0.7.10: a lighter runtime, new native extension options, and caller-supplied clocks.">
+<title>What’s new in Okkama 0.7.10 · Okkama</title>
+<link rel="canonical" href="https://okkama-lang.github.io/releases/0.7.10/">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/docs/reader.css">
+<script defer src="/app.js"></script>
+</head><body class="docs-body">
+<a class="skip-link" href="#content">Skip to content</a>
+<header class="header"><div class="shell header-inner">
+<a class="brand" href="/" aria-label="Okkama, home"><span class="brand-mark" aria-hidden="true">0&lt;</span><span>okkama<span class="brand-dot">.</span></span></a>
+<button class="menu-toggle" type="button" aria-expanded="false" aria-controls="navigation" aria-label="Open menu"><span></span><span></span></button>
+<nav class="nav" id="navigation" aria-label="Main navigation"><a href="/start/">Try Okkama</a><a href="/playground/">Playground</a><a href="/tutorial/">Tutorial</a><a href="/docs/">Docs</a><a href="/articles/">Articles</a><a href="/releases/">Releases</a><a href="/man/">Standard library</a><a class="nav-github" href="https://github.com/Okkama-lang/okkama">GitHub</a></nav></div></header>
+<main class="docs-home" id="content">
+<p class="docs-kicker"><a href="/releases/">OKKAMA / RELEASES</a> / 0.7.10</p>
+<h1>What’s new in 0.7.10<span class="docs-dot">.</span></h1>
+<p class="docs-lead">Less runtime work, better native extension support, and more control over time in tests.</p>
+<div class="docs-prose release-prose">
+<p><strong>Released December 12, 2026.</strong> Okkama 0.7.10 is part of the 0.7.x development series.</p>
+<p><a href="https://github.com/Okkama-lang/okkama/blob/v0.7.10/CHANGELOG.md#0710--2026-12-12">Full changelog for 0.7.10 ↗</a></p>
+<h2>Less work for Sparrow</h2>
+<p>The garbage collector can skip the contents of arrays of small integers, and shutdown no longer has to revisit the same frames repeatedly when walking deep chains of awaits. On macOS, the three shipped CLI tools use chained fixups to reduce loader work at startup. <strong>The macOS tools now require macOS 12 or later</strong> on both Apple Silicon and Intel.</p>
+<h2>Rust extensions: cancellation and large byte buffers</h2>
+<p>With SDK 0.1.1, an extension can opt into host cancellation notifications instead of polling, and pass large byte buffers without copying them on the VM thread in supported modes. These are optional host features; ABI 1 is unchanged.</p>
+<h2>Supply a clock in tests</h2>
+<p>Time-aware standard library APIs, including HTTP sessions, file serving and PostgreSQL, accept a caller-supplied clock and default to the system clock. Pass <code>clock:</code> by name with <code>StaticFiles</code>; its positional argument order changed.</p>
+<h2>Generic bounds respect role types</h2>
+<p>A value typed as one role no longer satisfies a generic bound for another role just because the underlying object implements both. The compiler catches that mismatch instead of letting it fail at runtime.</p>
+<h2>Downloads</h2>
+<p><a href="https://github.com/Okkama-lang/okkama/releases/tag/v0.7.10">Download Okkama 0.7.10 ↗</a> for macOS and Linux. The VS Code extension is available as a separate <a href="https://github.com/Okkama-lang/okkama/releases/download/v0.7.10/okkama-vscode-0.7.10.vsix"><code>.vsix</code> download</a> (<a href="https://github.com/Okkama-lang/okkama/releases/download/v0.7.10/okkama-vscode-0.7.10.vsix.sha256">SHA-256</a>). Install Okkama first, then choose <strong>Extensions: Install from VSIX…</strong> in VS Code. The Okkama installers do not install the extension.</p>
+</div>
+</main>
+<footer class="footer"><div class="shell footer-inner"><a class="brand" href="/" aria-label="Okkama, home"><span class="brand-mark" aria-hidden="true">0&lt;</span><span>okkama<span class="brand-dot">.</span></span></a><p>Objects. Roles. Explicit transitions.</p><div><a href="/docs/">Docs</a><a href="/articles/">Articles</a><a href="/releases/">Releases</a><a href="https://github.com/Okkama-lang/okkama">GitHub</a></div></div></footer>
+</body></html>
