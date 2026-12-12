@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="What’s new in Okkama 0.7.9: static equality rules, richer pattern matching, and explicit code stubs.">
+<title>What’s new in Okkama 0.7.9 · Okkama</title>
+<link rel="canonical" href="https://okkama-lang.github.io/releases/0.7.9/">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/docs/reader.css">
+<script defer src="/app.js"></script>
+</head><body class="docs-body">
+<a class="skip-link" href="#content">Skip to content</a>
+<header class="header"><div class="shell header-inner">
+<a class="brand" href="/" aria-label="Okkama, home"><span class="brand-mark" aria-hidden="true">0&lt;</span><span>okkama<span class="brand-dot">.</span></span></a>
+<button class="menu-toggle" type="button" aria-expanded="false" aria-controls="navigation" aria-label="Open menu"><span></span><span></span></button>
+<nav class="nav" id="navigation" aria-label="Main navigation"><a href="/start/">Try Okkama</a><a href="/playground/">Playground</a><a href="/tutorial/">Tutorial</a><a href="/docs/">Docs</a><a href="/articles/">Articles</a><a href="/releases/">Releases</a><a href="/man/">Standard library</a><a class="nav-github" href="https://github.com/Okkama-lang/okkama">GitHub</a></nav></div></header>
+<main class="docs-home" id="content">
+<p class="docs-kicker"><a href="/releases/">OKKAMA / RELEASES</a> / 0.7.9</p>
+<h1>What’s new in 0.7.9<span class="docs-dot">.</span></h1>
+<p class="docs-lead">Keep equality within declared contracts, write clearer matches, and mark unfinished code explicitly.</p>
+<div class="docs-prose release-prose">
+<p><strong>Released December 12, 2026.</strong> Okkama 0.7.9 is part of the 0.7.x development series.</p>
+<p><a href="https://github.com/Okkama-lang/okkama/blob/v0.7.9/CHANGELOG.md#079--2026-12-12">Full changelog for 0.7.9 ↗</a></p>
+<h2>Equality respects role boundaries</h2>
+<p><strong>Breaking change:</strong> You can no longer compare role-typed values structurally, even when a role is nested inside an object or collection. If a role exposes a price, compare the prices directly (<code>a.price() == b.price()</code>) instead of comparing the two role references. Comparing an enum value with an explicit payload-free constructor, such as <code>payment == Payment.pending</code>, checks only the tag. With an explicit payload, it checks the tag and that case’s fields.</p>
+<h2>More expressive matches and map keys</h2>
+<p>Match nested literals and enum cases directly, and use <code>case P if condition</code> to guard a match arm. Guarded arms do not count toward exhaustiveness. Enum variants can also be map keys when every case’s payload can be used as a key.</p>
+<h2>Mark unfinished code with <code>...</code></h2>
+<p>Place <code>...</code> in an unfinished action or branch. Okkama reports its source location at launch, even if execution never reaches it. If execution does reach it, the program stops with an unimplemented error.</p>
+<h2>Unicode regexes and a language conformance gate</h2>
+<p>Use Unicode regex properties such as <code>\p{Letter}</code> or <code>\p{sc=Greek}</code> instead of spelling out character ranges. The language conformance suite now checks a catalog of 234 language contracts on both Sparrow JIT and interpreter in release CI.</p>
+<h2>Downloads</h2>
+<p><a href="https://github.com/Okkama-lang/okkama/releases/tag/v0.7.9">Download Okkama 0.7.9 ↗</a> for macOS and Linux. The VS Code extension is available as a separate <a href="https://github.com/Okkama-lang/okkama/releases/download/v0.7.9/okkama-vscode-0.7.9.vsix"><code>.vsix</code> download</a> (<a href="https://github.com/Okkama-lang/okkama/releases/download/v0.7.9/okkama-vscode-0.7.9.vsix.sha256">SHA-256</a>). Install Okkama first, then choose <strong>Extensions: Install from VSIX…</strong> in VS Code. The Okkama installers do not install the extension.</p>
+</div>
+</main>
+<footer class="footer"><div class="shell footer-inner"><a class="brand" href="/" aria-label="Okkama, home"><span class="brand-mark" aria-hidden="true">0&lt;</span><span>okkama<span class="brand-dot">.</span></span></a><p>Objects. Roles. Explicit transitions.</p><div><a href="/docs/">Docs</a><a href="/articles/">Articles</a><a href="/releases/">Releases</a><a href="https://github.com/Okkama-lang/okkama">GitHub</a></div></div></footer>
+</body></html>
