@@ -46,7 +46,7 @@
         <h2 id="rust-title">Bring your Rust libraries.</h2>
         <p>Keep your application logic in Okkama and reuse the Rust code you already have. Wrap the functions you need with the <code>okkama-ext</code> SDK and call them from Okkama through its native extension ABI.</p>
         <div class="rust-links">
-          <a class="inline-link" href="https://github.com/Okkama-lang/okkama/blob/main/docs/extensions.md#from-an-empty-project-to-a-blade-package">Build a Rust extension</a>
+          <a class="inline-link" href="https://github.com/Okkama-lang/okkama/blob/v0.8.0/docs/extensions.md#from-an-empty-project-to-a-blade-package">Build a Rust extension</a>
           <a class="inline-link" href="https://crates.io/crates/okkama-ext">SDK on crates.io</a>
         </div>
       </div>
@@ -74,7 +74,7 @@
     </section>
 
     <section class="code-section" id="code" aria-labelledby="code-title"><div class="shell code-layout">
-      <div class="code-intro"><p class="eyebrow"><span class="section-index">02 /</span> A TASTE OF THE CODE</p><h2 id="code-title">A queued job can’t complete.</h2><p>Switch the receiver from <code>running</code> to <code>queued</code>. The compiler rejects the call.</p><div class="example-explanation" aria-live="polite"><span class="small-label" id="example-kicker">JOB LIFECYCLE</span><h3 id="example-title">The next action depends on the state.</h3><p id="example-description">This model checks the order of calls. A real queue still needs to handle retries and concurrent workers.</p></div><a class="inline-link" href="https://github.com/Okkama-lang/okkama/tree/develop/examples" target="_blank" rel="noopener noreferrer">More examples </a></div>
+      <div class="code-intro"><p class="eyebrow"><span class="section-index">02 /</span> A TASTE OF THE CODE</p><h2 id="code-title">A queued job can’t complete.</h2><p>Switch the receiver from <code>running</code> to <code>queued</code>. The compiler rejects the call.</p><div class="example-explanation" aria-live="polite"><span class="small-label" id="example-kicker">JOB LIFECYCLE</span><h3 id="example-title">The next action depends on the state.</h3><p id="example-description">This model checks the order of calls. A real queue still needs to handle retries and concurrent workers.</p></div><a class="inline-link" href="https://github.com/Okkama-lang/okkama/tree/v0.8.0/examples" target="_blank" rel="noopener noreferrer">More examples </a></div>
 <div class="editor"><div class="editor-top"><div class="editor-tabs" role="tablist" aria-label="Okkama examples"><button id="tab-workflow" class="editor-tab" type="button" role="tab" aria-selected="true" aria-controls="panel-workflow" tabindex="0" data-example="workflow">Job lifecycle</button><button id="tab-successor" class="editor-tab" type="button" role="tab" aria-selected="false" aria-controls="panel-successor" tabindex="-1" data-example="successor">State updates</button><button id="tab-errors" class="editor-tab" type="button" role="tab" aria-selected="false" aria-controls="panel-errors" tabindex="-1" data-example="errors">Errors</button><button id="tab-roles" class="editor-tab" type="button" role="tab" aria-selected="false" aria-controls="panel-roles" tabindex="-1" data-example="roles">Roles</button></div><span class="editor-source-label">Okkama examples</span><span class="editor-lang">.ok</span></div><section class="example-source" id="panel-workflow" role="tabpanel" aria-labelledby="tab-workflow" data-example-panel="workflow" data-kicker="JOB LIFECYCLE" data-title="The next action depends on the state." data-description="This model checks the order of calls. A real queue still needs to handle retries and concurrent workers."><h3>The next action depends on the state.</h3><div class="editor-filebar"><span>job-lifecycle.ok · calling code</span></div><div class="code-panel" tabindex="0" aria-label="Job lifecycle excerpt"><pre><code><span class="token-keyword">let</span> queued = Jobs().enqueue();
 <span class="token-keyword">let</span> running = queued.start();
 <span class="token-keyword">let</span> completed = running.complete();  // OK
@@ -166,7 +166,7 @@ okkama check job-lifecycle-invalid.ok
 
 # Explore the installed tools
 okkama man io/stdout
-okkama repl</code></pre></div><div class="engine-row"><span>Sparrow VM + JIT</span><span>REPL · LSP</span><span>okkama man</span></div></div></div>
+okkama repl</code></pre></div><div class="engine-row"><span>Sparrow Tweed VM + JIT</span><span>REPL · LSP</span><span>okkama man</span></div></div></div>
       <div class="resources"><a href="/docs/book/"><span class="resource-icon" aria-hidden="true">{ }</span><div><h3>The Okkama Book</h3><p>From first principles to the language in depth, on this site</p></div></a><a href="/man/"><span class="resource-icon" aria-hidden="true">0&lt;</span><div><h3>Standard library</h3><p>Every module and action, searchable, from <code>okkama man</code></p></div></a><a href="/tutorial/"><span class="resource-icon" aria-hidden="true">&gt;_</span><div><h3>Guided tutorial</h3><p>Build a small domain model, one concept at a time</p></div></a></div>
     </section>
     <section class="closing shell" aria-label="The Okkama philosophy"><p>Good code<br> speaks <span>for itself.</span></p><a href="#code" class="closing-mark" aria-label="Back to the code examples">0&lt;</a></section>
