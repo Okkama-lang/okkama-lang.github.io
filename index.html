@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#040816">
-  <meta name="description" content="Okkama is a general-purpose, statically typed language designed for complex backend software. It makes state changes, absence, failures, and component boundaries explicit.">
-  <title>Okkama | A language for complex backend software</title>
+  <meta name="description" content="Okkama is a statically typed language for backend software built around domain code. Every part of a program gets the narrowest contract it needs, and the compiler holds it there.">
+  <title>Okkama | Backend domain code with rules the compiler keeps</title>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css?v=rust-integration">
   <script src="app.js" defer></script>
@@ -20,10 +20,10 @@
   <main id="main">
     <section class="hero shell" aria-labelledby="hero-title">
       <div class="hero-copy">
-        <p class="eyebrow"><span class="status-dot"></span>GENERAL-PURPOSE PROGRAMMING LANGUAGE</p>
-        <h1 id="hero-title">Build backends<br> <span>with fewer surprises.</span></h1>
-        <p class="hero-description">Okkama is a general-purpose, statically typed language designed for complex backend software.</p>
-        <p class="hero-detail">Keep state changes visible, handle missing data and failures explicitly, and give each part of the system only the operations it needs.</p>
+        <p class="eyebrow"><span class="status-dot"></span>STATICALLY TYPED · BACKEND · DOMAIN CODE</p>
+        <h1 id="hero-title">Business rules<br> <span>the compiler keeps.</span></h1>
+        <p class="hero-description">Okkama is a statically typed language for backend software built around domain code: accounts, orders, payments, and the rules about how they may change.</p>
+        <p class="hero-detail">Every part of a program gets the narrowest contract that is sufficient for its job. Roles narrow what it may do, caps narrow what it may see, successors say what happened, and an object that could be invalid is never built.</p>
         <div class="hero-actions"><a class="button button-yellow" href="#code">See the code</a><a class="button button-text" href="/start/">Try Okkama</a><a class="hero-release-link" href="/releases/0.7.9/">What’s new in 0.7.9</a></div>
         <div class="hero-meta"><span class="tiny-square"></span>Early-stage language</div>
         <a class="hero-rust-link" href="#rust">Bring your Rust libraries <span aria-hidden="true">↓</span></a>
@@ -38,7 +38,7 @@
       </div>
     </section>
 
-    <section class="principle-strip" aria-label="Four Okkama principles"><div class="shell strip-inner"><span><i>01</i>Immutable objects</span><span><i>02</i>Explicit state</span><span><i>03</i>Roles and composition</span><span><i>04</i>Typed errors</span></div></section>
+    <section class="principle-strip" aria-label="Four Okkama principles"><div class="shell strip-inner"><span><i>01</i>Narrow contracts</span><span><i>02</i>Successors</span><span><i>03</i>Valid by construction</span><span><i>04</i>Typed errors</span></div></section>
 
     <section class="rust-section shell" id="rust" aria-labelledby="rust-title">
       <div class="rust-copy">
@@ -46,7 +46,7 @@
         <h2 id="rust-title">Bring your Rust libraries.</h2>
         <p>Keep your application logic in Okkama and reuse the Rust code you already have. Wrap the functions you need with the <code>okkama-ext</code> SDK and call them from Okkama through its native extension ABI.</p>
         <div class="rust-links">
-          <a class="inline-link" href="https://github.com/Okkama-lang/okkama/blob/v0.7.4/docs/extensions.md#from-an-empty-project-to-a-blade-package">Build a Rust extension</a>
+          <a class="inline-link" href="https://github.com/Okkama-lang/okkama/blob/main/docs/extensions.md#from-an-empty-project-to-a-blade-package">Build a Rust extension</a>
           <a class="inline-link" href="https://crates.io/crates/okkama-ext">SDK on crates.io</a>
         </div>
       </div>
@@ -60,13 +60,15 @@
       </div>
     </section>
 
+    <section class="principle-strip" aria-label="Batteries included: the standard library"><div class="shell strip-inner"><span><i>STD</i>Batteries included</span><span><i>01</i>HTTP · PostgreSQL · SQLite</span><span><i>02</i>JSON · XML · CSV · TOML</span><span><i>03</i>Crypto · regex · email</span><span><i>04</i>Async · tests · <a href="/man/">okkama man</a></span></div></section>
+
     <section class="section shell ideas" id="ideas" aria-labelledby="ideas-title">
       <div class="section-top"><p class="eyebrow"><span class="section-index">01 /</span> THE IDEAS</p><p class="section-side-note">For code with rules<br> about what happens next.</p></div>
       <h2 id="ideas-title">Put business rules<br> where callers can see them.</h2>
       <div class="ideas-grid">
         <article class="idea"><div class="idea-symbol" aria-hidden="true">{ <span>↗</span> }</div><h3>Prevent skipped<br> steps.</h3><p>A queued job can be started, but it cannot be marked complete. The compiler rejects the wrong call wherever it appears.</p><span class="idea-code">Queued → Running → Completed</span></article>
         <article class="idea"><div class="idea-symbol" aria-hidden="true">a <span>→</span> a′</div><h3>Keep outcomes<br> explicit.</h3><p>A missing value is distinct from failure. When outcomes form a closed set, <code>match</code> checks that code handles every case.</p><span class="idea-code">Maybe · enum · match</span></article>
-        <article class="idea"><div class="idea-symbol" aria-hidden="true"><span>+</span> <span>+</span> =</div><h3>Expose only what<br> callers need.</h3><p>Roles define what a caller may do. Objects retain their private state, and implementations can be composed without inheritance.</p><span class="idea-code">role · does · fake</span></article>
+        <article class="idea"><div class="idea-symbol" aria-hidden="true"><span>+</span> <span>+</span> =</div><h3>Expose only what<br> callers need.</h3><p>Roles limit what a caller may do; caps limit what it may see. Objects keep their state private and compose without inheritance.</p><span class="idea-code">role · cap · does · fake</span></article>
       </div>
       <div class="language-notes"><span><b>No null.</b> Use Maybe&lt;T&gt;.</span><span><b>No truthiness.</b> Use bool.</span><span><b>No setters.</b> Use actions.</span></div>
     </section>
