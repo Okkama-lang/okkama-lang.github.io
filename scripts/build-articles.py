@@ -8,7 +8,7 @@ title, subtitle = s.splitlines()[0][2:], s.splitlines()[2].strip('*')
 desc="How a bank account can expose meaningful values without exposing its internal model, and how Okkama makes that boundary explicit."
 def scaffold(title,desc,body,is_index):
  canon='https://okkama-lang.github.io/articles/'+('' if is_index else 'okkama-caps/')
- nav='<a href="/start/">Try Okkama</a><a href="/playground/">Playground</a><a href="/tutorial/">Tutorial</a><a href="/docs/">Docs</a><a href="/manifesto/">Manifesto</a><a href="/articles/"'+(' aria-current="page"' if is_index else ' aria-current="true"')+'>Articles</a><a href="/man/">Standard library</a><a class="nav-github" href="https://github.com/Okkama-lang/okkama">GitHub</a>'
+ nav='<a href="/start/">Try Okkama</a><a href="/manifesto/">Manifesto</a><a href="/playground/">Playground</a><a href="/tutorial/">Tutorial</a><a href="/docs/">Docs</a><a href="/articles/"'+(' aria-current="page"' if is_index else ' aria-current="true"')+'>Articles</a><a href="/man/">Standard library</a><a class="nav-github" href="https://github.com/Okkama-lang/okkama">GitHub</a>'
  return f'''<!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
