@@ -1,0 +1,8 @@
+/* Keep the title before the contents in both reading order and layout. */
+.manifesto-reader { row-gap: 1.5rem; }
+.manifesto-reader > header { grid-column: 2; margin-bottom: 0; }
+.manifesto-reader > article { min-width: 0; }
+.manifesto-reader .docs-side ol { max-height: none; }
+@media (max-width: 780px) {
+  .manifesto-reader > header { margin-bottom: 1.5rem; }
+}

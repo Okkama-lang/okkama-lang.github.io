@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#040816">
+  <meta name="description" content="The six principles behind Okkama, and why the language leaves application architecture to programmers.">
+  <title>The Okkama Manifesto</title>
+  <link rel="canonical" href="https://okkama-lang.github.io/manifesto/">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/docs/reader.css">
+  <link rel="stylesheet" href="/manifesto/manifesto.css">
+  <script defer src="/app.js"></script>
+</head>
+<body class="docs-body">
+<a class="skip-link" href="#content">Skip to content</a>
+<header class="header"><div class="shell header-inner">
+<a class="brand" href="/" aria-label="Okkama, home"><span class="brand-mark" aria-hidden="true">0&lt;</span><span>okkama<span class="brand-dot">.</span></span></a>
+<button class="menu-toggle" type="button" aria-expanded="false" aria-controls="navigation" aria-label="Open menu"><span></span><span></span></button>
+<nav class="nav" id="navigation" aria-label="Main navigation"><a href="/start/">Try Okkama</a><a href="/dev-stack/">Dev Stack</a><a href="/playground/">Playground</a><a href="/tutorial/">Tutorial</a><a href="/docs/">Docs</a><a href="/manifesto/" aria-current="page">Manifesto</a><a href="/articles/">Articles</a><a href="/releases/">Releases</a><a href="/man/">Standard library</a><a class="nav-github" href="https://github.com/Okkama-lang/okkama">GitHub</a></nav>
+</div></header>
+<main class="docs-reader manifesto-reader" id="content">
+  <header class="docs-bookhead">
+    <p class="docs-kicker">OKKAMA / MANIFESTO</p>
+    <h1 id="manifesto-title">The Okkama Manifesto</h1>
+    <p class="docs-lead"><em>Meaning over representation.</em></p>
+  </header>
+  <aside>
+    <nav class="docs-side" aria-label="On this page">
+      <strong>On this page</strong>
+      <ol>
+      <li><a href="#behavior-before-representation">I. Behavior before representation</a></li>
+      <li><a href="#contracts-before-implementation">II. Contracts before implementation</a></li>
+      <li><a href="#immutability-without-stagnation">III. Immutability without stagnation</a></li>
+      <li><a href="#meaning-through-explicitness">IV. Meaning through explicitness</a></li>
+      <li><a href="#practicality-without-sacrificing-coherence">V. Practicality without sacrificing coherence</a></li>
+      <li><a href="#abstraction-with-purpose">VI. Abstraction with purpose</a></li>
+      <li><a href="#freedom-of-architecture">Freedom of architecture</a></li>
+      <li><a href="#our-purpose">Our purpose</a></li>
+      </ol>
+    </nav>
+  </aside>
+  <article aria-labelledby="manifesto-title">
+    <div class="docs-prose">
+    <p>Programming is not merely the manipulation of data. It is the expression of meaning, behavior, and relationships through executable code.</p>
+    <p>Okkama is a general-purpose, object-oriented programming language built around behavioral autonomy, immutability, explicit contracts, and semantic clarity.</p>
+    <p>Its design is guided by six fundamental principles.</p>
+    <h2 id="behavior-before-representation">I. Behavior before representation</h2>
+    <p>An object is defined by what it does, not by what it contains.</p>
+    <p>Its internal representation serves its behavior. Consumers should communicate with objects through meaningful actions rather than reconstruct their responsibilities from exposed data.</p>
+    <p>Objects are not containers waiting to be interpreted. They are participants in a program.</p>
+    <h2 id="contracts-before-implementation">II. Contracts before implementation</h2>
+    <p>What an object promises should be independent of how it fulfills that promise.</p>
+    <p>Okkama separates behavioral contracts from representation contracts through roles and caps. Roles express the behavior available to consumers. Caps express the information an object chooses to present.</p>
+    <p>Neither should unnecessarily expose the object's internal design.</p>
+    <p>Implementations may evolve. Meaningful contracts provide continuity.</p>
+    <h2 id="immutability-without-stagnation">III. Immutability without stagnation</h2>
+    <p>Change is an essential part of computation. Mutation is not its only possible expression.</p>
+    <p>Okkama embraces immutable objects while allowing their state to evolve through successors. A new state is a new value, established through behavior rather than by rewriting the previous one.</p>
+    <p>Immutability should support the natural expression of change, not obstruct it.</p>
+    <h2 id="meaning-through-explicitness">IV. Meaning through explicitness</h2>
+    <p>Different meanings deserve different expressions.</p>
+    <p>Absence is not failure. Failure is not uncertainty. Equality is not identity. A logical condition is not an arbitrary value.</p>
+    <p>Okkama favors explicit types, semantic alternatives, predictable equality, and meaningful failure propagation over implicit conventions and ambiguous interpretations.</p>
+    <p>The language should help programmers express distinctions that matter, without forcing them to invent distinctions that do not.</p>
+    <h2 id="practicality-without-sacrificing-coherence">V. Practicality without sacrificing coherence</h2>
+    <p>Real programs interact with a changing world.</p>
+    <p>They communicate over networks, maintain databases, process payments, manage files, and coordinate external resources.</p>
+    <p>Immutability does not require the absence of effects. An immutable object can represent and interact with a changing resource while preserving the integrity of its own behavioral contract.</p>
+    <p>Okkama is designed for practical software development, not for the pursuit of theoretical purity.</p>
+    <h2 id="abstraction-with-purpose">VI. Abstraction with purpose</h2>
+    <p>Every abstraction should have a reason to exist.</p>
+    <p>An object should express meaningful behavior. A role should establish a meaningful contract. A composition should contribute meaningful responsibility.</p>
+    <p>Additional layers, wrappers, and indirections are not virtues in themselves. Neither is the smallest possible amount of code.</p>
+    <p>Semantic minimalism is the reduction of accidental complexity, not the reduction of meaning.</p>
+    <h2 id="freedom-of-architecture">Freedom of architecture</h2>
+    <p>Okkama defines a programming model, not an application architecture.</p>
+    <p>It does not prescribe architectural layers, domain-driven design, microservices, event-driven systems, or particular infrastructure choices.</p>
+    <p>These decisions belong to the programmer.</p>
+    <p>The language provides coherent mechanisms. Its idioms explain how those mechanisms can be used meaningfully. Neither should replace engineering judgment.</p>
+    <h2 id="our-purpose">Our purpose</h2>
+    <p>Okkama seeks to make programs easier to understand, reason about, test, and evolve by bringing their expression closer to their meaning.</p>
+    <p>Not through more abstraction, but through better-justified abstraction.</p>
+    <p>Not through more restrictions, but through more predictable semantics.</p>
+    <p>Not through the elimination of complexity, but through the elimination of unnecessary complexity.</p>
+    <p><strong>Express meaning. Preserve behavior. Make complexity deliberate.</strong></p>
+    </div>
+  </article>
+</main>
+<footer class="footer"><div class="shell footer-inner"><a class="brand" href="/" aria-label="Okkama, home"><span class="brand-mark" aria-hidden="true">0&lt;</span><span>okkama<span class="brand-dot">.</span></span></a><p>Objects. Roles. Explicit transitions.</p><div><a href="/start/">Quickstart</a><a href="/manifesto/">Manifesto</a><a href="/tutorial/">Tutorial</a><a href="/docs/">Docs</a><a href="/man/">Standard library</a><a href="https://github.com/Okkama-lang/okkama">GitHub</a></div></div></footer>
+</body>
+</html>
