@@ -89,7 +89,7 @@ The method runs and the result is discarded. A caller who reads it as a mutating
 
 Here is the same payment in Okkama:
 
-```okkama
+```typescript okkama
 enum PaymentError is Error = (
     invalid_amount,
     insufficient_funds
@@ -133,19 +133,19 @@ object Payment {
 
 Look at the action's signature:
 
-```okkama
+```typescript okkama
 captured(amount is int) is ^Payment
 ```
 
 The caret marks a successor. An ordinary action returning `Payment` has to obtain that object some other way. A successor starts from its receiver and declares what changes.
 
-```okkama
+```typescript okkama
 ^captured_amount = captured_amount + amount;
 ```
 
 That line doesn't assign into the existing payment. It gives the new payment its `captured_amount`. Fields without a staged replacement retain their original values. The body can therefore list just the effects of the domain operation:
 
-```okkama
+```typescript okkama
 ^captured_amount = captured_amount + amount;
 ^capture_count = capture_count + 1;
 ^version = version + 1;
@@ -157,7 +157,7 @@ Neither the ID nor the authorized amount needs to appear in that list. The langu
 
 Let's capture €30 and then €45:
 
-```okkama
+```typescript okkama
 let initial = Payment(
     id: 42,
     authorized_amount: 10000
@@ -181,7 +181,7 @@ Building `second` doesn't change either `initial` or `first`. If we kept those v
 
 Suppose we need the difference in captured funds between two states. With a mutable object, we would have had to save the earlier information before calling `capture`. Here, both objects already exist. A cap lets us give the comparison code only the view it needs.
 
-```okkama
+```typescript okkama
 object CaptureAudit {
     CaptureAudit();
 
@@ -199,7 +199,7 @@ object CaptureAudit {
 
 The caller passes two statements:
 
-```okkama
+```typescript okkama
 let difference = CaptureAudit().difference(
     initial::Statement,
     second::Statement
@@ -246,7 +246,7 @@ version         = 2
 
 It never receives an intermediate payment whose total has advanced but whose revision hasn't. Now try to capture more than the remaining authorization:
 
-```okkama
+```typescript okkama
 let failed = second.captured(5000);
 let statement = failed::Statement;
 ```
@@ -259,7 +259,7 @@ This is not an ACID transaction. If the action had already sent a request to a p
 
 Okkama rejects this:
 
-```okkama
+```typescript okkama
 let payment = Payment(
     id: 42,
     authorized_amount: 10000
@@ -270,19 +270,19 @@ payment.captured(3000);
 
 The compiler knows the call constructs a next state. The result has to be used. You can bind it for later use:
 
-```okkama
+```typescript okkama
 let updated = payment.captured(3000);
 ```
 
 You can pass it to the next component:
 
-```okkama
+```typescript okkama
 repository.save(payment.captured(3000));
 ```
 
 Or feed it into another transition:
 
-```okkama
+```typescript okkama
 let updated = payment
     .captured(3000)
     .captured(4500);
@@ -290,7 +290,7 @@ let updated = payment
 
 A local binding by itself is not enough if it can leave scope without being consumed. But the rule doesn't prove you used the right version for every subsequent operation. For example, the following code observes the updated statement and then saves the original payment:
 
-```okkama
+```typescript okkama
 let updated = payment.captured(3000);
 let statement = updated::Statement;
 Stdout().writeln(statement::captured);
@@ -304,7 +304,7 @@ The result was used. The compiler still has no way to know whether saving the ol
 
 We don't always need to retain every intermediate payment. If a series of amounts is ready to apply, each step can use the result of the previous one:
 
-```okkama
+```typescript okkama
 let payment = [3000, 4500, 1000].reduce(
     Payment(id: 42, authorized_amount: 10000)
 ) -> current, amount {
@@ -314,7 +314,7 @@ let payment = [3000, 4500, 1000].reduce(
 
 An ordinary loop also works:
 
-```okkama
+```typescript okkama
 let payment = Payment(
     id: 42,
     authorized_amount: 10000
@@ -343,7 +343,7 @@ The loop reads like sequential code without relying on a mutable payment object.
 
 Suppose payments grow three more fields:
 
-```okkama
+```typescript okkama
 has merchant_id is int;
 has currency is string;
 has external_reference is string;
@@ -353,7 +353,7 @@ A manual copy constructor approach makes us revisit every operation that builds 
 
 The successor needn't change:
 
-```okkama
+```typescript okkama
 captured(amount is int) is ^Payment {
     confirm amount > 0
         else throw PaymentError.invalid_amount;
@@ -373,7 +373,7 @@ The three new fields carry forward automatically. We still have to update the co
 
 With independent values, a test can verify both the new result and the unchanged original:
 
-```okkama
+```typescript okkama
 test "partial capture preserves original state" {
     let original = Payment(
         id: 42,
@@ -400,7 +400,7 @@ test "partial capture preserves original state" {
 
 Now test two captures in a row:
 
-```okkama
+```typescript okkama
 test "multiple partial captures" {
     let initial = Payment(
         id: 42,
@@ -422,7 +422,7 @@ test "multiple partial captures" {
 
 Finally, verify that a capture over the available amount fails without changing the payment we started from:
 
-```okkama
+```typescript okkama
 test "capture exceeding authorization is refused" {
     let payment = Payment(
         id: 42,
@@ -450,7 +450,7 @@ No database, gateway, or coordination infrastructure is needed for these tests. 
 
 So far the captures have been sequential. What if two requests arrive at nearly the same time and both callers read the same starting state?
 
-```okkama
+```typescript okkama
 let payment = Payment(
     id: 42,
     authorized_amount: 10000
@@ -502,7 +502,7 @@ The successor doesn't change. It decides whether a transition is allowed on a gi
 
 A payment may be part of a larger `Order`:
 
-```okkama
+```typescript okkama
 object Order {
     has id is int;
     has payment is Payment;
@@ -554,13 +554,13 @@ If `CaptureHistory` changes, we need a new `Payment` that points to it and a new
 
 You can solve this problem with ordinary immutable Java objects, Kotlin's copy mechanisms, or C# `with` expressions. Okkama gives a state transition a recognizable place in the object interface:
 
-```okkama
+```typescript okkama
 captured(amount is int) is ^Payment
 ```
 
 The declaration tells the caller they're getting the next state, and the language won't let them accidentally discard it. Inside the action, the code says what the capture changes:
 
-```okkama
+```typescript okkama
 ^captured_amount = captured_amount + amount;
 ^capture_count = capture_count + 1;
 ^version = version + 1;

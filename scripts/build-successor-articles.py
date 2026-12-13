@@ -3,6 +3,7 @@ from pathlib import Path
 import html
 import re
 import subprocess
+from article_fences import read_article
 
 root = Path(__file__).resolve().parents[1]
 articles = root / "articles"
@@ -43,7 +44,7 @@ def highlight(match):
 
 def render(slug, category, desc, downloads):
     folder = articles / slug
-    raw = (folder / "article.md").read_text()
+    raw = read_article(folder / "article.md")
     first, body = raw.split("\n", 1)
     assert first.startswith("# ")
     title = first[2:]

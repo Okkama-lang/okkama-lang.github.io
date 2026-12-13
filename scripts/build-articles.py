@@ -1,9 +1,10 @@
 from pathlib import Path
 import html, re, subprocess
+from article_fences import read_article
 root=Path(__file__).resolve().parents[1]
 article_dir=root/'articles/okkama-caps'
 p=article_dir/'article.md'
-s=p.read_text()
+s=read_article(p)
 title, subtitle = s.splitlines()[0][2:], s.splitlines()[2].strip('*')
 desc="How a bank account can expose meaningful values without exposing its internal model, and how Okkama makes that boundary explicit."
 def scaffold(title,desc,body,is_index):

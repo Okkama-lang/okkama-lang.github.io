@@ -199,7 +199,7 @@ A field that the transition leaves alone keeps its value. The operation can ther
 
 Consider a pair whose two components can trade places:
 
-```okkama
+```typescript okkama
 object Pair {
     has first, second is int;
 
@@ -261,13 +261,13 @@ Moving from a mutable to an immutable model changes the meaning of a familiar ca
 
 In Okkama, required use is part of the successor’s semantics. In the excerpts below, assume `account` has the successor `deposited` defined in §12. This standalone call is rejected:
 
-```{.okkama .intentionally-invalid}
+```typescript okkama intentionally-invalid
 account.deposited(100);
 ```
 
 The caller must pass, store, return, call another action on, or rebind to the result. A local binding is often an intermediate step, but an unused binding can be rejected too. For example, a caller can keep the result and go on to use it:
 
-```okkama
+```typescript okkama
 let updated = account.deposited(100);
 let snapshot = updated::Snapshot;
 Stdout().writeln(snapshot::amount);
@@ -277,7 +277,7 @@ There is a tempting analogy here with linear types. Philip Wadler’s *Linear Ty
 
 Successors impose neither discipline. We can retain more than one reference to the result, use it repeatedly, and keep using the original value:
 
-```okkama
+```typescript okkama
 let updated = account.deposited(100);
 let first = updated;
 let second = updated;
@@ -288,7 +288,7 @@ Stdout().writeln(first_snapshot::amount.string() + ", " + second_snapshot::amoun
 
 We can also build several successors from the same state:
 
-```okkama
+```typescript okkama
 let first = account.deposited(100);
 let second = account.deposited(200);
 let first_snapshot = first::Snapshot;
@@ -302,7 +302,7 @@ Required use is a much narrower guarantee. It prevents a computed transition fro
 
 Immutable objects need not prohibit rebinding local names. Okkama supports:
 
-```okkama
+```typescript okkama
 let account = Account();
 
 account = account.deposited(100);
@@ -325,7 +325,7 @@ s' = δ(ρ(account), amount)
 
 The value that used to be associated with `account` remains unchanged. What changes is the value the name designates. This permits a sequential, imperative shape:
 
-```okkama
+```typescript okkama
 for amounts -> amount {
     account = account.deposited(amount);
 }
@@ -333,7 +333,7 @@ for amounts -> amount {
 
 Or the same sequence of states can be obtained with a fold:
 
-```okkama
+```typescript okkama
 let account = amounts.reduce(Account()) -> current, amount {
     current.deposited(amount);
 };
@@ -391,7 +391,7 @@ A successor builds the next state of the same concrete object type. An ordinary 
 
 A role can declare a successor:
 
-```okkama
+```typescript okkama
 role Depositable {
     deposited(amount is int) is ^Depositable;
 }
@@ -399,7 +399,7 @@ role Depositable {
 
 A concrete object can implement the contract. The account below also supplies the read-only snapshot used in the preceding excerpts:
 
-```okkama
+```typescript okkama
 enum DepositError is Error = (non_positive);
 
 object Account does Depositable {
@@ -430,7 +430,7 @@ Here `R` is a nominal role: matching a set of method signatures is not enough to
 
 A successor can call other objects, perform I/O, and use external resources. Here is a variation on the account action, using `Stdout` from `io/stdout` in place of an audit sink:
 
-```okkama
+```typescript okkama
 deposited(amount is int) is ^Account {
     confirm amount > 0 else throw DepositError.non_positive;
     Stdout().writeln("Deposit received");

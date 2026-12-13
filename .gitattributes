@@ -1,0 +1,2 @@
+# GitHub fallback for Okkama syntax; keep .ok files out of TypeScript statistics.
+*.ok linguist-language=TypeScript -linguist-detectable

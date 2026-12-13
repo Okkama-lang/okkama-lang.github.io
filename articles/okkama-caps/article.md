@@ -307,7 +307,7 @@ The fifth approach uses a language construct called a *cap*. A cap is not simply
 
 Consider the following implementation:
 
-```okkama
+```typescript okkama
 module accounts;
 
 object Account {
@@ -331,25 +331,25 @@ object Account {
 
 The account provides two distinct interfaces. Its behavioral interface answers a domain question:
 
-```okkama
+```typescript okkama
 account.permits(2500);
 ```
 
 Its observational interface describes the information it chooses to expose:
 
-```okkama
+```typescript okkama
 let summary = account::Summary;
 ```
 
 The projection has its own nominal type:
 
-```okkama
+```typescript okkama
 let summary is Account::Summary = account::Summary;
 ```
 
 Individual members are accessed using the cap access operator:
 
-```okkama
+```typescript okkama
 summary::balance;
 summary::available;
 ```
@@ -366,7 +366,7 @@ Both become explicit parts of the object model.
 
 A particularly important property of caps is that their members do not need to correspond directly to stored fields. Consider this definition again:
 
-```okkama
+```typescript okkama
 cap Summary {
     balance is int {
         balance;
@@ -387,7 +387,7 @@ The internal model can be richer, simpler, differently organized, or entirely un
 
 Consider a consumer responsible for producing a textual account summary:
 
-```okkama
+```typescript okkama
 object Statement {
 
     Statement();
@@ -400,7 +400,7 @@ object Statement {
 
 The `Statement` object does not receive an account. It receives its summary.
 
-```okkama
+```typescript okkama
 let account = Account(balance: 10000, reserved: 3000);
 let statement = Statement().text(account::Summary);
 ```
@@ -413,19 +413,19 @@ In Okkama, the observational boundary is a native language concept, rather than 
 
 An abstraction is only as useful as its ability to survive change. Let us change the representation of our account. Initially, we maintained two quantities:
 
-```okkama
+```typescript okkama
 has balance, reserved is int;
 ```
 
 Available funds were derived from them:
 
-```okkama
+```typescript okkama
 balance - reserved;
 ```
 
 Imagine that a new accounting subsystem delivers available funds and restricted funds separately. We decide to represent the account using those quantities instead. The complete object becomes:
 
-```okkama
+```typescript okkama
 module accounts;
 
 object Account {
@@ -451,7 +451,7 @@ The representation has changed. The authorization logic has changed. The way we 
 
 The original consumer remains unchanged:
 
-```okkama
+```typescript okkama
 object Statement {
 
     Statement();
@@ -464,7 +464,7 @@ object Statement {
 
 We only need to adjust the construction boundary:
 
-```okkama
+```typescript okkama
 let account = Account(spendable: 7000, restricted: 3000);
 let statement = Statement().text(account::Summary);
 ```
@@ -516,7 +516,7 @@ The stability of a cap is not just a matter of retaining field names. Its semant
 
 A contract test makes that expectation explicit. For the refactored implementation:
 
-```okkama
+```typescript okkama
 test "account summary preserves accounting semantics" {
     let account = Account(spendable: 7000, restricted: 3000);
     let summary = account::Summary;
@@ -537,7 +537,7 @@ An object does not necessarily have one canonical public representation. Differe
 
 An administrative tool may also need to observe restricted funds. Okkama can express these views independently:
 
-```okkama
+```typescript okkama
 object Account {
     has spendable, restricted is int;
 
@@ -567,7 +567,7 @@ object Account {
 
 The views have different types:
 
-```okkama
+```typescript okkama
 let summary is Account::Summary = account::Summary;
 let accounting is Account::Accounting = account::Accounting;
 ```
@@ -641,7 +641,7 @@ Caps introduce a useful distinction, but they also introduce another design deci
 
 Consider:
 
-```okkama
+```typescript okkama
 cap Internals {
     balance is int {
         balance;
@@ -660,13 +660,13 @@ A cap is valuable only when its contract is designed at the appropriate level of
 
 An account's available balance is legitimate information. But this does not mean authorization should be implemented as:
 
-```okkama
+```typescript okkama
 let permitted = account::Summary::available >= amount;
 ```
 
 The consumer might forget restrictions relating to the account status, transaction limits, or other authorization rules. The appropriate interface remains:
 
-```okkama
+```typescript okkama
 account.permits(amount);
 ```
 
