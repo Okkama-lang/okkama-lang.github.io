@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="What’s new in Okkama 0.8.1: a fixes-only update with working cancellation tokens and clearer diagnostics.">
+<title>What’s new in Okkama 0.8.1 · Okkama</title>
+<link rel="canonical" href="https://okkama-lang.github.io/releases/0.8.1/">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/docs/reader.css">
+<script defer src="/app.js"></script>
+</head><body class="docs-body">
+<a class="skip-link" href="#content">Skip to content</a>
+<header class="header"><div class="shell header-inner">
+<a class="brand" href="/" aria-label="Okkama, home"><span class="brand-mark" aria-hidden="true">0&lt;</span><span>okkama<span class="brand-dot">.</span></span></a>
+<button class="menu-toggle" type="button" aria-expanded="false" aria-controls="navigation" aria-label="Open menu"><span></span><span></span></button>
+<nav class="nav" id="navigation" aria-label="Main navigation"><a href="/start/">Try Okkama</a><a href="/playground/">Playground</a><a href="/tutorial/">Tutorial</a><a href="/docs/">Docs</a><a href="/manifesto/">Manifesto</a><a href="/articles/">Articles</a><a href="/releases/">Releases</a><a href="/man/">Standard library</a><a class="nav-github" href="https://github.com/Okkama-lang/okkama">GitHub</a></nav></div></header>
+<main class="docs-home" id="content">
+<p class="docs-kicker"><a href="/releases/">OKKAMA / RELEASES</a> / 0.8.1</p>
+<h1>What’s new in 0.8.1<span class="docs-dot">.</span></h1>
+<p class="docs-lead">A fixes-only update for the stable line, with working stand-alone cancellation tokens and clearer diagnostics.</p>
+<div class="docs-prose release-prose">
+<p><strong>Released December 13, 2026.</strong> Okkama 0.8.1 is the first patch for <a href="/releases/0.8.0/">the 0.8 stable line</a>. It fixes existing behavior without changing what programs can write.</p>
+<p><a href="https://github.com/Okkama-lang/okkama/blob/v0.8.1/CHANGELOG.md#081--2026-12-13">Full changelog for 0.8.1 ↗</a></p>
+<h2>A cancellation token that can’t be requested</h2>
+<p>Creating a <code>CancellationToken()</code> directly no longer causes a runtime failure. It reports no cancellation request, and <code>check()</code> does nothing. Its <code>wait()</code> only ends when the waiting future is cancelled. Tokens returned by <code>cancellation.cancelling()</code> work as before.</p>
+<h2>Diagnostics that point to the problem</h2>
+<ul>
+<li>The REPL reports an unfinished <code>...</code> stub on the line you typed, rather than one line below it.</li>
+<li><code>okkama build -o DIR/</code> rejects a directory as an output path, even if it doesn’t exist yet, without writing any files.</li>
+<li>A compact <code>match</code> case with a <code>return</code> now tells you to use a block case, instead of suggesting a missing semicolon.</li>
+<li>Sparrow traces shorten very long instructions, and <code>sparrow --stats</code> no longer counts builder reservations refused by the memory budget.</li>
+</ul>
+<h2>Downloads</h2>
+<p><a href="https://github.com/Okkama-lang/okkama/releases/tag/v0.8.1">Download Okkama 0.8.1 ↗</a> for macOS (Apple Silicon or Intel) or Linux x86_64. The VS Code extension is a separate <a href="https://github.com/Okkama-lang/okkama/releases/download/v0.8.1/okkama-vscode-0.8.1.vsix"><code>.vsix</code> download</a> (<a href="https://github.com/Okkama-lang/okkama/releases/download/v0.8.1/okkama-vscode-0.8.1.vsix.sha256">SHA-256</a>). Install Okkama first, then choose <strong>Extensions: Install from VSIX…</strong> in VS Code.</p>
+</div>
+</main>
+<footer class="footer"><div class="shell footer-inner"><a class="brand" href="/" aria-label="Okkama, home"><span class="brand-mark" aria-hidden="true">0&lt;</span><span>okkama<span class="brand-dot">.</span></span></a><p>Objects. Roles. Explicit transitions.</p><div><a href="/docs/">Docs</a><a href="/articles/">Articles</a><a href="/releases/">Releases</a><a href="https://github.com/Okkama-lang/okkama">GitHub</a></div></div></footer>
+</body></html>
