@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="What’s new in Okkama 0.8.3: faster reads through caps, concurrent SQLite WAL startup, and compiler fixes.">
+<title>What’s new in Okkama 0.8.3 · Okkama</title>
+<link rel="canonical" href="https://okkama-lang.github.io/releases/0.8.3/">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/docs/reader.css">
+<script defer src="/app.js"></script>
+</head><body class="docs-body">
+<a class="skip-link" href="#content">Skip to content</a>
+<header class="header"><div class="shell header-inner">
+<a class="brand" href="/" aria-label="Okkama, home"><span class="brand-mark" aria-hidden="true">0&lt;</span><span>okkama<span class="brand-dot">.</span></span></a>
+<button class="menu-toggle" type="button" aria-expanded="false" aria-controls="navigation" aria-label="Open menu"><span></span><span></span></button>
+<nav class="nav" id="navigation" aria-label="Main navigation"><a href="/start/">Try Okkama</a><a href="/manifesto/">Manifesto</a><a href="/playground/">Playground</a><a href="/tutorial/">Tutorial</a><a href="/docs/">Docs</a><a href="/articles/">Articles</a><a href="/releases/">Releases</a><a href="/man/">Standard library</a><a class="nav-github" href="https://github.com/Okkama-lang/okkama">GitHub</a></nav></div></header>
+<main class="docs-home" id="content">
+<p class="docs-kicker"><a href="/releases/">OKKAMA / RELEASES</a> / 0.8.3</p>
+<h1>What’s new in 0.8.3<span class="docs-dot">.</span></h1>
+<p class="docs-lead">Read data through caps with less JIT overhead, and start multiple workers against a fresh SQLite database in WAL mode.</p>
+<div class="docs-prose release-prose">
+<p><strong>Released December 16, 2026.</strong> Okkama 0.8.3 is a patch for <a href="/releases/0.8.0/">the 0.8 stable line</a>. No language syntax has changed.</p>
+<p><a href="https://github.com/Okkama-lang/okkama/blob/v0.8.3/CHANGELOG.md#083--2026-12-16">Full changelog for 0.8.3 ↗</a></p>
+<h2>Faster reads through caps</h2>
+<p>Keep your read-only representation contracts. The JIT can now inline statically known cap projections. Simple field projections and small projections can also avoid a call when the cap is passed in or stored in a field.</p>
+<h2>SQLite WAL startup under concurrent opens</h2>
+<p>When multiple workers open a fresh database in WAL mode, Okkama now retries the switch to WAL within the configured SQLite busy timeout. A zero timeout still fails immediately if the database is busy.</p>
+<h2>Compiler and installer fixes</h2>
+<p>Duplicate enum declarations and repeated cases now produce diagnostics instead of triggering internal compiler errors. An explicit <code>panic</code> also compiles correctly as an operator operand. When upgrading with <code>make install</code>, obsolete native libraries left by Okkama 0.5.8 or earlier are removed without touching unrelated files.</p>
+<h2>Downloads</h2>
+<p><a href="https://github.com/Okkama-lang/okkama/releases/tag/v0.8.3">Download Okkama 0.8.3 ↗</a> for macOS (Apple Silicon or Intel) or Linux x86_64. The VS Code extension is a separate <a href="https://github.com/Okkama-lang/okkama/releases/download/v0.8.3/okkama-vscode-0.8.3.vsix"><code>.vsix</code> download</a> (<a href="https://github.com/Okkama-lang/okkama/releases/download/v0.8.3/okkama-vscode-0.8.3.vsix.sha256">SHA-256</a>). Install Okkama first, then choose <strong>Extensions: Install from VSIX…</strong> in VS Code.</p>
+</div>
+</main>
+<footer class="footer"><div class="shell footer-inner"><a class="brand" href="/" aria-label="Okkama, home"><span class="brand-mark" aria-hidden="true">0&lt;</span><span>okkama<span class="brand-dot">.</span></span></a><p>Objects. Roles. Explicit transitions.</p><div><a href="/docs/">Docs</a><a href="/articles/">Articles</a><a href="/releases/">Releases</a><a href="https://github.com/Okkama-lang/okkama">GitHub</a></div></div></footer>
+</body></html>
