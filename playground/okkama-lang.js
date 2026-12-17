@@ -1,7 +1,9 @@
 // Okkama highlighting for the playground: a CodeMirror stream tokenizer that follows the VS Code extension's
 // TextMate grammar (okkama-new: vscode-okkama/syntaxes/okkama.tmLanguage.json) rule by rule: fenced raw strings,
 // comments, strings and escapes, numbers and versions, declarations (module, object, role, enum, native, hidden,
-// once, cap), keywords by group, test assertions, enum cases, types, removed syntax, calls, operators.
+// once, cap), keywords by group, test assertions, enum cases, types, removed syntax, calls, operators, and regex
+// literals (m/…/, s/…/…/, their brace forms after =~ and !~, and qr/…/ anywhere) with their escapes, classes,
+// groups, quantifiers, anchors and the replacement's $N.
 // The same tokenizer colours static text (hover, Format, Expected) through highlightInto().
 
 import { StringStream } from './vendor/codemirror.min.js';
@@ -20,7 +22,8 @@ const IDENT = /^[A-Za-z_][A-Za-z0-9_]*/;
 /** Token names: the playground's classes are `ok-<name>`; tokenTable() maps them to CodeMirror tags. */
 export const TOKENS = ['comment', 'string', 'escape', 'invalid', 'number', 'version', 'keyword', 'control',
   'modifier', 'bool', 'self', 'type', 'typeDef', 'primitive', 'namespace', 'enumCase', 'function', 'functionDef',
-  'successor', 'operator', 'punct', 'property', 'assertion', 'collection'];
+  'successor', 'operator', 'punct', 'property', 'assertion', 'collection', 'regex', 'regexClass', 'regexGroup',
+  'regexOp'];
 
 function startState() {
   return {
@@ -29,11 +32,125 @@ function startState() {
     // object/role/enum, 'function' after native, 'member' after `::`, 'assertion' after `test.`.
     expect: null,
     afterDot: false, afterType: false, depth: 0,
+    // matchNext: after =~ or !~, where m/…/ and s/…/…/ begin. rx: the regex literal being read, as
+    // { pending, close, sub, part, multi, depth, cls, name, nameEnd, done }.
+    matchNext: false, rx: null,
   };
 }
 
 function copyState(state) {
-  return { ...state };
+  return { ...state, rx: state.rx && { ...state.rx } };
+}
+
+// A form that opens with its delimiter at the end of a line (m/ s/ qr/) runs to the closing delimiter and
+// may hold # comments; any other slash form ends with its line, as an unterminated literal.
+function blankLine(state) {
+  if (state.rx && (state.rx.done || !state.rx.multi)) state.rx = null;
+}
+
+function openRegex(state, sub) {
+  state.rx = { pending: true, close: '/', sub, part: 'pattern', multi: false, depth: 0, cls: false };
+  state.afterDot = state.afterType = false;
+  state.expect = null;
+  return 'keyword';
+}
+
+const REGEX_ESCAPE = /^\\(?:[pP]\{[^}\/]*\}|x\{[^}\/]*\}|.)?/;
+
+function readReplacement(stream, rx) {
+  if (stream.match(/^\$(?:[0-9]+|\{[A-Za-z_][A-Za-z0-9_]*\})/)) return 'regexGroup';
+  if (stream.match(/^(?:\$\$|\\(?:[nrt\\/{}"]|u\{[0-9A-Fa-f]{1,6}\}))/)) return 'escape';
+  if (stream.peek() === '\\') {
+    stream.next();
+    stream.next();
+    return 'invalid';
+  }
+  if (stream.peek() === rx.close) {
+    stream.next();
+    rx.done = true;
+    return 'regex';
+  }
+  if (!stream.match(/^[^$\\/}]+/)) stream.next();
+  return 'regex';
+}
+
+function readRegex(stream, state) {
+  const rx = state.rx;
+  if (rx.pending) {
+    rx.pending = false;
+    rx.close = stream.next() === '{' ? '}' : '/';
+    rx.multi = rx.close === '}' || stream.match(/^\s*$/, false) !== null;
+    return 'regex';
+  }
+  if (stream.match(/^\s+/)) return 'regex';
+  if (rx.part === 'replacement') return readReplacement(stream, rx);
+  if (rx.name) {
+    rx.name = false;
+    rx.nameEnd = true;
+    stream.match(/^[A-Za-z_][A-Za-z0-9_]*/);
+    return 'regexGroup';
+  }
+  if (rx.nameEnd) {
+    rx.nameEnd = false;
+    stream.next();
+    return 'regexOp';
+  }
+  const ch = stream.peek();
+  if (ch === '\\') {
+    stream.match(REGEX_ESCAPE);
+    return 'escape';
+  }
+  if (rx.cls) {
+    if (stream.eat(']')) {
+      rx.cls = false;
+      return 'regexClass';
+    }
+    if (ch !== '/') {
+      if (!stream.match(/^[^\]\\/]+/)) stream.next();
+      return 'regexClass';
+    }
+    rx.cls = false; // a class ends before a slash, as the grammar has it
+  }
+  // # comments: in the forms that may span lines, at the start of a line or after a space.
+  if (ch === '#' && rx.multi && (stream.pos === 0 || /\s/.test(stream.string.charAt(stream.pos - 1)))) {
+    stream.match(rx.close === '}' ? /^#[^{}]*/ : /^#[^/]*/);
+    return 'comment';
+  }
+  if (ch === rx.close) {
+    if (rx.close === '}' && rx.depth > 0) {
+      stream.next();
+      rx.depth--;
+      return 'regex';
+    }
+    if (rx.sub) {
+      rx.sub = false;
+      rx.part = 'replacement';
+      if (rx.close === '}') stream.match(/^\}\s*\{?/);
+      else stream.next();
+      return 'regex';
+    }
+    stream.next();
+    rx.done = true;
+    return 'regex';
+  }
+  if (stream.match(/^\[\^?\]?/)) {
+    rx.cls = true;
+    return 'regexClass';
+  }
+  if (stream.match(/^\(\?<(?=[A-Za-z_][A-Za-z0-9_]*>)/)) {
+    rx.name = true;
+    return 'regexOp';
+  }
+  if (stream.match(/^(?:\(\?:|[()])/)) return 'regexOp';
+  if (stream.match(/^(?:[*+?]|\{[0-9]+(?:,[0-9]*)?\})\??/)) return 'regexOp';
+  if (stream.match(/^[\^$|]/)) return 'regexOp';
+  if (ch === '{' && rx.close === '}') {
+    stream.next();
+    rx.depth++;
+    return 'regex';
+  }
+  if (!stream.match(/^[^\\\[\](){}*+?^$|\/#\s]+/)) stream.next();
+  return 'regex';
 }
 
 function readString(stream, state) {
@@ -56,6 +173,7 @@ function readString(stream, state) {
 }
 
 function word(stream, state, name) {
+  if (name === 'qr' && stream.match(/^[/{]/, false)) return openRegex(state, false);
   const after = state.afterDot;
   const afterType = state.afterType;
   const expect = state.expect;
@@ -129,7 +247,21 @@ function token(stream, state) {
     return 'comment';
   }
   if (state.quote) return readString(stream, state);
+  if (state.rx && stream.sol()) {
+    state.rx.cls = false;
+    if (state.rx.done || !state.rx.multi) state.rx = null;
+  }
+  if (state.rx?.done) {
+    state.rx = null;
+    if (stream.match(/^[A-Za-z]+/)) return 'keyword';
+  }
+  if (state.rx) return readRegex(stream, state);
   if (stream.eatSpace()) return null;
+  if (state.matchNext && !stream.match(/^\/[/*]/, false)) {
+    state.matchNext = false;
+    const form = stream.match(/^[ms](?=[/{])/);
+    if (form) return openRegex(state, form[0] === 's');
+  }
 
   if (stream.match('```')) {
     state.inRaw = true;
@@ -205,6 +337,10 @@ function token(stream, state) {
     state.afterType = stream.peek() === '.';
     return 'operator';
   }
+  if (stream.match('=~') || stream.match('!~')) {
+    state.matchNext = true;
+    return 'operator';
+  }
   if (stream.match(/^(?:->|&&|\|\||==|!=|<=|<<|<-|[<!&|~+\-*/%=])/)) return 'operator';
   stream.next();
   if (ch === '{' || ch === '(' || ch === '[') state.depth++;
@@ -224,6 +360,7 @@ export const okkamaStream = {
   startState,
   copyState,
   token,
+  blankLine,
   indent,
   languageData: {
     commentTokens: { line: '//', block: { open: '/*', close: '*/' } },
@@ -240,6 +377,7 @@ export function highlightInto(element, text) {
   const lines = text.split('\n');
   lines.forEach((line, index) => {
     const stream = new StringStream(line, 4, 4);
+    if (!line) blankLine(state);
     while (!stream.eol()) {
       const kind = token(stream, state);
       const piece = line.slice(stream.start, stream.pos);

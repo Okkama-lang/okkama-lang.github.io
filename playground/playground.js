@@ -285,6 +285,7 @@ const tokenTable = {
   function: tags.function(tags.variableName), functionDef: tags.definition(tags.function(tags.variableName)),
   successor: tags.special(tags.operator), operator: tags.operator, punct: tags.punctuation,
   property: tags.propertyName, assertion: tags.function(tags.propertyName), collection: tags.typeOperator,
+  regex: tags.regexp, regexClass: tags.special(tags.regexp), regexGroup: tags.labelName, regexOp: tags.controlOperator,
 };
 const okkamaLanguage = StreamLanguage.define({ ...okkamaStream, tokenTable });
 const okkamaHighlight = HighlightStyle.define(TOKENS.map(name => ({ tag: tokenTable[name], class: `ok-${name}` })));
@@ -503,6 +504,7 @@ const editorTheme = EditorView.theme({
   '.cm-lintRange-error': { backgroundImage: 'none', textDecoration: 'underline wavy var(--pg-error)', textUnderlineOffset: '3px', textDecorationSkipInk: 'none' },
   '.cm-lintRange-warning': { backgroundImage: 'none', textDecoration: 'underline wavy var(--pg-warning)', textUnderlineOffset: '3px', textDecorationSkipInk: 'none' },
   '.cm-diagnostic': { fontFamily: 'var(--mono)', fontSize: '12px', whiteSpace: 'pre-wrap', padding: '6px 10px' },
+  '.cm-diagnosticAction': { display: 'block', margin: '6px 0 0', background: 'transparent', color: 'var(--pg-accent)', border: '1px solid currentColor', borderRadius: '4px', padding: '2px 8px' },
   '.cm-diagnostic-error': { borderLeftColor: 'var(--pg-error)' },
   '.cm-diagnostic-warning': { borderLeftColor: 'var(--pg-warning)' },
 });
@@ -627,8 +629,24 @@ async function run(view) {
   if (view === state.view) render();
 }
 
+/** Apply a diagnostic's ready replacement (the compiler's `fix`), if the text is still the one it was checked
+ *  against; returns whether it did. */
+function applyFix(diagnostic, version) {
+  const fix = diagnostic.fix;
+  if (!fix || version !== state.version) return false;
+  const doc = editor.state.doc;
+  const from = offset(doc, fix.range.start);
+  const to = Math.max(from, offset(doc, fix.range.end));
+  editor.dispatch({ changes: { from, to, insert: fix.text }, selection: { anchor: from + fix.text.length } });
+  editor.focus();
+  return true;
+}
+
+const fixLabel = fix => `Replace with ${fix.text.length > 40 ? `${fix.text.slice(0, 39)}…` : fix.text}`;
+
 function applyDiagnostics(answer) {
   const doc = editor.state.doc;
+  const version = state.version;
   const found = [];
   for (const diagnostic of answer.diagnostics || []) {
     if (diagnostic.file !== state.path || !diagnostic.range) continue;
@@ -644,6 +662,7 @@ function applyDiagnostics(answer) {
       severity: diagnostic.severity === 'warning' ? 'warning' : 'error',
       source: diagnostic.kind || 'okkama',
       message: diagnostic.message,
+      actions: diagnostic.fix ? [{ name: fixLabel(diagnostic.fix), apply: () => applyFix(diagnostic, version) }] : [],
     });
   }
   editor.dispatch(setDiagnostics(editor.state, found));
@@ -723,6 +742,7 @@ function render() {
 
 function diagnosticsList(answer) {
   const list = element('div', 'pg-diagnostics');
+  const version = state.version;
   const diagnostics = answer.diagnostics || [];
   if (!diagnostics.length && answer.stderr) {
     list.append(element('pre', 'pg-out pg-diagnostic pg-error', answer.stderr));
@@ -748,6 +768,14 @@ function diagnosticsList(answer) {
     else header.textContent = head;
     item.append(header);
     if (rest.length) item.append(element('pre', 'pg-out pg-snippet', rest.join('\n')));
+    if (local && diagnostic.fix) {
+      // The compiler's ready replacement: one click puts it in the editor.
+      const fix = element('button', 'pg-fix', fixLabel(diagnostic.fix));
+      fix.type = 'button';
+      fix.title = 'Apply the fix in the editor';
+      fix.addEventListener('click', () => { fix.disabled = !applyFix(diagnostic, version); });
+      item.append(fix);
+    }
     list.append(item);
   }
   return list;
