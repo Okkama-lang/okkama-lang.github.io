@@ -54,11 +54,13 @@ def doc(text, version):
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('checkout', type=Path)
-    p.add_argument('--tag', default='v0.8.0')
+    p.add_argument('--tag', default='v0.10.0', help='the release the pages name and link to')
+    p.add_argument('--text', help="commit to take the books' text from, when it was corrected after the tag")
     args = p.parse_args()
     version = args.tag
     source = args.checkout.resolve()
     commit = command('git', '-C', str(source), 'rev-parse', '--verify', version + '^{commit}').strip()
+    text = command('git', '-C', str(source), 'rev-parse', '--verify', (args.text or version) + '^{commit}').strip()
     tracked = set(command('git', '-C', str(source), 'ls-tree', '-r', '--name-only', commit).splitlines())
     gitbook = f'{ORIGIN}/blob/{quote(version, safe="")}/docs/'
     manual = '''<a class="docs-card" href="/man/"><small>REFERENCE</small><strong>Standard library</strong><p>Search modules, objects and actions in the reference generated from <code>okkama man</code>.</p><span>Browse the reference →</span></a>'''
@@ -81,7 +83,7 @@ def main():
     (root / 'index.html').write_text(doc(dict(lang='en', title='Documentation', description='Quickstart, hands-on tutorial, book and standard library reference for Okkama.', body=intro), version), encoding='utf8')
 
     for slug, lang, title, md_file, old_toc in BOOKS:
-        md = command('git', '-C', str(source), 'show', f'{commit}:docs/{md_file}')
+        md = command('git', '-C', str(source), 'show', f'{text}:docs/{md_file}')
         ast = json.loads(command('pandoc', '--from=gfm+footnotes-raw_html', '--to=json', input=md))
         get_text = lambda xs: command('pandoc','--from=json','--to=plain',input=json.dumps({'pandoc-api-version':ast['pandoc-api-version'],'meta':{},'blocks':[{'t':'Plain','c':xs}]})).strip()
         # Replace the source book's hand-maintained table of contents with the actual rendered headings.
