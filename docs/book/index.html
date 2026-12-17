@@ -21,14 +21,14 @@
 <nav aria-label="Contents"><ol id="book-chapters"><li><a href="#getting-started">Getting started</a></li><li><a href="#part-i--philosophy-and-first-steps">Part I — Philosophy and First Steps</a></li><li><a href="#chapter-1-why-okkama">Chapter 1. Why Okkama</a></li><li><a href="#chapter-2-a-first-program">Chapter 2. A First Program</a></li><li><a href="#chapter-3-lexical-structure">Chapter 3. Lexical Structure</a></li><li><a href="#part-ii--values-and-types">Part II — Values and Types</a></li><li><a href="#chapter-4-the-type-system-at-a-glance">Chapter 4. The Type System at a Glance</a></li><li><a href="#chapter-5-numbers-int-float-rat-and-byte">Chapter 5. Numbers: int, float, rat, and byte</a></li><li><a href="#chapter-6-strings-and-characters">Chapter 6. Strings and Characters</a></li><li><a href="#chapter-7-booleans-and-the-absence-of-null">Chapter 7. Booleans and the Absence of Null</a></li><li><a href="#chapter-8-arrays-maps-and-ranges">Chapter 8. Arrays, Maps, and Ranges</a></li><li><a href="#chapter-9-the-top-type-any">Chapter 9. The Top Type any</a></li><li><a href="#chapter-10-builtin-value-behavior">Chapter 10. Builtin Value Behavior</a></li><li><a href="#part-iii--expressions-and-statements">Part III — Expressions and Statements</a></li><li><a href="#chapter-11-expressions">Chapter 11. Expressions</a></li><li><a href="#chapter-12-statements-and-control-flow">Chapter 12. Statements and Control Flow</a></li><li><a href="#chapter-13-functional-collection-operations">Chapter 13. Functional Collection Operations</a></li><li><a href="#chapter-14-failure-throw-panic-trycatch">Chapter 14. Failure: throw, panic, try/catch</a></li><li><a href="#chapter-15-defer">Chapter 15. defer</a></li><li><a href="#part-iv--objects">Part IV — Objects</a></li><li><a href="#chapter-16-objects-and-fields">Chapter 16. Objects and Fields</a></li><li><a href="#chapter-17-constructors">Chapter 17. Constructors</a></li><li><a href="#chapter-18-actions">Chapter 18. Actions</a></li><li><a href="#chapter-19-successor-actions-and-immutability">Chapter 19. Successor Actions and Immutability</a></li><li><a href="#chapter-20-ownership-scope-and-destroy">Chapter 20. Ownership, Scope, and destroy</a></li><li><a href="#chapter-21-lexical-scope-boundaries">Chapter 21. Lexical Scope Boundaries</a></li><li><a href="#part-v--abstraction">Part V — Abstraction</a></li><li><a href="#chapter-22-roles">Chapter 22. Roles</a></li><li><a href="#chapter-23-role-fakes-and-testing">Chapter 23. Role Fakes and Testing</a></li><li><a href="#chapter-24-enums">Chapter 24. Enums</a></li><li><a href="#chapter-25-generic-type-parameters">Chapter 25. Generic Type Parameters</a></li><li><a href="#part-vi--programs-in-the-large">Part VI — Programs in the Large</a></li><li><a href="#chapter-26-modules-and-imports">Chapter 26. Modules and Imports</a></li><li><a href="#chapter-27-the-native-runtime-boundary-overview">Chapter 27. The Native Runtime Boundary (Overview)</a></li><li><a href="#chapter-28-debugging-and-diagnostics">Chapter 28. Debugging and Diagnostics</a></li><li><a href="#chapter-29-what-okkama-deliberately-leaves-out">Chapter 29. What Okkama Deliberately Leaves Out</a></li><li><a href="#chapter-30-design-patterns-composition-over-inheritance">Chapter 30. Design Patterns: Composition over Inheritance</a></li><li><a href="#chapter-31-the-road-ahead-designed-and-planned-features">Chapter 31. The Road Ahead: Designed and Planned Features</a></li><li><a href="#appendices">Appendices</a></li><li><a href="#appendix-a-reserved-and-removed-words">Appendix A. Reserved and Removed Words</a></li><li><a href="#appendix-b-implementation-status">Appendix B. Implementation Status</a></li><li><a href="#appendix-c-quick-reference-card">Appendix C. Quick Reference Card</a></li></ol></nav>
 <p data-no-chapters hidden role="status">No matching chapters.</p></details></aside>
 <article class="docs-prose" aria-labelledby="book-title">
-<header class="docs-bookhead"><p class="docs-kicker">OKKAMA / v0.8.0</p><h1 id="book-title">The Okkama Book<span class="docs-dot">.</span></h1>
+<header class="docs-bookhead"><p class="docs-kicker">OKKAMA / v0.10.0</p><h1 id="book-title">The Okkama Book<span class="docs-dot">.</span></h1>
 <p class="docs-lead">Versioned snapshot of the upstream book. For a short, hands-on path, start with the tutorial.</p>
-<p class="docs-meta"><a href="/docs/book-ru/" lang="ru">Read in Russian</a> · <a href="/tutorial/">Skip to the tutorial</a> · <a href="https://github.com/Okkama-lang/okkama/blob/v0.8.0/docs/OkkamaBook.md">View source</a> · <a href="/docs/UPSTREAM-LICENSE.txt">License</a></p></header>
+<p class="docs-meta"><a href="/docs/book-ru/" lang="ru">Read in Russian</a> · <a href="/tutorial/">Skip to the tutorial</a> · <a href="https://github.com/Okkama-lang/okkama/blob/v0.10.0/docs/OkkamaBook.md">View source</a> · <a href="/docs/UPSTREAM-LICENSE.txt">License</a></p></header>
 <p><strong>A complete guide to the Okkama programming
 language</strong></p>
-<p>Edition: Okkama 0.8.0, the first stable release. An even minor
-version (0.8, 0.10, …) is stable and an odd one unstable; the patch
-number is for small fixes.</p>
+<p>Edition: Okkama 0.10.0, the second stable line. An even minor version
+(0.8, 0.10, …) is stable and an odd one unstable; the patch number is
+for small fixes.</p>
 <p>This book is a textbook. It teaches the language from first
 principles, explains <em>why</em> Okkama is shaped the way it is, and
 walks through every part of the language: its philosophy, types,
@@ -37,9 +37,9 @@ disagree, the implementation is right: the compiler and runtime in
 <code>okkama-rs/crates/</code>, the standard library in
 <code>std/</code>, and the executable conformance cases in
 <code>conformance/cases/</code>. Every rule with its reason is in <a
-href="https://github.com/Okkama-lang/okkama/blob/v0.8.0/docs/OkkamaBible/OkkamaBible.md">the
+href="https://github.com/Okkama-lang/okkama/blob/v0.10.0/docs/OkkamaBible/OkkamaBible.md">the
 Okkama Bible</a>; a shorter first look is <a
-href="https://github.com/Okkama-lang/okkama/blob/v0.8.0/docs/tour.md">the
+href="https://github.com/Okkama-lang/okkama/blob/v0.10.0/docs/tour.md">the
 tour</a>.</p>
 <p><strong>About the examples.</strong> A code block that starts with
 <code>module</code> is a complete program: it compiles and runs as
@@ -50,7 +50,7 @@ both editions); the rest are illustrative, such as signatures shown
 alone.</p>
 <h2 id="getting-started">Getting started</h2>
 <p>Install Okkama from a release package or from source as <a
-href="https://github.com/Okkama-lang/okkama/blob/v0.8.0/docs/install.md">the
+href="https://github.com/Okkama-lang/okkama/blob/v0.10.0/docs/install.md">the
 install guide</a> describes, then:</p>
 <pre class="sh"><code>blade new hello &amp;&amp; cd hello       # a project: blade.toml and src/main.ok
 okkama src/main.ok                # run it (short for `okkama run src/main.ok`)
@@ -99,7 +99,7 @@ beside it <code>out.spb.map</code>, the source places of its
 instructions, from which <code>okkama exec</code> draws the stack of a
 failure. <code>sparrow check out.spb</code> verifies a file without
 running it. See the <a
-href="https://github.com/Okkama-lang/okkama/blob/v0.8.0/okkama-rs/README.md">Rust
+href="https://github.com/Okkama-lang/okkama/blob/v0.10.0/okkama-rs/README.md">Rust
 implementation guide</a> for building the tools.</p>
 <p>Sparrow can bound a run, for untrusted programs or services
 (<code>okkama exec</code>, <code>okkama run</code>,
@@ -189,8 +189,8 @@ Composition and decoration are the tools.</td>
 </tr>
 <tr>
 <td>Fake objects instead of mocks</td>
-<td>Roles carry their own test-only <code>fake</code> block, so every
-contract ships with its reference test double.</td>
+<td>Roles carry their own <code>fake</code> block, so every contract
+ships with a working reference implementation that tests use.</td>
 </tr>
 <tr>
 <td>Constructors bind and validate</td>
@@ -270,7 +270,7 @@ and the combined module may declare at most one <code>main</code>.</p>
 executable module declares <code>main</code>:</p>
 <!-- check: run exit=42 -->
 
-<pre class="okkama"><code>module app v1.0.0;
+<pre class="typescript"><code>module app v1.0.0;
 
 main() is int {
     42;
@@ -317,7 +317,7 @@ Without it, the last statement's value remains the result in actions,
 <h3 id="22-a-real-program">2.2 A real program</h3>
 <!-- check: run -->
 
-<pre class="okkama"><code>module app v1.0.0;
+<pre class="typescript"><code>module app v1.0.0;
 
 object Bottle {
     has opened is bool = false;
@@ -359,7 +359,7 @@ open.</li>
 <p>Okkama supports line comments and (non-nesting) block comments:</p>
 <!-- check: decls -->
 
-<pre class="okkama"><code>// a line comment runs to the end of the line
+<pre class="typescript"><code>// a line comment runs to the end of the line
 
 /* a block comment
    may span lines */</code></pre>
@@ -407,7 +407,7 @@ review.</p>
 <p>The runtime-supported literals are:</p>
 <!-- check: fragment -->
 
-<pre class="okkama"><code>10          // int
+<pre class="typescript"><code>10          // int
 3.14        // float
 1.5e-3      // float, with an exponent
 &quot;hello&quot;     // string
@@ -430,7 +430,7 @@ errors.</p>
 <code>string</code> type:</p>
 <!-- check: body -->
 
-<pre class="okkama"><code>let document = ```
+<pre class="typescript"><code>let document = ```
 {
     &quot;name&quot;: &quot;Ada&quot;,
     &quot;escaped-looking&quot;: &quot;\n&quot;
@@ -478,7 +478,7 @@ objects and roles, and strict category checking for built-in values:
 they would. The public type spellings you can write in source are:</p>
 <!-- check: fragment -->
 
-<pre class="okkama"><code>int          // integer
+<pre class="typescript"><code>int          // integer
 byte         // integer restricted to 0..255, a distinct category
 float        // floating point
 string       // Unicode text
@@ -580,7 +580,7 @@ casts <code>@T(...)</code></h3>
 <code>string</code>; a scalar cast also has <code>char</code>:</p>
 <!-- check: body -->
 
-<pre class="okkama"><code>let label is string = string(101);        // &quot;101&quot;
+<pre class="typescript"><code>let label is string = string(101);        // &quot;101&quot;
 let whole is int = int(-3.9);             // -3
 let fraction is float = float(101);       // float
 let octet is byte = byte(112);            // byte
@@ -627,7 +627,7 @@ expanded, <code>any</code> is not unboxed, and object methods are not
 invoked. For an existing array use an explicit <code>map</code>:</p>
 <!-- check: body -->
 
-<pre class="okkama"><code>let source is @int = [1, 2, 3];
+<pre class="typescript"><code>let source is @int = [1, 2, 3];
 let packet is @byte = source.map() -&gt; item { byte(item); };</code></pre>
 <p>Existing cast methods share these rules, including range checks; byte
 also supports <code>.float()</code>. Ordinary literals and typed
@@ -675,7 +675,7 @@ network payloads, raw paths — and it is deliberately <em>not</em> a
 small <code>int</code>:</p>
 <!-- check: body -->
 
-<pre class="okkama"><code>let zero is byte = byte(0);
+<pre class="typescript"><code>let zero is byte = byte(0);
 let maximum is byte = byte(255);
 let payload is @byte = @byte(0, 127, maximum);</code></pre>
 <ul>
@@ -744,7 +744,7 @@ only between digits. Bitwise <code>int</code> operands must fit signed
 time. These rules do not redefine overflow for ordinary arithmetic.</p>
 <!-- check: body -->
 
-<pre class="okkama"><code>let enabled = 0b1010 | (1 &lt;&lt; 2);        // 14
+<pre class="typescript"><code>let enabled = 0b1010 | (1 &lt;&lt; 2);        // 14
 let cleared = enabled &amp; ~(1 &lt;&lt; 2);     // 10
 let toggled = enabled ^ (1 &lt;&lt; 2);      // 10
 let present = (enabled &amp; (1 &lt;&lt; 2)) != 0;
@@ -769,7 +769,7 @@ distinct single-character value. They are separate categories:
 strings:</p>
 <!-- check: error "Operator + cannot be applied to string and int" wrap=body -->
 
-<pre class="okkama"><code>&quot;foo&quot; + &quot;bar&quot;;   // &quot;foobar&quot;
+<pre class="typescript"><code>&quot;foo&quot; + &quot;bar&quot;;   // &quot;foobar&quot;
 &quot;n = &quot; + 1;      // compile-time error: no implicit stringification</code></pre>
 <p>There is no string repetition operator (<code>"ab".repeat(3)</code>
 is an action) and no interpolation in 1.0.</p>
@@ -777,7 +777,7 @@ is an action) and no interpolation in 1.0.</p>
 10):</p>
 <!-- check: body -->
 
-<pre class="okkama"><code>&quot;héllo&quot;.length();      // 5 — counts Unicode code points, not bytes
+<pre class="typescript"><code>&quot;héllo&quot;.length();      // 5 — counts Unicode code points, not bytes
 &quot;hello&quot;.slice(1, 3);   // &quot;el&quot; — end-exclusive, code-point indexed
 &quot;a,b,&quot;.split(&quot;,&quot;);     // [&quot;a&quot;, &quot;b&quot;, &quot;&quot;]
 &quot;banana&quot;.replace(&quot;na&quot;, &quot;NA&quot;);       // &quot;baNANA&quot;
@@ -798,7 +798,7 @@ the character back — a value outside the Unicode scalar values (above
 <code>0x10FFFF</code> or a surrogate) is a runtime error:</p>
 <!-- check: body decl="import \"io/stdout\" take Stdout;" pre="let out = Stdout();" -->
 
-<pre class="okkama"><code>for &quot;Жук&quot;.characters() -&gt; letter {
+<pre class="typescript"><code>for &quot;Жук&quot;.characters() -&gt; letter {
     out.writeln(letter.string() + &quot; &quot; + letter.code().string());
 }</code></pre>
 <p>Text meets binary data only through explicit, fallible conversion at
@@ -847,7 +847,7 @@ Ranges</h2>
 <h3 id="81-arrays">8.1 Arrays</h3>
 <!-- check: body -->
 
-<pre class="okkama"><code>let xs = [1, 2, 3];
+<pre class="typescript"><code>let xs = [1, 2, 3];
 let typed is @int = [1, 2, 3,];   // trailing comma allowed
 let empty = [];</code></pre>
 <ul>
@@ -867,7 +867,7 @@ is a runtime error unless an <code>else</code> fallback is present:
 are <em>expressions</em>:</p>
 <!-- check: body -->
 
-<pre class="okkama"><code>let prices is %string:int = [&quot;apple&quot;: 120, &quot;pear&quot;: 140];
+<pre class="typescript"><code>let prices is %string:int = [&quot;apple&quot;: 120, &quot;pear&quot;: 140];
 let empty_map = [:];</code></pre>
 <ul>
 <li><p><code>[]</code> is always the empty array; <code>[:]</code> is
@@ -917,7 +917,7 @@ are immutable, so a key compares by its fields exactly like
 field in declaration order:</p>
 <!-- check: mixed decl="enum Suit = (hearts, spades);" -->
 
-<pre class="okkama"><code>object Card {
+<pre class="typescript"><code>object Card {
     has rank is int;
     has suit is Suit;
     Card(rank is int, suit is Suit) { self.rank = rank; self.suit = suit; }
@@ -936,7 +936,7 @@ a parameter passed on to a key parameter
 well. The compiler checks it:</p>
 <!-- check: error "Generic parameter \"T\" for object \"Index\" is a map key" wrap=mixed -->
 
-<pre class="okkama"><code>object Index&lt;T&gt; {
+<pre class="typescript"><code>object Index&lt;T&gt; {
     has entries is %T:int;
     Index() { let empty is %T:int = [:]; entries = empty; }
 }
@@ -959,7 +959,7 @@ arrays included, and search linearly.</p></li>
 and <code>-</code>:</p>
 <!-- check: body -->
 
-<pre class="okkama"><code>let all = [1, 2] + [3] + [4, 5];          // [1, 2, 3, 4, 5]
+<pre class="typescript"><code>let all = [1, 2] + [3] + [4, 5];          // [1, 2, 3, 4, 5]
 let rest = [1, 2, 3, 2] - [2];            // [1, 3]: every equal element goes
 let merged = [&quot;a&quot;: 1] + [&quot;a&quot;: 2, &quot;b&quot;: 3]; // [&quot;a&quot;: 2, &quot;b&quot;: 3]: the right value wins
 let kept = merged - [&quot;a&quot;: 0];             // [&quot;b&quot;: 3]: keys of the right map go</code></pre>
@@ -993,7 +993,7 @@ boundary establishes its type.</p>
 <h3 id="84-ranges">8.4 Ranges</h3>
 <!-- check: fragment -->
 
-<pre class="okkama"><code>1..5     // exclusive: 1, 2, 3, 4
+<pre class="typescript"><code>1..5     // exclusive: 1, 2, 3, 4
 1..=5    // inclusive: 1, 2, 3, 4, 5</code></pre>
 <ul>
 <li>Bounds must be <code>int</code>; a <code>byte</code> bound is
@@ -1046,7 +1046,7 @@ variant payload, a generic argument. The message names the path to the
 leaf:</p>
 <!-- check: decls -->
 
-<pre class="okkama"><code>role Pricing { price() is int; }
+<pre class="typescript"><code>role Pricing { price() is int; }
 
 object Order {
     has pricing is Pricing;
@@ -1069,7 +1069,7 @@ a comparable one.</p>
 heterogeneous APIs, <em>not</em> a switch to dynamic typing:</p>
 <!-- check: body -->
 
-<pre class="okkama"><code>let value is any = 42;
+<pre class="typescript"><code>let value is any = 42;
 let values is @any = [1, &quot;two&quot;, 3.0];
 let row is %string:any = [&quot;id&quot;: 7, &quot;name&quot;: &quot;Ada&quot;];</code></pre>
 <p>The rules:</p>
@@ -1118,7 +1118,7 @@ lookup and not a native provider.</p>
 <p>Supported:</p>
 <!-- check: body pre="let prices is %string:int = [\"apple\": 120];" -->
 
-<pre class="okkama"><code>[1, 2, 3].size();            // 3
+<pre class="typescript"><code>[1, 2, 3].size();            // 3
 [1, 2, 3, 4].slice(1, 3);    // [2, 3]        end-exclusive
 [10, 20, 30].replaced(1, 99); // [10, 99, 30]  a new array; the original stays
 [10, 20, 30].removed_at(0);   // [20, 30]      by position; `-` removes by value
@@ -1373,10 +1373,18 @@ an error; write <code>1.float() &lt; 2.5</code>. Boolean operators
 require <code>bool</code> operands and never coerce;
 <code>&amp;&amp;</code> and <code>||</code> evaluate their right operand
 only when the left one does not decide the result.</p>
+<p>Comparisons chain (#1536): <code>0 &lt; x &lt; 10</code> is
+<code>0 &lt; x &amp;&amp; x &lt; 10</code>, and
+<code>10 &gt; x &gt; 0</code> is the same condition from the other end.
+A chain may have any length. Each operand is evaluated once, left to
+right, up to the first false comparison. A chain goes one way
+(<code>&lt;</code> with <code>&lt;=</code>, or <code>&gt;</code> with
+<code>&gt;=</code>), so <code>a &lt; b &gt; c</code> is a syntax error;
+<code>==</code> and <code>!=</code> do not chain.</p>
 <h3 id="114-calls">11.4 Calls</h3>
 <!-- check: body decl="object Cash { Cash(); total() is int { 1; } add_bonus(bonus is int) is int { bonus; } }" pre="let cash = Cash();" -->
 
-<pre class="okkama"><code>cash.total();
+<pre class="typescript"><code>cash.total();
 cash.add_bonus(10);
 cash.add_bonus(bonus: 10);</code></pre>
 <ul>
@@ -1406,7 +1414,7 @@ covered in Section 18.5.</li>
 <h3 id="115-indexing-with-fallback">11.5 Indexing with fallback</h3>
 <!-- check: body decl="enum Missing is Error = (item(name is string));" pre="let xs = [1, 2, 3];\nlet prices is %string:string = [\"apple\": \"green\"];\nlet name = \"apple\";" -->
 
-<pre class="okkama"><code>xs[2];
+<pre class="typescript"><code>xs[2];
 prices[&quot;apple&quot;];
 prices[&quot;missing&quot;] else &quot;fallback&quot;;
 prices[name] else throw Missing.item(name);</code></pre>
@@ -1421,7 +1429,7 @@ built only on the missing path.</p>
 branches are blocks and the branch's last statement is its value:</p>
 <!-- check: body pre="let ready = true;\nlet n = 3;" -->
 
-<pre class="okkama"><code>let value = if ready { 1; } else { 0; };
+<pre class="typescript"><code>let value = if ready { 1; } else { 0; };
 let size = if n &gt; 5 { &quot;large&quot; } else if n &gt; 2 { &quot;medium&quot; } else { &quot;small&quot; };</code></pre>
 <p>An <code>else if</code> chain is an expression too: every link needs
 its <code>else</code>, and all branches produce one type.</p>
@@ -1429,7 +1437,7 @@ its <code>else</code>, and all branches produce one type.</p>
 same <code>if</code> with colons:</p>
 <!-- check: fragment -->
 
-<pre class="okkama"><code>let x = if ready: 1 else: 0;
+<pre class="typescript"><code>let x = if ready: 1 else: 0;
 let label = if active: &quot;Active&quot; else: &quot;Inactive&quot;;
 let size = if n &gt; 5: &quot;large&quot; else: if n &gt; 2: &quot;medium&quot; else: &quot;small&quot;;
 let result = if condition:
@@ -1452,7 +1460,7 @@ and Control Flow</h2>
 <h3 id="121-let">12.1 <code>let</code></h3>
 <!-- check: body -->
 
-<pre class="okkama"><code>let x = 10;           // inferred
+<pre class="typescript"><code>let x = 10;           // inferred
 let y is int = 10;    // checked against the declared type</code></pre>
 <ul>
 <li>A <code>let</code> must have an initializer.</li>
@@ -1467,7 +1475,7 @@ boxes.</li>
 existing local instead of declaring a new one:</p>
 <!-- check: fragment -->
 
-<pre class="okkama"><code>let counter = Counter(value: 0);
+<pre class="typescript"><code>let counter = Counter(value: 0);
 counter = counter.increment();</code></pre>
 <p>This is legal only when <code>name</code> already denotes an existing
 local (otherwise: <code>Undefined variable "name"</code>, exactly like
@@ -1500,7 +1508,7 @@ scope — the motivating case is accumulating across loop iterations,
 where each iteration runs in its own fresh child scope:</p>
 <!-- check: mixed -->
 
-<pre class="okkama"><code>object Counter {
+<pre class="typescript"><code>object Counter {
     has value is int;
     Counter(:value);
     increment() is ^Counter { ^value = value + 1; }
@@ -1524,13 +1532,13 @@ is not itself a field.</p>
 bindings do not leak:</p>
 <!-- check: body -->
 
-<pre class="okkama"><code>{
+<pre class="typescript"><code>{
     let local = 1;
 }   // local is gone; objects owned here run destroy (Chapter 20)</code></pre>
 <h3 id="123-if-statements">12.3 <code>if</code> statements</h3>
 <!-- check: body pre="let a = false;\nlet b = true;" -->
 
-<pre class="okkama"><code>if a {
+<pre class="typescript"><code>if a {
     1;
 } else if b {
     2;
@@ -1542,7 +1550,7 @@ are supported.</p>
 <h3 id="124-match">12.4 <code>match</code></h3>
 <!-- check: body decl="enum Status = (ready, failed, done, paused);" pre="let status = Status.paused;" -->
 
-<pre class="okkama"><code>match status {
+<pre class="typescript"><code>match status {
     case Status.ready {
         1;
     }
@@ -1585,7 +1593,7 @@ never counts toward covering the subject, and a guard cannot
 so a scalar <code>match</code> reads its subject in the guard:</p>
 <!-- check: body pre="let n = -3;" -->
 
-<pre class="okkama"><code>let sign = match n {
+<pre class="typescript"><code>let sign = match n {
     case 0: &quot;zero&quot;;
     case _ if n &lt; 0: &quot;negative&quot;;
     case _: &quot;positive&quot;;
@@ -1596,7 +1604,7 @@ variant cases — are in Section 24.1.</p></li>
 <h3 id="125-for">12.5 <code>for</code></h3>
 <!-- check: body decl="object User { User(); name() is string { \"Ada\"; } }" pre="let users = [User()];" -->
 
-<pre class="okkama"><code>for users -&gt; user {
+<pre class="typescript"><code>for users -&gt; user {
     user.name();
 }
 
@@ -1615,7 +1623,7 @@ live in <code>collections/iteration</code>
 (<code>import "collections/iteration" take Cursor, Iterating;</code>):</p>
 <!-- check: decls -->
 
-<pre class="okkama"><code>role Cursor&lt;T&gt; {
+<pre class="typescript"><code>role Cursor&lt;T&gt; {
     available() is bool;
     item() is T;
     successor() is Cursor&lt;T&gt;;
@@ -1638,7 +1646,7 @@ goes — does <code>Batching&lt;T&gt;</code> from the same module
 (#465):</p>
 <!-- check: decls -->
 
-<pre class="okkama"><code>role Batching&lt;T&gt; {
+<pre class="typescript"><code>role Batching&lt;T&gt; {
     batch() is @T;      // the next batch; [] when the source is exhausted
 }</code></pre>
 <p><code>for source -&gt; item { ... }</code> asks for a batch, walks it
@@ -1689,7 +1697,7 @@ not a value-producing loop.</p>
 is supplied explicitly by <code>last value</code>:</p>
 <!-- check: fragment -->
 
-<pre class="okkama"><code>integer() is int {
+<pre class="typescript"><code>integer() is int {
     loop {
         let text = input.prompt(&quot;Enter an integer:&quot;);
         try {
@@ -1713,17 +1721,19 @@ cannot be initialized with no value.</p>
 <code>last</code></h3>
 <!-- check: fragment -->
 
-<pre class="okkama"><code>next;                  // skip to the next iteration
+<pre class="typescript"><code>next;                  // skip to the next iteration
 last;                  // exit the loop
 next if should_skip;   // postfix form
 last if done;
 last result;           // exit and produce a loop result
 last result if done;   // the result is lazy when the condition is false</code></pre>
 <p>Postfix <code>if</code> also works on ordinary expression statements,
-<code>return</code> and <code>throw</code>:</p>
+assignments, <code>return</code> and <code>throw</code>:</p>
 <!-- check: fragment -->
 
-<pre class="okkama"><code>counter.bump() if enabled;
+<pre class="typescript"><code>counter.bump() if enabled;
+cursor = cursor.advanced() if more;   // false: the name keeps its object
+^count = count + 1 if counted;        // false: the successor keeps the field
 return found if done;          // leave the action with a value
 return if done;                // a void action: the bare form
 throw Failure.empty if items.size() == 0;</code></pre>
@@ -1735,9 +1745,11 @@ returns an <code>if</code> expression, and
 (#303).</p>
 <p>The postfix condition must be <code>bool</code>, like every
 condition. It is evaluated before a <code>last</code>,
-<code>return</code> or <code>throw</code> payload; a false condition
-does not evaluate that payload. Control targets the nearest
-<code>for</code> or <code>loop</code>. A functional
+<code>return</code> or <code>throw</code> payload and before an assigned
+value; a false condition evaluates neither. <code>let</code> takes no
+postfix <code>if</code>, because the name would have no value when the
+condition is false (#1535). Control targets the nearest <code>for</code>
+or <code>loop</code>. A functional
 <code>map</code>/<code>filter</code>/<code>reduce</code> block cannot
 control an enclosing loop directly, but a nested explicit
 <code>loop</code> establishes its own boundary. Placement is checked
@@ -1755,7 +1767,7 @@ walk the whole source eagerly; <code>any</code>, <code>all</code> and
 <code>find</code> stop early (below):</p>
 <!-- check: body pre="let values = [1, -2, 3];" -->
 
-<pre class="okkama"><code>let doubled = values.map() -&gt; value {
+<pre class="typescript"><code>let doubled = values.map() -&gt; value {
     value * 2;
 };
 
@@ -1769,7 +1781,7 @@ let total = values.reduce(0) -&gt; accumulator, value {
 <p>They chain naturally:</p>
 <!-- check: body pre="let values = [1, -2, 3];" -->
 
-<pre class="okkama"><code>let total = values
+<pre class="typescript"><code>let total = values
     .filter() -&gt; value { value.greater(0); }
     .map() -&gt; value { value * 2; }
     .reduce(0) -&gt; sum, value { sum + value; };</code></pre>
@@ -1778,7 +1790,7 @@ a further member call, so a functional expression is an ordinary
 operand:</p>
 <!-- check: fragment -->
 
-<pre class="okkama"><code>let shipped = base + orders.reduce(0) -&gt; sum, order { sum + order.count(); };
+<pre class="typescript"><code>let shipped = base + orders.reduce(0) -&gt; sum, order { sum + order.count(); };
 if names.filter() -&gt; name { name == wanted; }.size() &gt; 0 { ... }</code></pre>
 <p>Only at the top level of a <code>for</code> source does the arrow
 belong to the loop; there, group the functional source in
@@ -1816,7 +1828,7 @@ so a block with effects stops with them; an empty source gives
 <code>false</code>, <code>true</code> and <code>Maybe.none</code>:</p>
 <!-- check: fragment -->
 
-<pre class="okkama"><code>let late = orders.any() -&gt; order { order.overdue(); };
+<pre class="typescript"><code>let late = orders.any() -&gt; order { order.overdue(); };
 let first = users.find() -&gt; user { user.admin(); };  // Maybe&lt;User&gt;</code></pre></li>
 <li><p><strong><code>reduce</code></strong> always takes one initial
 value. The accumulator keeps one exact type, supplied by a direct
@@ -1833,7 +1845,7 @@ copying <code>+</code>; a map accumulator grows in place from
 <code>[:]</code> by literal entries:</p>
 <!-- check: body pre="let n = 3;\nlet words = [\"a\", \"bb\"];" -->
 
-<pre class="okkama"><code>let squares = (1..=n).reduce(@int()) -&gt; acc, i { acc + [i * i]; };
+<pre class="typescript"><code>let squares = (1..=n).reduce(@int()) -&gt; acc, i { acc + [i * i]; };
 let lengths is %string:int = words.reduce([:]) -&gt; acc, w { acc + [w: w.length()]; };</code></pre></li>
 <li><p>The receiver and the initial value evaluate exactly once; items
 are visited deterministically in source order (maps in sorted-key
@@ -1856,7 +1868,7 @@ public action and generic return boundaries.</p>
 materialization idiom for a custom collection:</p>
 <!-- check: body pre="let values = [1, 2];" -->
 
-<pre class="okkama"><code>let materialized is @int = values.map() -&gt; value { value; };</code></pre>
+<pre class="typescript"><code>let materialized is @int = values.map() -&gt; value { value; };</code></pre>
 <p>One grammar caveat: inside a <code>for</code> source, a top-level
 <code>-&gt;</code> belongs to the <code>for</code> pattern —
 parenthesize a functional expression used as a loop source.</p>
@@ -1889,7 +1901,7 @@ nothing to clean up.</p>
 <h3 id="141-confirm">14.1 <code>confirm</code></h3>
 <!-- check: body decl="enum Invariant is Error = (broken);" pre="let condition = true;" -->
 
-<pre class="okkama"><code>confirm condition;                             // uncatchable on failure
+<pre class="typescript"><code>confirm condition;                             // uncatchable on failure
 confirm condition else throw Invariant.broken; // expected typed failure (an error enum case)
 confirm condition else panic &quot;Invariant lost&quot;; // uncatchable emergency</code></pre>
 <p><code>confirm</code> asserts an invariant. The condition must be
@@ -1910,7 +1922,7 @@ enum</strong>: an enum marked <code>is Error</code> whose cases are the
 failures and whose payloads carry context.</p>
 <!-- check: error "DbError.query(\"select 1\", 42)" wrap=mixed -->
 
-<pre class="okkama"><code>enum DbError is Error = (
+<pre class="typescript"><code>enum DbError is Error = (
     connection(host is string),
     query(sql is string, code is int),
     closed
@@ -1948,7 +1960,7 @@ reports <code>DbError: DbError.query("select 1", 42)</code>.</li>
 </ul>
 <!-- check: fragment -->
 
-<pre class="okkama"><code>throw DbError.closed;
+<pre class="typescript"><code>throw DbError.closed;
 throw;                  // rethrow — lexically inside a catch body only
 panic &quot;Unreachable&quot;;   // exact string, never catchable</code></pre>
 <p><code>Error</code> is an automatically available nominal role
@@ -1968,7 +1980,7 @@ panic never participates in catch matching.</p>
 <h3 id="143-try--catch">14.3 <code>try</code> / <code>catch</code></h3>
 <!-- check: fragment -->
 
-<pre class="okkama"><code>let message is string = try {
+<pre class="typescript"><code>let message is string = try {
     operation();
     &quot;accepted&quot;;
 }
@@ -2001,7 +2013,7 @@ clause wins.</p></li>
 <strong>patterns</strong>: error enum cases and error types.</p>
 <!-- check: fragment -->
 
-<pre class="okkama"><code>try { repo.find(id); }
+<pre class="typescript"><code>try { repo.find(id); }
 catch RepoError.missing(missing_id) { report(missing_id); }   // one case, payload bound
 catch DbError.closed, DbError.connection(_) { reconnect(); }  // several cases
 catch e is RepoError, DbError { log(e.text()); }              // the rest of both enums</code></pre>
@@ -2041,7 +2053,7 @@ comes from a helper rather than an explicit wrapper constructor.</p>
 it a payload: an error enum may carry another error enum.</p>
 <!-- check: fragment -->
 
-<pre class="okkama"><code>enum InvoiceError is Error = (unpaid(id is string), storage(cause is DbError));
+<pre class="typescript"><code>enum InvoiceError is Error = (unpaid(id is string), storage(cause is DbError));
 
 catch e is DbError { throw InvoiceError.storage(e); }   // text(): InvoiceError.storage(DbError.closed)</code></pre>
 <p>Plain cases have no such payload, so no null or sentinel is
@@ -2057,8 +2069,9 @@ source line and the stack; there is no separate trace flag. The message
 is the error's generated <code>text()</code>. Control characters are
 escaped; long strings are marked as truncated: a message longer than
 4096 characters is cut there and ends with
-<code>… (N more characters)</code>. Array bounds diagnostics also show
-<code>index</code> and <code>length</code>:
+<code>… (N more characters)</code>, and so is an instruction's text in a
+Sparrow stack line (a <code>trap</code> may carry a long literal). Array
+bounds diagnostics also show <code>index</code> and <code>length</code>:
 <code>RuntimeError: Array index out of bounds: index 5, length 1</code>.
 Programs that embed the runtime receive the same report as a structured
 value (Rust: <code>sparrow_core::run_reported</code> and its
@@ -2068,7 +2081,7 @@ value (Rust: <code>sparrow_core::run_reported</code> and its
 <code>try!</code></h3>
 <!-- check: fragment -->
 
-<pre class="okkama"><code>let rows = try? db.query(sql) else 0;       // Maybe&lt;int&gt;, then a fallback
+<pre class="typescript"><code>let rows = try? db.query(sql) else 0;       // Maybe&lt;int&gt;, then a fallback
 let text = match try? fetch(url) {
     case Maybe.some(body): body;
     case Maybe.none: &quot;offline&quot;;
@@ -2102,7 +2115,7 @@ cleanup runs as for <code>try</code>.</li>
 <h2 id="chapter-15-defer">Chapter 15. <code>defer</code></h2>
 <!-- check: fragment -->
 
-<pre class="okkama"><code>defer cleanup();</code></pre>
+<pre class="typescript"><code>defer cleanup();</code></pre>
 <p>A reached <code>defer</code> runs exactly once when its
 <strong>current lexical scope exits</strong>, on success or failure:
 normal completion, <code>throw</code>, <code>panic</code>, runtime
@@ -2153,7 +2166,7 @@ Fields</h2>
 <h3 id="161-declaring-an-object">16.1 Declaring an object</h3>
 <!-- check: decls -->
 
-<pre class="okkama"><code>object Cash {
+<pre class="typescript"><code>object Cash {
     has digit is int;
     has cents is int = 0;
     has currency is string = &quot;USD&quot;;
@@ -2179,7 +2192,7 @@ only through <code>self</code>.</p>
 state:</p>
 <!-- check: fragment -->
 
-<pre class="okkama"><code>has digit is int;              // required: must be bound by construction
+<pre class="typescript"><code>has digit is int;              // required: must be bound by construction
 has cents is int = 0;          // optional: default value
 has digit, cents is int;       // several names may share one declaration
 has label = &quot;cash&quot;;            // the type comes from the initializer: string</code></pre>
@@ -2217,7 +2230,7 @@ state.</p>
 fields:</p>
 <!-- check: decls -->
 
-<pre class="okkama"><code>object Customer {
+<pre class="typescript"><code>object Customer {
     has given_name, family_name is string;
     Customer(:given_name, :family_name);
     cap BusinessCard {
@@ -2228,7 +2241,7 @@ fields:</p>
 that module:</p>
 <!-- check: decls decl="object Customer { has given_name is string; has family_name is string; Customer(:given_name, :family_name); }" -->
 
-<pre class="okkama"><code>cap Customer::BusinessCard {
+<pre class="typescript"><code>cap Customer::BusinessCard {
     full_name is string { Customer::given_name + &quot; &quot; + Customer::family_name; }
 }</code></pre>
 <p>The external body requires owner-type qualification for private
@@ -2292,7 +2305,7 @@ a registration error even if never constructed. A stateless object still
 writes one:</p>
 <!-- check: decls -->
 
-<pre class="okkama"><code>object Marker {
+<pre class="typescript"><code>object Marker {
     Marker() {}
 }</code></pre>
 <p>Construction is call-based: <code>Cash(digit: 1, cents: 25)</code>.
@@ -2303,7 +2316,7 @@ syntax error.</p>
 binds:</p>
 <!-- check: fragment -->
 
-<pre class="okkama"><code>Cash(value is int) {
+<pre class="typescript"><code>Cash(value is int) {
     self.digit = value;
     self.cents = 0;
 }</code></pre>
@@ -2335,7 +2348,7 @@ constructors</h3>
 <strong>named-only</strong> construction allow-list:</p>
 <!-- check: mixed -->
 
-<pre class="okkama"><code>object Member {
+<pre class="typescript"><code>object Member {
     has name is string;
     has id is int;
     has internal is int = 40;
@@ -2363,7 +2376,7 @@ deliberately overwrite a bound one:</li>
 </ul>
 <!-- check: fragment -->
 
-<pre class="okkama"><code>Member(:id, :name) {
+<pre class="typescript"><code>Member(:id, :name) {
     self.internal = id + 1;
 }</code></pre>
 <ul>
@@ -2379,7 +2392,7 @@ Equally specific signatures are ambiguous errors.</li>
 final parameter, exactly like a variadic action tail (Chapter 18):</p>
 <!-- check: decls -->
 
-<pre class="okkama"><code>object Min&lt;T&gt; {
+<pre class="typescript"><code>object Min&lt;T&gt; {
     has first is T;
     has rest is @T;
 
@@ -2407,7 +2420,7 @@ value.</li>
 <h3 id="175-constructor-validation">17.5 Constructor validation</h3>
 <!-- check: decls -->
 
-<pre class="okkama"><code>enum InvalidScore is Error = (negative(value is int));
+<pre class="typescript"><code>enum InvalidScore is Error = (negative(value is int));
 object Score {
     has value is int;
     Score(value is int) {
@@ -2452,7 +2465,7 @@ projections have been removed. Taking an object's result is an ordinary
 action call:</p>
 <!-- check: mixed -->
 
-<pre class="okkama"><code>object Celsius {
+<pre class="typescript"><code>object Celsius {
     has degrees is float;
     Celsius(:degrees);
     fahrenheit() is float { degrees * 9.0 / 5.0 + 32.0; }
@@ -2469,7 +2482,7 @@ are different contracts, with no automatic wrapping or unwrapping.</p>
 <p>Actions define behavior:</p>
 <!-- check: fragment -->
 
-<pre class="okkama"><code>total_cents() is int {
+<pre class="typescript"><code>total_cents() is int {
     digit * 100 + cents;
 }</code></pre>
 <ul>
@@ -2518,10 +2531,10 @@ their existing <code>^Type</code> rules.</p>
 declare their own result explicitly, for example
 <code>(value is T) is void { ... }</code>.
 <code>async ... is void</code> and <code>async (T) is void</code> are
-supported for named actions, roles, native declarations and bound
-callbacks. <code>void</code> is a result marker, not a type: there is no
-user-visible <code>Future&lt;void&gt;</code>, null or Unit value.
-<code>await command.commit();</code> waits for completion without
+supported for named and anonymous actions, roles, native declarations
+and bound callbacks. <code>void</code> is a result marker, not a type:
+there is no user-visible <code>Future&lt;void&gt;</code>, null or Unit
+value. <code>await command.commit();</code> waits for completion without
 producing a value. Capturing that await result, passing it as an
 argument, or placing it in a collection or value-returning tail is
 invalid. Typed throws, panic, cancellation, <code>defer</code> and local
@@ -2529,12 +2542,12 @@ cleanup follow the ordinary async rules. A call creates a lazy reusable
 completion handle: <code>let pending = command.commit();</code> may be
 followed by <code>await pending;</code> more than once. Its inferred
 internal completion contract has no source-level type spelling.
-<code>spawn</code> starts it eagerly. Anonymous actions cannot be async;
-an action that awaits is a named <code>async</code> action.</p>
+<code>spawn</code> starts it eagerly. An anonymous action may be async
+as well: <code>async (value is T) is void { ... }</code> (§18.5).</p>
 <p>Explicit receiver result:</p>
 <!-- check: fragment -->
 
-<pre class="okkama"><code>touch() is Cash {
+<pre class="typescript"><code>touch() is Cash {
     self;
 }
 
@@ -2551,7 +2564,7 @@ remain supported. The module entry point can return only an
 declared types.</p>
 <!-- check: fragment -->
 
-<pre class="okkama"><code>first_positive(values is @int) is int {
+<pre class="typescript"><code>first_positive(values is @int) is int {
     for values -&gt; value {
         if value &gt; 0 { return value; }
     }
@@ -2591,7 +2604,7 @@ meanwhile.</p>
 public contract:</p>
 <!-- check: decls -->
 
-<pre class="okkama"><code>object Cash {
+<pre class="typescript"><code>object Cash {
     has digit is int;
 
     Cash(digit is int) { digit = digit; }
@@ -2643,7 +2656,7 @@ variadic tail counts as one parameter, and <code>...int</code> is a
 different type from <code>int</code>:</p>
 <!-- check: fragment -->
 
-<pre class="okkama"><code>print(value is int) is int { 1; }
+<pre class="typescript"><code>print(value is int) is int { 1; }
 print(value is string) is int { 2; }
 print(value is any) is int { 3; }</code></pre>
 <p>Resolution:</p>
@@ -2678,7 +2691,7 @@ declare <code>f()</code> to give it a meaning.</li>
 </ol>
 <!-- check: fragment -->
 
-<pre class="okkama"><code>total(values is ...int) is int { 0; }
+<pre class="typescript"><code>total(values is ...int) is int { 0; }
 total(a is int) is int { a; }      // total(1) — this one; total(), total(1, 2) — the tail</code></pre>
 <p>Constructors use the same selection (17.2). Native functions do not
 overload.</p>
@@ -2687,7 +2700,7 @@ overload.</p>
 after any fixed prefix:</p>
 <!-- check: fragment -->
 
-<pre class="okkama"><code>format(pattern is string, values is ...any) is string {
+<pre class="typescript"><code>format(pattern is string, values is ...any) is string {
     let materialized is @any = values...;
     pattern;
 }</code></pre>
@@ -2708,7 +2721,7 @@ positional argument of another variadic action or full constructor:</li>
 </ul>
 <!-- check: fragment -->
 
-<pre class="okkama"><code>let checked is @int = values...;
+<pre class="typescript"><code>let checked is @int = values...;
 
 for values... -&gt; value {
     value;
@@ -2735,13 +2748,13 @@ spread:
 (#970).</p>
 <!-- check: fragment -->
 
-<pre class="okkama"><code>out.writeln(&quot;count: &quot;, 5, &quot;, ready: &quot;, true);       // count: 5, ready: true
+<pre class="typescript"><code>out.writeln(&quot;count: &quot;, 5, &quot;, ready: &quot;, true);       // count: 5, ready: true
 out.writeln(Formatted(&quot;{} version {}&quot;, id, id.version()));</code></pre>
 <p><code>name...</code> accepts an array or a real variadic binding and
 expands one level:</p>
 <!-- check: body -->
 
-<pre class="okkama"><code>let nums is @int = [1, 2, 3, 4, 5];
+<pre class="typescript"><code>let nums is @int = [1, 2, 3, 4, 5];
 let bytes = @byte(nums...);
 let framed = @byte(0, nums..., 255);</code></pre>
 <p>Ordinary actions and constructors require a variadic tail and the
@@ -2771,7 +2784,7 @@ explicitly typed, and its result is mandatory, including
 <code>is void</code> for an effect-only action.</p>
 <!-- check: body -->
 
-<pre class="okkama"><code>let answer = () is int { 42; };
+<pre class="typescript"><code>let answer = () is int { 42; };
 let double = (value is int) is int { value * 2; };
 let add = (left is int, right is int) is int { left + right; };
 
@@ -2786,7 +2799,7 @@ body, including nested actions.</p>
 <p>That environment makes anonymous actions lexical closures:</p>
 <!-- check: body -->
 
-<pre class="okkama"><code>let make_adder is (int) is (int) is int = (amount is int) is (int) is int {
+<pre class="typescript"><code>let make_adder is (int) is (int) is int = (amount is int) is (int) is int {
     (value is int) is int { value + amount; };
 };
 
@@ -2820,7 +2833,7 @@ them; use named object actions for recursion.</p>
 <p>The public type of an action value is its exact signature:</p>
 <!-- check: fragment -->
 
-<pre class="okkama"><code>() is int
+<pre class="typescript"><code>() is int
 (int) is int
 (int, int) is int
 ((int) is int, (int) is int) is (int) is int</code></pre>
@@ -2829,7 +2842,7 @@ them; use named object actions for recursion.</p>
 action result checks that signature:</p>
 <!-- check: mixed id=apply -->
 
-<pre class="okkama"><code>object Apply {
+<pre class="typescript"><code>object Apply {
     has input is int;
     Apply(:input);
 
@@ -2850,7 +2863,7 @@ variance is not added.</p>
 arguments:</p>
 <!-- check: mixed with=apply -->
 
-<pre class="okkama"><code>Apply(input: 21).value(operation: (value is int) is int { value * 2; });</code></pre>
+<pre class="typescript"><code>Apply(input: 21).value(operation: (value is int) is int { value * 2; });</code></pre>
 <p>Ordinary parentheses still group expressions: <code>(value)</code>,
 <code>(a + b)</code>, and <code>(receiver.value())</code>. A parameter
 name followed by <code>is</code>, or an empty parameter list, identifies
@@ -2870,8 +2883,9 @@ rejected;</li>
 <li>anonymous parameters require explicit types and cannot be
 variadic;</li>
 <li>a trailing comma in an anonymous parameter list is rejected;</li>
-<li>no implicit currying, partial application, or async anonymous
-actions;</li>
+<li>no implicit currying or partial application;</li>
+<li>no conversion between synchronous and <code>async</code> actions:
+their types differ;</li>
 <li>no recursion through the <code>let</code> that holds the action: the
 binding is not visible in its own initializer (use a named action);</li>
 <li>action values cannot cross <code>any</code> or the native ABI;</li>
@@ -2889,7 +2903,7 @@ same object reads the slot (#491). Objects are immutable, so a value
 that depends only on them stays right:</p>
 <!-- check: decls decl="role Source { items() is @int; }" -->
 
-<pre class="okkama"><code>object Stats {
+<pre class="typescript"><code>object Stats {
     has source is Source;
     Stats(:source);
 
@@ -2940,7 +2954,7 @@ so a model and its contracts can be sketched before every action is
 implemented (#1402):</p>
 <!-- check: run -->
 
-<pre class="okkama"><code>module shop;
+<pre class="typescript"><code>module shop;
 
 import &quot;io/stdout&quot; take Stdout;
 
@@ -2984,10 +2998,10 @@ the rest of the program are checked as usual.</li>
 (<code>okkama run</code>, <code>okkama exec</code>,
 <code>sparrow</code>) first writes one line to standard error for each
 stub of the code it loads, imported modules included, whether or not it
-can run: <code>unimplemented at "main.ok" line 9</code>.
-<code>okkama run -t</code> also reports the stubs of test and fake
-bodies. The warnings do not change the exit status, and a built
-<code>.spb</code> keeps the list.</li>
+can run: <code>unimplemented at "main.ok" line 9</code>. A fake is code
+of every build, so its stubs are among them; <code>okkama run -t</code>
+also reports the stubs of test bodies. The warnings do not change the
+exit status, and a built <code>.spb</code> keeps the list.</li>
 <li><strong>Reaching one</strong> is a panic with the same text at that
 site. Like any panic it passes every <code>catch</code>, runs the
 <code>defer</code>s and destroys of the scopes it leaves, and the run
@@ -3002,7 +3016,7 @@ express a state change is a <strong>successor action</strong> — an
 action whose return type is <code>^Type</code>:</p>
 <!-- check: decls id=bottle19 -->
 
-<pre class="okkama"><code>enum BottleError is Error = (already_opened);
+<pre class="typescript"><code>enum BottleError is Error = (already_opened);
 
 object Bottle {
     has opened is bool = false;
@@ -3044,14 +3058,14 @@ is a semantic error, because the caller would silently keep operating on
 stale state:</p>
 <!-- check: error "Successor action result must be used" wrap=mixed with=bottle19 -->
 
-<pre class="okkama"><code>let bottle = Bottle();
+<pre class="typescript"><code>let bottle = Bottle();
 bottle.open();               // error: successor result must be used
 let opened = bottle.open();
 let saved = [opened];        // storing in an aggregate consumes it</code></pre>
 <p>Successor actions chain, since each returns a real object:</p>
 <!-- check: fragment -->
 
-<pre class="okkama"><code>let closed = Bottle().open().close();
+<pre class="typescript"><code>let closed = Bottle().open().close();
 let saved = [closed];</code></pre>
 <p>A binding alone is not enough:
 <code>let unused = bottle.open();</code> fails if it dies without use. A
@@ -3099,7 +3113,7 @@ consumption, not persistence or business usefulness; they do not forbid
 using an already consumed object again.</p>
 <!-- check: decls exit=2 -->
 
-<pre class="okkama"><code>object Counter {
+<pre class="typescript"><code>object Counter {
     has n is int;
     Counter(:n);
     async bumped() is ^Counter { ^n = n + 1; }
@@ -3147,7 +3161,7 @@ object's own actions call through <code>self</code>. It keeps the
 must-use obligation and cannot implement a role action:</p>
 <!-- check: decls -->
 
-<pre class="okkama"><code>object Door {
+<pre class="typescript"><code>object Door {
     has open is bool = false;
     Door();
     toggled() is Door { if open { self.shut(); } else { self.opened(); } }
@@ -3167,7 +3181,7 @@ most accumulations; where it reads badly, <code>cell::Cell</code> is the
 one explicit mutable container:</p>
 <!-- check: body decl="object Item { Item(); price() is int { 3; } }" pre="let items = [Item(), Item()];" -->
 
-<pre class="okkama"><code>import &quot;cell&quot; take Cell;
+<pre class="typescript"><code>import &quot;cell&quot; take Cell;
 
 let total = Cell(0);
 for items -&gt; item { total.replace(total.value() + item.price()); }
@@ -3192,7 +3206,7 @@ Scope, and <code>destroy</code></h2>
 <h3 id="201-destroy-blocks">20.1 <code>destroy</code> blocks</h3>
 <!-- check: decls -->
 
-<pre class="okkama"><code>object File {
+<pre class="typescript"><code>object File {
     has path is string;
 
     File(path is string) {
@@ -3230,7 +3244,7 @@ its owner's scope ends, in the same reverse order, also on
 <code>return</code> and on a failure:</p>
 <!-- check: fragment -->
 
-<pre class="okkama"><code>object Connection {
+<pre class="typescript"><code>object Connection {
     has socket is Socket;
     Connection(:socket);
 
@@ -3366,7 +3380,7 @@ are never added to that capture.</li>
 <p>So this fails — and that is the point:</p>
 <!-- check: error "Undefined variable \"leaked\"" wrap=decls -->
 
-<pre class="okkama"><code>object Reader {
+<pre class="typescript"><code>object Reader {
     Reader() {}
 
     read() is int {
@@ -3382,7 +3396,7 @@ main() is int {
 construction fields, and receiver fields. Pass what you need:</p>
 <!-- check: fragment -->
 
-<pre class="okkama"><code>let amount = 42;
+<pre class="typescript"><code>let amount = 42;
 Sink().push(amount);</code></pre>
 <hr />
 <h2 id="part-v--abstraction">Part V — Abstraction</h2>
@@ -3390,7 +3404,7 @@ Sink().push(amount);</code></pre>
 <p>Roles are Okkama's contracts — nominal, explicit, and behavioral:</p>
 <!-- check: decls id=package -->
 
-<pre class="okkama"><code>role Package {
+<pre class="typescript"><code>role Package {
     open() is ^Package;
     close() is ^Package;
 }</code></pre>
@@ -3398,7 +3412,7 @@ Sink().push(amount);</code></pre>
 (multiple roles are comma-separated):</p>
 <!-- check: decls with=package id=bottle22 -->
 
-<pre class="okkama"><code>object Bottle does Package {
+<pre class="typescript"><code>object Bottle does Package {
     has opened is bool = false;
 
     Bottle() {}
@@ -3443,7 +3457,7 @@ Contracts are declared intent, not structural accident.</li>
 checked at the boundary:</p>
 <!-- check: error "Role \"Presentation\" has no action \"id\"" wrap=mixed -->
 
-<pre class="okkama"><code>role Presentation { label() is string; }
+<pre class="typescript"><code>role Presentation { label() is string; }
 
 object Customer does Presentation {
     has number is int;
@@ -3539,7 +3553,7 @@ is the right operand, the second the result:</p>
 </table>
 <!-- check: mixed -->
 
-<pre class="okkama"><code>import &quot;operators&quot; take Adding, Subtracting;
+<pre class="typescript"><code>import &quot;operators&quot; take Adding, Subtracting;
 import &quot;compare&quot; take Comparing, Order;
 
 object Money does Adding&lt;Money, Money&gt;, Subtracting&lt;Money, Money&gt;, Comparing&lt;Money&gt; {
@@ -3610,7 +3624,7 @@ Testing</h2>
 tests never build ad-hoc mocks. Okkama builds that into the role:</p>
 <!-- check: decls -->
 
-<pre class="okkama"><code>role Package {
+<pre class="typescript"><code>role Package {
     open() is ^Package;
 
     fake {
@@ -3624,9 +3638,10 @@ tests never build ad-hoc mocks. Okkama builds that into the role:</p>
 <ul>
 <li>A role may contain at most one <code>fake</code> block, registered
 as role metadata.</li>
-<li><code>Role.fake()</code> constructs the fake — <strong>only in
-explicit test mode</strong>. In production mode the call is
-rejected.</li>
+<li><code>Role.fake()</code> constructs the fake in any build, tests and
+production code alike (since 0.10.0, #1494). A role without a
+<code>fake</code> block has none, and the call is rejected:
+<code>Role "Clock" has no fake</code>.</li>
 <li>Fake <code>has</code> declarations define typed receiver state;
 every field must have a default, because fakes take no constructor
 parameters. Defaults evaluate per construction.</li>
@@ -3646,7 +3661,7 @@ containers.</p>
 <p>Test blocks are declared at module, object, or role level:</p>
 <!-- check: test wrap=decls with=package,bottle22 -->
 
-<pre class="okkama"><code>test &quot;open then close returns original&quot; {
+<pre class="typescript"><code>test &quot;open then close returns original&quot; {
     let bottle = Bottle();
     test.is(bottle.open().close(), bottle);
 }</code></pre>
@@ -3654,7 +3669,7 @@ containers.</p>
 <code>await</code>:</p>
 <!-- check: test wrap=decls -->
 
-<pre class="okkama"><code>object Worker {
+<pre class="typescript"><code>object Worker {
     Worker();
     async value() is int { 7; }
 }
@@ -3679,11 +3694,12 @@ failures fail the current case while subsequent cases still run. There
 is no implicit test timeout. Async tests are pruned in production and
 share discovery, naming and assertion rules with sync tests. No
 generated main wrapper is needed.</p>
-<p>Production parsing reads a test or fake header and skips its balanced
-body without parsing it, so test-only inner grammar cannot affect
-production; the declaration is then removed before the program is
-checked (<code>okkama ast --mode production</code> still shows it, with
-a skipped body). Run tests with:</p>
+<p>Production parsing reads a test's header and skips its balanced body
+without parsing it, so test-only inner grammar cannot affect production;
+the declaration is then removed before the program is checked
+(<code>okkama ast --mode production</code> still shows it, with a
+skipped body). A <code>fake</code> is code of every build and is parsed
+and checked in production too. Run tests with:</p>
 <pre class="text"><code>okkama run -t path/to/module.ok
 okkama run -t --filter parse path/to/module.ok</code></pre>
 <p><code>--filter TEXT</code> runs only the tests whose names contain
@@ -3738,7 +3754,7 @@ visible to a test in another file.</p>
 import:</p>
 <!-- check: fragment -->
 
-<pre class="okkama"><code>test.ok(condition);
+<pre class="typescript"><code>test.ok(condition);
 test.is(actual, expected);
 test.isnt(actual, expected);
 test.close(actual, expected, tolerance);
@@ -3777,7 +3793,7 @@ type, enum or role, as after <code>catch e is</code>), and its value is
 the caught error, for further checks:</p>
 <!-- check: fragment -->
 
-<pre class="okkama"><code>let refused = test.throws(Refused) { Gate().check(0); };
+<pre class="typescript"><code>let refused = test.throws(Refused) { Gate().check(0); };
 test.is(refused, Refused.because(&quot;non-positive&quot;));</code></pre>
 <p>It means exactly
 <code>try { …; panic "test.throws: the block did not throw Refused"; } catch e is Refused { e; }</code>;
@@ -3786,7 +3802,7 @@ another error still propagates and fails the test.</p>
 its own name in the report (#809):</p>
 <!-- check: fragment -->
 
-<pre class="okkama"><code>test &quot;postage at every boundary&quot; {
+<pre class="typescript"><code>test &quot;postage at every boundary&quot; {
     for cases -&gt; row {
         test.case(row.name()) {
             test.is(row.got(tariff), row.wanted());
@@ -3815,7 +3831,7 @@ test case per sub-case. The test stays the unit that runs.</p>
 run with <code>.check()</code> inside a test:</p>
 <!-- check: fragment -->
 
-<pre class="okkama"><code>import &quot;testing/check&quot; take CloseTo, TextEquals;
+<pre class="typescript"><code>import &quot;testing/check&quot; take CloseTo, TextEquals;
 
 test &quot;total&quot; {
     test.ok(true);
@@ -3831,7 +3847,7 @@ outside a running test.</p>
 <h2 id="chapter-24-enums">Chapter 24. Enums</h2>
 <!-- check: decls -->
 
-<pre class="okkama"><code>enum Status = (ready, failed, done);</code></pre>
+<pre class="typescript"><code>enum Status = (ready, failed, done);</code></pre>
 <ul>
 <li>Enum names are type names; cases are lowercase identifiers.</li>
 <li>Cases are referenced with member syntax:
@@ -3846,7 +3862,7 @@ never compare equal; they error like any mixed category.</li>
 </ul>
 <!-- check: body decl="enum Status = (ready, failed, done);" pre="let status = Status.done;" -->
 
-<pre class="okkama"><code>match status {
+<pre class="typescript"><code>match status {
     case Status.ready  { &quot;go&quot;; }
     case Status.failed { &quot;stop&quot;; }
     else               { &quot;wait&quot;; }
@@ -3858,7 +3874,7 @@ numeric conversion, and no case fall-through.</p>
 declaration order when constructing and matching:</p>
 <!-- check: mixed -->
 
-<pre class="okkama"><code>enum Reading&lt;T&gt; = (empty, value(item is T), pair(left is T, right is T));
+<pre class="typescript"><code>enum Reading&lt;T&gt; = (empty, value(item is T), pair(left is T, right is T));
 
 let reading = Reading.pair(20, 22);
 let total = match reading {
@@ -3928,7 +3944,7 @@ string, zero, <code>false</code> and an empty collection are present
 values.</p>
 <!-- check: mixed -->
 
-<pre class="okkama"><code>object User {
+<pre class="typescript"><code>object User {
     User();
     name() is Maybe&lt;string&gt; { Maybe.some(&quot;Anton&quot;); }
 }
@@ -3959,7 +3975,7 @@ before a closing brace</h3>
 <p>The last expression of a block may omit <code>;</code>:</p>
 <!-- check: decls exit=1 -->
 
-<pre class="okkama"><code>main() is int { if true { 1 } else { 0 }; }</code></pre>
+<pre class="typescript"><code>main() is int { if true { 1 } else { 0 }; }</code></pre>
 <p><code>{ 1 }</code> and <code>{ 1; }</code> produce the same value.
 The rule applies to action bodies, <code>match</code> arms and
 functional blocks. Between statements <code>;</code> is still required,
@@ -3975,7 +3991,7 @@ formatter keeps the chosen spelling.</p>
 expression as the case's value:</p>
 <!-- check: body decl="enum Result = (success(value is string), failure(code is int), timeout);" pre="let result = Result.failure(7);\nlet option is Maybe<int> = Maybe.some(3);" -->
 
-<pre class="okkama"><code>let message = match result {
+<pre class="typescript"><code>let message = match result {
     case Result.success(value): value;
     case Result.failure(code): &quot;Error: &quot; + code.string();
     case Result.timeout: &quot;Timeout&quot;;
@@ -3987,7 +4003,7 @@ the remainder, another spelling of <code>else</code>
 (<code>case _: value;</code> or <code>case _ { … }</code>):</p>
 <!-- check: fragment -->
 
-<pre class="okkama"><code>let shown = match order.status() {
+<pre class="typescript"><code>let shown = match order.status() {
     case Status.paid(amount): &quot;paid &quot; + amount.string();
     case Status.refunded(amount) {
         audit.note(amount);
@@ -4023,7 +4039,7 @@ Parameters</h2>
 <p>Objects and roles may declare ordered type parameters:</p>
 <!-- check: decls id=box -->
 
-<pre class="okkama"><code>object Box&lt;T&gt; {
+<pre class="typescript"><code>object Box&lt;T&gt; {
     has value is T;
     Box(:value);
     get() is T { value; }
@@ -4079,7 +4095,7 @@ specialized objects (full and shorthand constructors both participate;
 variadic constructors run inference across prefix and tail):</p>
 <!-- check: body with=box decl="object Bucket<T> { has values is @T; Bucket(:values); }" -->
 
-<pre class="okkama"><code>let box = Box(value: 7);                      // Box&lt;int&gt;
+<pre class="typescript"><code>let box = Box(value: 7);                      // Box&lt;int&gt;
 let bucket is Bucket&lt;int&gt; = Bucket(values: []); // target supplies T for []</code></pre>
 <p>Empty collections contribute no equation; a direct declared target
 may supply the missing evidence — but expected types never
@@ -4149,7 +4165,7 @@ successors, lifecycle bodies, typed variables, and imports.</p>
 <p>Role conformance is exact and substituted:</p>
 <!-- check: decls with=box -->
 
-<pre class="okkama"><code>object EchoBox&lt;T&gt; does Echo&lt;T&gt; {
+<pre class="typescript"><code>object EchoBox&lt;T&gt; does Echo&lt;T&gt; {
     EchoBox();
     echo(value is T) is T { value; }
 }</code></pre>
@@ -4164,7 +4180,7 @@ with <code>int</code> never satisfies a signature written with
 a declared target supplies the specialization:</p>
 <!-- check: fragment -->
 
-<pre class="okkama"><code>let echo is Echo&lt;int&gt; = Echo.fake();   // test mode only</code></pre>
+<pre class="typescript"><code>let echo is Echo&lt;int&gt; = Echo.fake();</code></pre>
 <p>Without a target, fake construction fails rather than guessing.</p>
 <hr />
 <h2 id="part-vi--programs-in-the-large">Part VI — Programs in the
@@ -4174,14 +4190,17 @@ Imports</h2>
 <h3 id="261-import-forms">26.1 Import forms</h3>
 <!-- check: fragment -->
 
-<pre class="okkama"><code>import &quot;money&quot;;                         // a module money.ok of your own: money.Cash(...)
+<pre class="typescript"><code>import &quot;money&quot;;                         // a module money.ok of your own: money.Cash(...)
 import &quot;money&quot; take Cash;               // the bare name Cash
 import &quot;io/stdout&quot; as out;                // the module under out: out.Stdout()
-import &quot;io/stdout&quot; as output take Stdout; // only Stdout, under output: output.Stdout()</code></pre>
+import &quot;io/stdout&quot; as output take Stdout; // only Stdout, under output: output.Stdout()
+import &quot;io/*&quot;;                            // every module of the folder: io.Stdout(), io.Stdin()</code></pre>
 <ul>
 <li>Imports appear after the module declaration and before other
 declarations.</li>
-<li>No wildcard imports.</li>
+<li><code>"DIR/*"</code> imports a folder as one module (§26.3).
+<code>take</code> always lists its names; there is no
+<code>take *</code>.</li>
 <li>Alias (<code>as</code>) imports replace the basename namespace with
 the chosen name. Combined <code>as ... take</code> exposes only selected
 directly owned declarations in that namespace; aliases do not create
@@ -4296,7 +4315,7 @@ each, <code>blade.toml</code>, <code>blade.lock</code>) by the same
 (<code>okkama exec</code>); the program's exit status is Blade's. A
 package that ships a native extension is built and loaded as its
 <code>[native]</code> section says (<a
-href="https://github.com/Okkama-lang/okkama/blob/v0.8.0/docs/extensions.md">Native
+href="https://github.com/Okkama-lang/okkama/blob/v0.10.0/docs/extensions.md">Native
 extensions</a>); <code>blade run --no-native</code> skips native builds
 and loading. Both commands refuse a project whose dependencies are not
 installed. Blade uses the <code>okkama</code> next to it, else the one
@@ -4338,6 +4357,20 @@ bare bindings, and creates no namespace. Missing <code>take</code> names
 are semantic errors, reported before execution. Contracts and
 implementation dependencies are retained privately, never as implicit
 consumer bindings.</li>
+<li>A <strong>folder import</strong>, <code>import "DIR/*";</code>,
+exposes the public declarations of the <code>.ok</code> files directly
+in the folder, under the folder's name; <code>as</code> and
+<code>take</code> work as above. A name means exactly what the import of
+the one file that declares it would make it mean. The folder is looked
+up in every place of §26.2, and the files of all of them are seen
+together; of two files with one path the first found counts, as for an
+exact import. A name that two files declare is an error where it is used
+or taken; a folder that no place has is an error at the import. The
+importing file is not part of its own folder's import. Only the files
+whose names are used are loaded, so the others can neither break the
+build nor close a cycle. <code>*</code> is the whole last part of the
+path: <code>"*"</code>, <code>"db/p*"</code> and <code>"*/pool"</code>
+are syntax errors.</li>
 <li><strong>Dependency closure:</strong> selected declarations keep the
 transitive closure needed for registration and execution, but it creates
 no consumer bindings. Constructors, actions, defaults, lifecycle blocks,
@@ -4347,7 +4380,7 @@ the caller's scope.</li>
 <h3 id="2631-hidden-declarations">26.3.1 Hidden declarations</h3>
 <!-- check: check -->
 
-<pre class="okkama"><code>module payments v1.0.0;
+<pre class="typescript"><code>module payments v1.0.0;
 
 role Created { id() is string; }
 
@@ -4398,7 +4431,7 @@ throws from public actions (<code>hidden-error</code>).</li>
 <h3 id="2632-module-constants">26.3.2 Module constants</h3>
 <!-- check: check -->
 
-<pre class="okkama"><code>module settings v1.0.0;
+<pre class="typescript"><code>module settings v1.0.0;
 
 const LANG = &quot;en&quot;;
 const MB = 1024 * 1024;
@@ -4438,7 +4471,7 @@ cannot hide a duplicate by declaration order.</li>
 <h3 id="265-the-standard-library">26.5 The standard library</h3>
 <p>The library is the root <code>std/</code> tree. In 0.5.4 it was
 reviewed module by module (#352) against the <a
-href="https://github.com/Okkama-lang/okkama/blob/v0.8.0/docs/std-principles.md">std
+href="https://github.com/Okkama-lang/okkama/blob/v0.10.0/docs/std-principles.md">std
 principles</a>: objects are mechanisms, not records; an object answers
 in the form people use; APIs are flat; sequences are walked with
 <code>for</code>; and a computation names its answer. Each area is
@@ -5066,7 +5099,7 @@ absent query is told apart from an empty one.
 built from its parts, and each change returns a new validated value:</p>
 <!-- check: body decl="import \"url/value\" take UrlParts;\nimport \"url/query\" take QueryParameters, QueryParameter;" -->
 
-<pre class="okkama"><code>let base = UrlParts(scheme: &quot;https&quot;, host: Maybe.some(&quot;api.example.org&quot;));
+<pre class="typescript"><code>let base = UrlParts(scheme: &quot;https&quot;, host: Maybe.some(&quot;api.example.org&quot;));
 let destination = base.joined(&quot;items&quot;, &quot;tea/coffee&quot;).query_replaced(parameters:
     QueryParameters(QueryParameter(name: &quot;q&quot;, value: &quot;a+b &amp; café&quot;)));
 // https://api.example.org/items/tea%2Fcoffee?q=a%2Bb%20%26%20caf%C3%A9</code></pre>
@@ -5079,7 +5112,7 @@ way). <code>http/cookie_jar</code> keeps cookies with an explicit clock
 and an explicit browsing context:</p>
 <!-- check: run -->
 
-<pre class="okkama"><code>module app v1.0.0;
+<pre class="typescript"><code>module app v1.0.0;
 import &quot;http/cookie_jar&quot; take MemoryCookieJar;
 import &quot;http/cookie_policy&quot; take CookieContext;
 import &quot;http/header&quot; take Header, HeaderName, Headers;
@@ -5108,7 +5141,7 @@ into a sink object. One nominal protocol, declared by the module
 <code>io/stream</code>, stands behind it:</p>
 <!-- check: decls -->
 
-<pre class="okkama"><code>role ByteSource {
+<pre class="typescript"><code>role ByteSource {
     bytes() is @byte;
 }
 
@@ -5124,12 +5157,12 @@ no automatic <code>.string()</code> for <code>int</code>,
 <code>float</code>, <code>bool</code>, enums or other objects:</p>
 <!-- check: body decl="import \"io/stdout\" take Stdout;" pre="let out = Stdout();" -->
 
-<pre class="okkama"><code>let value is int = 42;
+<pre class="typescript"><code>let value is int = 42;
 out &lt;- &quot;value is &quot; &lt;- value.string() &lt;- &quot;\n&quot;;</code></pre>
 <p>The result of an array expression may be spread on the right:</p>
 <!-- check: body decl="import \"io/stdout\" take Stdout;" pre="let out = Stdout();" -->
 
-<pre class="okkama"><code>out &lt;- @string(1, 2, 3)... &lt;- &quot;\n&quot;; // 123 and a newline</code></pre>
+<pre class="typescript"><code>out &lt;- @string(1, 2, 3)... &lt;- &quot;\n&quot;; // 123 and a newline</code></pre>
 <p>The postfix <code>...</code> applies to the whole
 <code>@string(...)</code>. Each element goes through the ordinary source
 check, an empty array writes nothing, and the array expression is
@@ -5139,7 +5172,7 @@ chain; the prefix already written stays. An awaited source is written as
 <p>The chain is left-associative:</p>
 <!-- check: body decl="import \"io/stdout\" take Stdout;" pre="let out = Stdout();" -->
 
-<pre class="okkama"><code>out &lt;- &quot;hello&quot; &lt;- &quot; world&quot; &lt;- &quot;\n&quot;;</code></pre>
+<pre class="typescript"><code>out &lt;- &quot;hello&quot; &lt;- &quot; world&quot; &lt;- &quot;\n&quot;;</code></pre>
 <p>is a sequence of protocol <code>write</code> calls. The sink and each
 source are evaluated once, left to right, and each write finishes before
 the next source is evaluated. A write failure propagates unchanged and
@@ -5154,7 +5187,7 @@ and <code>||</code> looser.</p>
 <p>A source of your own:</p>
 <!-- check: decls decl="import \"io/stream\" take ByteSource;" -->
 
-<pre class="okkama"><code>object Packet does ByteSource {
+<pre class="typescript"><code>object Packet does ByteSource {
     has payload is @byte;
     Packet(:payload);
     bytes() is @byte { payload; }
@@ -5165,7 +5198,7 @@ prefix it took. There is no ready-made module value <code>out</code>: a
 constant holds only values the compiler computes (26.3.2), not
 objects.</p>
 <p>The standard streams are ordinary objects:</p>
-<pre class="okkama"><code>module app v1.0.0;
+<pre class="typescript"><code>module app v1.0.0;
 
 import &quot;io/stdin&quot; take Stdin, EndOfInput;
 import &quot;io/stdout&quot; take Stdout, Stderr;
@@ -5201,9 +5234,9 @@ explicit, and portable. This chapter is an overview; the full contracts
 live in the <code>runtime/*</code> modules of the standard library.
 Trusted native libraries of your own are loaded as extensions
 (<code>okkama run --ext PATH</code>), described in <a
-href="https://github.com/Okkama-lang/okkama/blob/v0.8.0/docs/extensions.md">Native
+href="https://github.com/Okkama-lang/okkama/blob/v0.10.0/docs/extensions.md">Native
 extensions</a>; code that should run in a separate process speaks <a
-href="https://github.com/Okkama-lang/okkama/blob/v0.8.0/docs/port-protocol.md">the
+href="https://github.com/Okkama-lang/okkama/blob/v0.10.0/docs/port-protocol.md">the
 port protocol</a> through <code>os/port</code>.</p>
 <h3 id="271-native-declarations">27.1 Native declarations</h3>
 <p>A runtime substrate module declares required host functions with
@@ -5211,7 +5244,7 @@ port protocol</a> through <code>os/port</code>.</p>
 semicolon-terminated:</p>
 <!-- check: fragment -->
 
-<pre class="okkama"><code>module runtime/time v1.0.0;
+<pre class="typescript"><code>module runtime/time v1.0.0;
 
 native wall_clock() is int;
 native monotonic_clock() is int;
@@ -5238,7 +5271,7 @@ attaches the canonical <code>operation</code> and raises it through the
 ordinary typed catchable channel:</p>
 <!-- check: fragment -->
 
-<pre class="okkama"><code>try {
+<pre class="typescript"><code>try {
     open(path, 1, 0);
 }
 catch failure is NativeFailure {
@@ -5365,7 +5398,7 @@ the standard library.</p>
 <p>Usage looks like any other import:</p>
 <!-- check: decls -->
 
-<pre class="okkama"><code>import &quot;runtime/time&quot; take monotonic_clock, sleep_nanoseconds;
+<pre class="typescript"><code>import &quot;runtime/time&quot; take monotonic_clock, sleep_nanoseconds;
 import &quot;io/stdout&quot; take Stdout;
 
 async main() is int {
@@ -5385,7 +5418,7 @@ Diagnostics</h2>
 its size and everything inside, indented by nesting:</p>
 <!-- check: body -->
 
-<pre class="okkama"><code>import &quot;debug/dumper&quot; take Dumper;
+<pre class="typescript"><code>import &quot;debug/dumper&quot; take Dumper;
 
 let values is @int = [1..10];
 Dumper(values).all();
@@ -5541,7 +5574,7 @@ nothing.</li>
 </ul>
 <!-- check: check -->
 
-<pre class="okkama"><code>module shop/cart v1.0.0;
+<pre class="typescript"><code>module shop/cart v1.0.0;
 
 // A shopping cart: lines of goods and their total.
 //
@@ -5609,7 +5642,7 @@ containing <code>main()</code> does not run unless it has the explicit
 its exact stdout:</p>
 <!-- check: run -->
 
-<pre class="okkama"><code>module example;
+<pre class="typescript"><code>module example;
 
 // ```okkama,run
 // import &quot;io/stdout&quot; take Stdout;
@@ -5647,7 +5680,7 @@ list entry such as
 completed pilot wave is <code>io/stdout</code>,
 <code>collections/sequence</code>, <code>fs/file</code> and
 <code>json</code>; see the <a
-href="https://github.com/Okkama-lang/okkama/blob/v0.8.0/docs/std-docs-phase-c-514.md">Phase
+href="https://github.com/Okkama-lang/okkama/blob/v0.10.0/docs/std-docs-phase-c-514.md">Phase
 C record</a> for the baseline and policy details.</p>
 <h2 id="chapter-29-what-okkama-deliberately-leaves-out">Chapter 29. What
 Okkama Deliberately Leaves Out</h2>
@@ -5680,8 +5713,9 @@ lives on objects. Okkama does have narrowly scoped anonymous action
 values (Section 18.5), modeled as immutable callable objects; it does
 not add <code>fn</code>/<code>function</code> declarations, mutable
 closure cells, or automatic role conversion.</li>
-<li><strong>Wildcard imports</strong> — dependencies are named (Chapter
-26).</li>
+<li><strong>Unlisted bare names (<code>take *</code>)</strong> — a
+folder import <code>"DIR/*"</code> gives a namespace, and bare names are
+always listed (Chapter 26).</li>
 <li><strong>Getters/setters and public fields</strong> — behavior, not
 state (Chapter 16).</li>
 </ul>
@@ -5698,7 +5732,7 @@ implemented; Appendix B records their current boundaries.</p>
 re-exposing it:</p>
 <!-- check: fragment -->
 
-<pre class="okkama"><code>object StoredInvoice does PayableInvoice {
+<pre class="typescript"><code>object StoredInvoice does PayableInvoice {
     has origin is PayableInvoice;
     has storage is InvoiceStorage;
 
@@ -5723,7 +5757,7 @@ with successor propagation</h3>
 <p>An outer object exposes a state change by delegating and staging:</p>
 <!-- check: decls with=package,bottle22 -->
 
-<pre class="okkama"><code>object Water {
+<pre class="typescript"><code>object Water {
     has bottle is Package = Bottle();
 
     Water() {}
@@ -5741,7 +5775,7 @@ with successor propagation</h3>
 context into payloads, and catch the cases a caller can handle:</p>
 <!-- check: mixed -->
 
-<pre class="okkama"><code>enum CashError is Error = (invalid_cents(cents is int), negative(digit is int));
+<pre class="typescript"><code>enum CashError is Error = (invalid_cents(cents is int), negative(digit is int));
 
 object Cash {
     has digit is int;
@@ -5766,8 +5800,8 @@ which is why listing the cases is the safer habit.</p>
 <h3 id="304-test-with-fakes-not-mocks">30.4 Test with fakes, not
 mocks</h3>
 <p>Depend on roles, and let the role's own <code>fake</code> stand in
-during tests (Chapter 23). Production code never knows the difference,
-because it only ever sees the role.</p>
+during tests (Chapter 23). The code under test never knows the
+difference, because it only ever sees the role.</p>
 <h3 id="305-small-objects-fail-fast">30.5 Small objects, fail fast</h3>
 <ul>
 <li>Constructors bind and validate; actions behave; successors
@@ -5786,7 +5820,7 @@ roles, successors, enums and <code>hidden</code> compose into a pattern
 where an invalid transition does not compile.</p>
 <!-- check: fragment -->
 
-<pre class="okkama"><code>// 1. One role per state: a state exposes only what is valid in it.
+<pre class="typescript"><code>// 1. One role per state: a state exposes only what is valid in it.
 role Created    { id() is string; authorize(approve is bool) is Authorization; }
 role Authorized { id() is string; capture() is ^Captured; }
 role Captured   { id() is string; refund() is ^Refunded; }
@@ -5888,7 +5922,7 @@ native evidence. Runtime dispatch still uses the
 collection tags.</p>
 <!-- check: body -->
 
-<pre class="okkama"><code>let ints = [1, 2, 3];                        // exact @int
+<pre class="typescript"><code>let ints = [1, 2, 3];                        // exact @int
 let rows = [[1, 2], [3, 4]];                 // exact @@int
 let names = [&quot;first&quot;: &quot;Ada&quot;, &quot;last&quot;: &quot;L&quot;];   // exact %string:string</code></pre>
 <p>The fixed rules follow the language's existing philosophy:</p>
@@ -5946,7 +5980,7 @@ and no capture globals visible to Okkama code — and the
 primitives:</p>
 <!-- check: body -->
 
-<pre class="okkama"><code>import &quot;regex/pattern&quot; take Regex, RegexFlag;
+<pre class="typescript"><code>import &quot;regex/pattern&quot; take Regex, RegexFlag;
 
 let pattern = Regex(&quot;([a-z]+)&quot;);
 pattern.found(&quot;okkama&quot;);                        // true
@@ -5998,7 +6032,7 @@ without a compatibility mode.</p>
 call returns a lazy <code>Future&lt;T&gt;</code>:</p>
 <!-- check: fragment -->
 
-<pre class="okkama"><code>async loaded(service is Service) is string {
+<pre class="typescript"><code>async loaded(service is Service) is string {
     let prefix = &quot;loaded: &quot;;
     let value = await service.load();
     prefix + value;
@@ -6054,7 +6088,7 @@ every suspension point lets other tasks run.</p>
 isolated worker process and returns <code>Future&lt;T&gt;</code>:</p>
 <!-- check: decls decl="object Worker { has seed is int; Worker(:seed); work(input is int) is int { seed + input; } }" exit=42 -->
 
-<pre class="okkama"><code>async main() is int {
+<pre class="typescript"><code>async main() is int {
     let first is Future&lt;int&gt; =
         spawn Worker(seed: 7).work(input: 13);
     let second is Future&lt;int&gt; =
@@ -6078,6 +6112,16 @@ arguments are evaluated once in the parent. Transferable values are
 supported primitive values plus recursively transferable arrays and
 maps. Objects, Futures, closures and native handles cannot cross the
 boundary. Workers have no shared mutable state.</p>
+<p><code>await</code> throws what the action threw in the worker, with
+its type and payload, so <code>catch e is Refused</code> and
+<code>catch e is Error</code> work as for a call in the same process
+(#1507). When the worker ends without an error of the program,
+<code>await</code> throws a <code>NativeFailure</code> with the domain
+<code>core.worker</code> and the code <code>panic</code>,
+<code>runtime</code> (a runtime failure, such as a division by zero),
+<code>exit</code> (the process was killed or exited without an answer)
+or <code>transport</code> (it could not be started, or its answer could
+not be read).</p>
 <p>Cancelling a process worker kills it. Its Future remains pending
 until the child has exited, has been reaped and its streams have closed;
 only then does await observe Cancelled, so the code after that await
@@ -6097,7 +6141,7 @@ directory, so relative CLI source paths work too. An embedder that runs
 programs which <code>spawn</code> must pass Sparrow the worker command,
 and a <code>spawn</code> without one fails with
 <code>process workers require an explicit worker command</code>.
-Arguments and results cross as binary <code>OKW2</code> frames, an
+Arguments and results cross as binary <code>OKW3</code> frames, an
 implementation detail rather than part of the language. This is process
 isolation, not exposed POSIX <code>fork</code> semantics.</p>
 <h3 id="3152-bounded-typed-channels">31.5.2 Bounded typed channels</h3>
@@ -6109,7 +6153,7 @@ isolation, not exposed POSIX <code>fork</code> semantics.</p>
 over one shared channel state:</p>
 <!-- check: body async -->
 
-<pre class="okkama"><code>import &quot;async/channel&quot; take Channel, Sending, Receiving;
+<pre class="typescript"><code>import &quot;async/channel&quot; take Channel, Sending, Receiving;
 
 let channel is Channel&lt;int&gt; = Channel(capacity: 16);
 let sending is Sending&lt;int&gt; = channel.sending();
@@ -6157,7 +6201,7 @@ a <code>float</code>. Exact decimal arithmetic is the library object
 an integer, with explicit rounding from <code>math/rounding</code>:</p>
 <!-- check: body -->
 
-<pre class="okkama"><code>import &quot;math/decimal&quot; take Decimal;
+<pre class="typescript"><code>import &quot;math/decimal&quot; take Decimal;
 import &quot;math/rounding&quot; take Rounding;
 
 let subtotal = Decimal(&quot;12.99&quot;).plus(Decimal(&quot;7.00&quot;));
@@ -6305,16 +6349,16 @@ executable conformance cases under <code>conformance/cases/</code> and
 implementation tests under <code>okkama-rs/crates/</code>:</p>
 <ul>
 <li>modules, <code>main</code>, imports
-(plain/<code>take</code>/basename namespaces, dependency closure),
-local-first resolution;</li>
-<li>all literals, escapes, arithmetic, comparison, strict equality,
-boolean operators, ranges;</li>
+(plain/<code>take</code>/basename namespaces, a folder as one module,
+dependency closure), local-first resolution;</li>
+<li>all literals, escapes, arithmetic, comparison and its chains, strict
+equality, boolean operators, ranges;</li>
 <li>arrays, maps, indexing with <code>else</code> fallback, typed
 collection identity;</li>
 <li><code>let</code> (typed/untyped), block scope, shadowing,
 <code>if</code>, <code>match</code>, <code>for</code>,
 <code>loop</code>, <code>next</code>/<code>last</code>, postfix
-<code>if</code>;</li>
+<code>if</code>, after an assignment too;</li>
 <li><code>confirm</code>, valued/bare <code>throw</code>, string-only
 <code>panic</code>, typed <code>try</code>/<code>catch</code>;</li>
 <li>optional single-value <code>return</code> from the current
@@ -6329,9 +6373,10 @@ arguments, a mandatory result (<code>is T</code>, <code>is void</code>,
 or <code>is Type { self; }</code> to return the receiver), return
 checks, hidden actions, typed overload resolution with specificity
 dominance, variadic tails with <code>values...</code> unpack;</li>
-<li>anonymous action expressions, lexical capture, action-value calls,
-exact <code>(T, ...) is R</code> signatures, explicit parameter/result
-declarations, and ordinary argument passing;</li>
+<li>anonymous action expressions, synchronous and <code>async</code>,
+lexical capture, action-value calls, exact <code>(T, ...) is R</code>
+signatures, explicit parameter/result declarations, and ordinary
+argument passing;</li>
 <li>successor actions with must-use results;</li>
 <li>ownership by identity and automatic <code>destroy</code> on scope
 exit;</li>
@@ -6354,8 +6399,8 @@ process-parallel <code>spawn</code>, typed channels;</li>
 lists, <code>try?</code> / <code>try!</code>;</li>
 <li>hidden successor actions; <code>hidden</code> declarations with the
 public-signature leak check;</li>
-<li>enums; roles, conformance, role-typed dispatch; role fakes in test
-mode;</li>
+<li>enums; roles, conformance, role-typed dispatch; role fakes in every
+build;</li>
 <li>exact generics on objects and roles, construction inference, generic
 fakes with declared targets, and explicit role evidence retained across
 concrete implementers;</li>
@@ -6395,7 +6440,7 @@ libraries through a C ABI.</p>
 Card</h2>
 <!-- check: fragment -->
 
-<pre class="okkama"><code>// ---- module shape ----
+<pre class="typescript"><code>// ---- module shape ----
 module app v1.0.0;
 import &quot;io/stdout&quot; take Stdout;
 
@@ -6466,5 +6511,5 @@ main() is int {
 }</code></pre>
 
 </article></main>
-<footer class="docs-footer"><a href="/">Okkama</a><span>Documentation · v0.8.0</span><a href="/docs/">Documentation home</a></footer>
+<footer class="docs-footer"><a href="/">Okkama</a><span>Documentation · v0.10.0</span><a href="/docs/">Documentation home</a></footer>
 </body></html>
