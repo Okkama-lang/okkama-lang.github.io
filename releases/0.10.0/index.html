@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="What’s new in Okkama 0.10.0: quicker startup, folder imports, and upgrade notes for the second stable line.">
+<title>What’s new in Okkama 0.10.0 · Okkama</title>
+<link rel="canonical" href="https://okkama-lang.github.io/releases/0.10.0/">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/docs/reader.css">
+<script defer src="/app.js"></script>
+</head><body class="docs-body">
+<a class="skip-link" href="#content">Skip to content</a>
+<header class="header"><div class="shell header-inner">
+<a class="brand" href="/" aria-label="Okkama, home"><span class="brand-mark" aria-hidden="true">0&lt;</span><span>okkama<span class="brand-dot">.</span></span></a>
+<button class="menu-toggle" type="button" aria-expanded="false" aria-controls="navigation" aria-label="Open menu"><span></span><span></span></button>
+<nav class="nav" id="navigation" aria-label="Main navigation"><a href="/start/">Try Okkama</a><a href="/manifesto/">Manifesto</a><a href="/playground/">Playground</a><a href="/tutorial/">Tutorial</a><a href="/docs/">Docs</a><a href="/articles/">Articles</a><a href="/releases/">Releases</a><a href="/man/">Standard library</a><a class="nav-github" href="https://github.com/Okkama-lang/okkama">GitHub</a></nav></div></header>
+<main class="docs-home" id="content">
+<p class="docs-kicker"><a href="/releases/">OKKAMA / RELEASES</a> / 0.10.0</p>
+<h1>What’s new in 0.10.0<span class="docs-dot">.</span></h1>
+<p class="docs-lead">Short programs get to work sooner. A single import can cover a folder. And worker errors keep their types across process boundaries.</p>
+<div class="docs-prose release-prose">
+<p><strong>Released December 17, 2026.</strong> Okkama 0.10.0 is the second stable line. It brings the changes from the 0.9 development line to stable, along with the fixes prepared after 0.8.3.</p>
+<p><a href="https://github.com/Okkama-lang/okkama/blob/v0.10.0/CHANGELOG.md#0100--2026-12-17">Read the full changelog ↗</a></p>
+<h2>Quicker starts, compiled hot code</h2>
+<p>Sparrow now starts in the interpreter and compiles frequently run code in the background. A CLI that reads its options and a JSON file took 6 ms instead of 33 ms in the project’s Apple M2 Max benchmark. That’s one workload; see the changelog for more measurements.</p>
+<h2>Import a folder as a module</h2>
+<pre><code>import "io/*";</code></pre>
+<p>Use <code>io.Stdout()</code> and <code>io.Stdin()</code> under the same name. Only files whose names you use are loaded. You can also chain comparisons like <code>0 &lt; x &lt; 10</code>, use a postfix <code>if</code> on assignments, and pass anonymous async actions to APIs that already accept named ones.</p>
+<h2>Useful fixes for backends and tooling</h2>
+<ul>
+<li>Awaiting a spawned synchronous action preserves the type and payload of an error it throws. Worker crashes and runtime failures instead arrive as <code>NativeFailure</code>.</li>
+<li>Cancelling a SQLite operation waiting for a lock now ends the wait without waiting for the busy timeout. Connection pools can also opt into <code>IMMEDIATE</code> transactions.</li>
+<li><code>okkama repl</code> works inside Blade projects and can retain values of project-defined types between inputs.</li>
+</ul>
+<h2>Before you upgrade from 0.8</h2>
+<ul>
+<li><strong>Scripts:</strong> <code>--version</code> and <code>-V</code> now print build details on multiple lines. Use <code>-v</code> for the version alone.</li>
+<li><strong>HTTP:</strong> Add <code>ExchangeEnd.shutdown</code> to exhaustive matches. If you implement <code>WebRouting</code> yourself, update <code>routes</code> to take <code>RouteChain</code>. Routing tables built from standard-library components need no change for this signature update.</li>
+<li><strong>VS Code:</strong> The release VSIX is now <code>Okkama-lang.okkama-vscode</code> 0.13.1. Remove <code>local.okkama-vscode</code> if you have it installed, then reload the window after installing the new extension.</li>
+</ul>
+<h2>Downloads</h2>
+<p><a href="https://github.com/Okkama-lang/okkama/releases/tag/v0.10.0">Download Okkama 0.10.0 ↗</a> for macOS (Apple Silicon or Intel) or Linux x86_64. Install Okkama first, then use <strong>Extensions: Install from VSIX…</strong> with the <a href="https://github.com/Okkama-lang/okkama/releases/download/v0.10.0/okkama-vscode-0.10.0.vsix">VS Code extension</a> (<a href="https://github.com/Okkama-lang/okkama/releases/download/v0.10.0/okkama-vscode-0.10.0.vsix.sha256">SHA-256</a>).</p>
+</div>
+</main>
+<footer class="footer"><div class="shell footer-inner"><a class="brand" href="/" aria-label="Okkama, home"><span class="brand-mark" aria-hidden="true">0&lt;</span><span>okkama<span class="brand-dot">.</span></span></a><p>Objects. Roles. Explicit transitions.</p><div><a href="/docs/">Docs</a><a href="/articles/">Articles</a><a href="/releases/">Releases</a><a href="https://github.com/Okkama-lang/okkama">GitHub</a></div></div></footer>
+</body></html>
