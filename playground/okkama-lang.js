@@ -35,17 +35,54 @@ function startState() {
     // matchNext: after =~ or !~, where m/…/ and s/…/…/ begin. rx: the regex literal being read, as
     // { pending, close, sub, part, multi, depth, cls, name, nameEnd, done }.
     matchNext: false, rx: null,
+    // wl: the word list being read (Okkama-lang/okkama#1566), as { pending, close, multi, depth }.
+    wl: null,
   };
 }
 
 function copyState(state) {
-  return { ...state, rx: state.rx && { ...state.rx } };
+  return { ...state, rx: state.rx && { ...state.rx }, wl: state.wl && { ...state.wl } };
 }
 
 // A form that opens with its delimiter at the end of a line (m/ s/ qr/) runs to the closing delimiter and
 // may hold # comments; any other slash form ends with its line, as an unterminated literal.
 function blankLine(state) {
   if (state.rx && (state.rx.done || !state.rx.multi)) state.rx = null;
+  if (state.wl && !state.wl.multi) state.wl = null;
+}
+
+// qw/…/ and qw{…} (Okkama-lang/okkama#1566): words, coloured as a string. Braces and a slash form that opens at
+// the end of its line run over several lines; braces nest in pairs; only the delimiter and \\ are escaped.
+function openWords(state) {
+  state.wl = { pending: true, close: '/', multi: false, depth: 0 };
+  state.afterDot = state.afterType = false;
+  state.expect = null;
+  return 'keyword';
+}
+
+function readWords(stream, state) {
+  const wl = state.wl;
+  if (wl.pending) {
+    wl.pending = false;
+    wl.close = stream.next() === '{' ? '}' : '/';
+    wl.multi = wl.close === '}' || stream.match(/^\s*$/, false) !== null;
+    return 'string';
+  }
+  if (stream.match(wl.close === '/' ? /^\\[\\/]/ : /^\\[\\{}]/)) return 'escape';
+  const next = stream.peek();
+  if (wl.close === '}' && next === '{') {
+    stream.next();
+    wl.depth++;
+    return 'string';
+  }
+  if (next === wl.close) {
+    stream.next();
+    if (wl.close === '}' && wl.depth > 0) wl.depth--;
+    else state.wl = null;
+    return 'string';
+  }
+  if (!stream.match(/^[^\\/{}]+/)) stream.next();
+  return 'string';
 }
 
 function openRegex(state, sub) {
@@ -174,6 +211,7 @@ function readString(stream, state) {
 
 function word(stream, state, name) {
   if (name === 'qr' && stream.match(/^[/{]/, false)) return openRegex(state, false);
+  if (name === 'qw' && stream.match(/^[/{]/, false)) return openWords(state);
   const after = state.afterDot;
   const afterType = state.afterType;
   const expect = state.expect;
@@ -256,6 +294,8 @@ function token(stream, state) {
     if (stream.match(/^[A-Za-z]+/)) return 'keyword';
   }
   if (state.rx) return readRegex(stream, state);
+  if (state.wl && stream.sol() && !state.wl.multi) state.wl = null;
+  if (state.wl) return readWords(stream, state);
   if (stream.eatSpace()) return null;
   if (state.matchNext && !stream.match(/^\/[/*]/, false)) {
     state.matchNext = false;

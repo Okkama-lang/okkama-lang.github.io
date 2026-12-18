@@ -20,7 +20,7 @@
   }
 
   // Regex literals first: m/…/ and s/…/…/ (and their brace forms) after =~ or !~, qr/…/ anywhere.
-  const pattern = /(?<=[=!]~\s*)(?:m\/(?=[ \t]*\n)(?:[^\/\\]|\\.)*\/|m\/(?:[^\/\\\n]|\\.)*\/|s\/(?:[^\/\\\n]|\\.)*\/(?:[^\/\\\n]|\\.)*\/|m\{(?:[^{}\\]|\\.|\{[^{}]*\})*\}|s\{(?:[^{}\\]|\\.|\{[^{}]*\})*\}\s*\{(?:[^{}\\]|\\.)*\})[A-Za-z]*|\bqr(?:\/(?:[^\/\\\n]|\\.)*\/|\{(?:[^{}\\]|\\.|\{[^{}]*\})*\})[A-Za-z]*|\/\/[^\n]*|\/\*[\s\S]*?\*\/|"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|\b(?:module|import|take|as|object|role|enum|is|does|has|hidden|let|memo|self|match|case|if|else|for|in|loop|next|last|try|catch|throw|panic|confirm|defer|destroy|native|await|spawn|test|throws)\b|\b(?:int|float|rat|byte|string|char|bool|any|Maybe|Presence|true|false)\b|\b[0-9]+(?:\.[0-9]+)?\b|\^/gu;
+  const pattern = /(?<=[=!]~\s*)(?:m\/(?=[ \t]*\n)(?:[^\/\\]|\\.)*\/|m\/(?:[^\/\\\n]|\\.)*\/|s\/(?:[^\/\\\n]|\\.)*\/(?:[^\/\\\n]|\\.)*\/|m\{(?:[^{}\\]|\\.|\{[^{}]*\})*\}|s\{(?:[^{}\\]|\\.|\{[^{}]*\})*\}\s*\{(?:[^{}\\]|\\.)*\})[A-Za-z]*|\bqr(?:\/(?:[^\/\\\n]|\\.)*\/|\{(?:[^{}\\]|\\.|\{[^{}]*\})*\})[A-Za-z]*|\bqw(?:\/(?:[^\/\\]|\\.)*\/|\{(?:[^{}\\]|\\.|\{[^{}]*\})*\})|\/\/[^\n]*|\/\*[\s\S]*?\*\/|"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|\b(?:module|import|take|as|object|role|enum|is|does|has|hidden|let|memo|self|match|case|if|else|for|in|loop|next|last|try|catch|throw|panic|confirm|defer|destroy|native|await|spawn|test|throws)\b|\b(?:int|float|rat|byte|string|char|bool|any|Maybe|Presence|true|false)\b|\b[0-9]+(?:\.[0-9]+)?\b|\^/gu;
   const types = /^(?:int|float|rat|byte|string|char|bool|any|Maybe|Presence|true|false)$/u;
   for (const code of document.querySelectorAll('.docs-prose pre > code')) {
     const snippet = code.textContent;
@@ -30,7 +30,7 @@
       for (const match of snippet.matchAll(pattern)) {
         const word = match[0];
         const token = document.createElement('span');
-        const kind = /^(?:[ms]|qr)[/{]/.test(word) ? 'regex' : word.startsWith('/') ? 'comment' : /^['"]/.test(word) ? 'string'
+        const kind = /^(?:[ms]|qr)[/{]/.test(word) ? 'regex' : /^qw[/{]/.test(word) ? 'string' : word.startsWith('/') ? 'comment' : /^['"]/.test(word) ? 'string'
           : /^\d/.test(word) ? 'number' : word === '^' ? 'successor' : types.test(word) ? 'type' : 'keyword';
         token.className = 'token-' + kind;
         token.textContent = word;
