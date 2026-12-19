@@ -47,7 +47,7 @@ def main():
                 "chapter": chapter,
                 "source": open(path, encoding="utf-8").read(),
                 "expected": open(expected, encoding="utf-8").read() if os.path.exists(expected) else None,
-                # As the Bible's check runs them: NAME-rejected shows the compiler's diagnostic, NAME-tests runs
+                # As the Bible's check runs them: NAME-rejected shows the diagnostic from checking or running, NAME-tests runs
                 # as a test suite (-t).
                 "rejected": stem.endswith("-rejected"),
                 "tests": stem.endswith("-tests"),

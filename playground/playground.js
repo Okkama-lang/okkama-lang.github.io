@@ -813,7 +813,15 @@ function renderExpected() {
     ? `okkama run ${example.name}.ok, stderr`
     : `okkama run${example.tests ? ' -t' : ''} ${example.name}.ok`;
   let note;
-  if (example.rejected) note = 'The diagnostic the Bible shows.';
+  if (example.runtimeFailure) {
+    note = 'This example compiles. Run it to see the expected runtime error.';
+    const ran = run$.last;
+    if (ran && ran.source === example.source && ran.path === `${example.name}.ok` && ran.mode === 'run') {
+      note = ran.exit === 1 && ran.stdout === '' && ran.report.trimEnd() === example.expected.trimEnd()
+        ? '✓ The playground run reported the expected runtime error.'
+        : 'The playground run did not match the expected runtime error: see Output.';
+    }
+  } else if (example.rejected) note = 'The diagnostic the Bible shows.';
   else if (example.runs) {
     note = example.tests
       ? 'The test report, from the Bible (and “exit N” for a status other than 0).'
@@ -832,7 +840,7 @@ function renderExpected() {
   } else if (example.tests) note = 'A test suite’s report, from the Bible. It needs what the playground does not offer, so it runs only with okkama.';
   else note = 'What the program prints, from the Bible. It needs what the playground does not offer (files, processes or the environment), so it runs only with okkama.';
   const checked = state.results.problems;
-  if (example.rejected && checked && !checked.trap) {
+  if (example.rejected && !example.runtimeFailure && checked && !checked.trap) {
     const said = (checked.stderr || '').trimEnd();
     const shown = example.expected.trimEnd();
     if (said === shown) note += ' ✓ The playground’s check says the same.';
@@ -1181,7 +1189,7 @@ async function startRun() {
   const finish = () => {
     run$.skip = null;
     if (failure) appendOutput('stderr', failure);
-    run$.last = { source, path, mode, stdout: show.stdout, exit: result.exit };
+    run$.last = { source, path, mode, stdout: show.stdout, exit: result.exit, report: result.report || '' };
     const timing = show.clock > outcome.elapsed + 50
       ? `${seconds(show.clock)} on the program's clock, ${seconds(outcome.elapsed)} to compute`
       : seconds(outcome.elapsed);
@@ -1335,7 +1343,9 @@ function openExample(name, { updateUrl = true } = {}) {
   $('example').value = example.name;
   $('tab-expected').hidden = example.expected === null;
   const chapter = examples.chapters[example.chapter];
-  const runs = example.runs
+  const runs = example.runtimeFailure
+    ? (example.runs ? ' It compiles and fails at runtime on purpose: press Run.' : ' It fails at runtime in the CLI.')
+    : example.runs
     ? (example.tests ? ' A test suite: Run runs its tests (okkama run -t).' : ' It runs here: press Run.')
     : example.rejected ? ' The compiler rejects it on purpose.'
       : ' It needs files, processes or the environment, so it does not run here.';
@@ -1363,7 +1373,7 @@ function fillExamples() {
     }
     const option = document.createElement('option');
     option.value = example.name;
-    option.textContent = example.name.replace(/^\d\d-/, '') + (example.rejected ? ' (rejected)' : example.runs ? (example.tests ? ' · runs tests' : ' · runs') : example.tests ? ' (tests)' : '');
+    option.textContent = example.name.replace(/^\d\d-/, '') + (example.runtimeFailure ? ' (runtime error)' : example.rejected ? ' (rejected)' : example.runs ? (example.tests ? ' · runs tests' : ' · runs') : example.tests ? ' (tests)' : '');
     groups.get(key).append(option);
   }
 }

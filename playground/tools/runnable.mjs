@@ -5,8 +5,7 @@
 // can reach (`runs`; otherwise `refused` names them). It is then run with empty standard input, as the Bible's
 // build.py runs it (a test suite, NAME-tests, runs its tests as `okkama run -t`), and what it shows (standard
 // output, then "exit N" for a status other than 0) is compared with the Bible's expected output (`matches`),
-// without the Bible's doctest lines: the playground does not run documentation examples. Rejected examples do not
-// run. Prints the counts and every mismatch.
+// without the Bible's doctest lines: the playground does not run documentation examples. Compiler rejections do not run. Intentional RuntimeError fixtures are built and checked at runtime. Prints the counts and every mismatch.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
@@ -21,17 +20,20 @@ const index = JSON.parse(readFileSync(`${root}examples.json`, 'utf8'));
 const files = Object.fromEntries(Object.entries(index.files).filter(([path]) => path.endsWith('.ok')));
 compiler.setFiles(JSON.stringify({ files }));
 const provided = new Set();
-const counts = { runs: 0, matches: 0, refused: 0, rejected: 0, tests: 0 };
+const counts = { runs: 0, matches: 0, refused: 0, rejected: 0, runtimeFailures: 0, tests: 0 };
 const mismatches = [];
 
 for (const example of index.examples) {
   delete example.runs;
   delete example.refused;
   delete example.matches;
-  if (example.rejected) {
+  delete example.runtimeFailure;
+  const runtimeFailure = example.rejected && example.expected?.startsWith("RuntimeError:");
+  if (example.rejected && !runtimeFailure) {
     counts.rejected++;
     continue;
   }
+  if (runtimeFailure) example.runtimeFailure = true;
   const path = `${example.name}.ok`;
   const built = JSON.parse(compiler.build(JSON.stringify({ source: example.source, path, tests: example.tests })));
   if (!built.ok) {
@@ -64,6 +66,14 @@ for (const example of index.examples) {
     continue;
   }
   const stdout = ran.output.filter(piece => piece.stream === 'stdout').map(piece => piece.text).join('');
+  if (runtimeFailure) {
+    example.runs = true;
+    example.matches = ran.exit === 1 && ran.output.length === 0
+      && (ran.report || '').trimEnd() === example.expected.trimEnd();
+    counts.runtimeFailures++;
+    if (!example.matches) mismatches.push(`${example.name}: expected runtime failure; exit ${ran.exit}, report ${JSON.stringify(ran.report)}`);
+    continue;
+  }
   // As build.py compares: the output without its last newlines, by lines.
   const trimmed = stdout.replace(/\n+$/, '');
   const lines = trimmed ? trimmed.split('\n') : [];
@@ -79,5 +89,6 @@ for (const example of index.examples) {
 }
 
 writeFileSync(`${root}examples.json`, `${JSON.stringify(index)}\n`);
-console.log(`examples: ${counts.runs} run (${counts.matches} as the Bible prints), ${counts.refused} need what the playground lacks, ${counts.rejected} rejected; ${counts.tests} of the runs are test suites (okkama run -t)`);
+console.log(`examples: ${counts.runs} run (${counts.matches} as the Bible prints), ${counts.refused} need what the playground lacks, ${counts.rejected} compiler rejections, ${counts.runtimeFailures} expected runtime failures; ${counts.tests} of the runs are test suites (okkama run -t)`);
+if (mismatches.length) process.exitCode = 1;
 for (const line of mismatches) console.log(`  ${line}`);
