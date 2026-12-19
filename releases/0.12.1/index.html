@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="What’s new in Okkama 0.12.1: regex patterns, collection metaoperators, and upgrade notes from 0.10.0.">
+<title>What’s new in Okkama 0.12.1 · Okkama</title>
+<link rel="canonical" href="https://okkama-lang.github.io/releases/0.12.1/">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/docs/reader.css">
+<script defer src="/app.js"></script>
+</head><body class="docs-body">
+<a class="skip-link" href="#content">Skip to content</a>
+<header class="header"><div class="shell header-inner">
+<a class="brand" href="/" aria-label="Okkama, home"><span class="brand-mark" aria-hidden="true">0&lt;</span><span>okkama<span class="brand-dot">.</span></span></a>
+<button class="menu-toggle" type="button" aria-expanded="false" aria-controls="navigation" aria-label="Open menu"><span></span><span></span></button>
+<nav class="nav" id="navigation" aria-label="Main navigation"><a href="/start/">Try Okkama</a><a href="/manifesto/">Manifesto</a><a href="/playground/">Playground</a><a href="/tutorial/">Tutorial</a><a href="/docs/">Docs</a><a href="/articles/">Articles</a><a href="/releases/">Releases</a><a href="/man/">Standard library</a><a class="nav-github" href="https://github.com/Okkama-lang/okkama">GitHub</a></nav></div></header>
+<main class="docs-home" id="content">
+<p class="docs-kicker"><a href="/releases/">OKKAMA / RELEASES</a> / 0.12.1</p>
+<h1>What’s new in 0.12.1<span class="docs-dot">.</span></h1>
+<p class="docs-lead">Match a route and name its parameters in one line. Sum a collection without writing a loop. Okkama 0.12.1 lets the code say more about what it’s doing.</p>
+<div class="docs-prose release-prose">
+<p><strong>Released December 19, 2026.</strong> This is the jump from 0.10.0 to the third stable line: it includes the language additions developed in 0.11, the changes shipped in 0.12.0, and the final metaoperator syntax in 0.12.1. If you’re upgrading, go straight to 0.12.1.</p>
+<p><a href="https://github.com/Okkama-lang/okkama/blob/v0.12.1/CHANGELOG.md#0121--2026-12-19">Full changelog ↗</a> · <a href="https://github.com/Okkama-lang/okkama/compare/v0.10.0...v0.12.1">Compare 0.10.0 and 0.12.1 ↗</a></p>
+<h2>Match the shape, not just the value</h2>
+<p>A <code>match</code> can pull an argument and the remaining options out of an array, classify an HTTP status with <code>case 200..300</code>, or name a route parameter directly in a regex case.</p>
+<pre><code><span class="token-keyword">match</span> path {
+    <span class="token-keyword">case</span> <span class="token-string">"/health"</span>: <span class="token-string">"health check"</span>;
+    <span class="token-keyword">case</span> <span class="token-regex">m{^/users/(?&lt;id&gt;\d+)$}</span>: <span class="token-string">"show user "</span> + id;
+    <span class="token-keyword">case</span> _: <span class="token-string">"not found"</span>;
+}</code></pre>
+<p>Perl-inspired regex literals are checked at compile time. Use <code>m/…/</code> to match, <code>s/…/…/g</code> for global replacement, or <code>qr/…/</code> for a reusable regex. Named captures are available where the match succeeded.</p>
+<h2>Read the operation before the collection</h2>
+<pre><code><span class="token-keyword">let</span> total = <span class="token-keyword">@+</span> prices <span class="token-keyword">else</span> <span class="token-number">0</span>;
+<span class="token-keyword">let</span> strictly_ordered = <span class="token-keyword">@&lt;</span> timestamps;
+<span class="token-keyword">let</span> endpoints = prices[<span class="token-number">0</span>, #];</code></pre>
+<p><code>@+ prices</code> returns a <code>Maybe</code>; the <code>else 0</code> supplies the value for an empty collection. The arithmetic and bitwise forms fold from the first element. The comparison forms check adjacent elements and return a <code>bool</code>: <code>@&lt;</code> means each item is strictly less than the next, and is true for zero or one item. These operators also accept integer ranges where their operand types support the operation.</p>
+<p><strong>Coming from 0.12.0?</strong> Write <code>@+ prices</code> instead of <code>prices[+]</code>, and <code>@&lt; timestamps</code> instead of <code>timestamps[&lt;]</code>. The operations haven’t changed; the old postfix forms are rejected with a migration hint. Keep the <code>@</code> attached to the operator. Subscripts are still subscripts: <code>prices[0, #]</code> selects the first and last items of a nonempty array, and <code>prices[..3]</code> is a slice.</p>
+<h2>Less ceremony in everyday code</h2>
+<ul>
+<li><code>method in qw{GET HEAD}</code> tests membership in a list of words. Use <code>$</code> for the current item in a simple <code>filter</code> or <code>map</code>.</li>
+<li>Put a guard on a <code>for</code>, an array element, or a map entry. Build arrays with spreads, including all cases of a payload-free enum.</li>
+<li>Use <code>if let</code> to work with a present value, or <code>let … else return</code> (also <code>next</code> or <code>last</code>) to leave early on absence. Match an enum case with <code>.case</code> where its type is known.</li>
+<li>Pass named arguments with <code>:name</code> when the variable already has that name. Use <code>uses</code> when an action intentionally delegates its exact signature to a field.</li>
+</ul>
+<h2>Library and tooling</h2>
+<p>The standard library adds sliding windows, adjacent grouping, split helpers for sequences and text, and <code>ExtremesBy</code> to find the items with the minimum and maximum keys. The language server offers compiler-suggested fixes and completes enum cases in nested patterns. The VS Code 0.14.1 extension highlights the prefix metaoperators.</p>
+<h2>Before you upgrade from 0.10.0</h2>
+<ul>
+<li><strong>Rebuild bytecode:</strong> 0.12 uses SPB 21 and won’t load SPB 20 files.</li>
+<li><strong>Review regex alternatives:</strong> a search with <code>Regex("a|ab")</code> now finds <code>a</code> in <code>ab</code>, rather than the longest alternative. Put <code>ab</code> first if that is what you want. Whole-input matching can still try the other alternative.</li>
+<li><strong>Review array patterns:</strong> <code>case [x, y]</code> binds two names, even if variables with those names already exist. Use a guard such as <code>case _ if xs == [x, y]</code> to compare with existing values. A standalone <code>_</code> is not a variable or parameter name; it remains a wildcard in patterns.</li>
+<li><strong>Separate division from literal syntax:</strong> use a space in <code>qw / 2</code> or <code>case m / 2</code> if those names are variables.</li>
+<li><strong>Check accumulator types and Unicode-sensitive code:</strong> <code>reduce</code> now rejects a block that changes the accumulator’s type. <code>lower()</code>, <code>upper()</code> and regex flag <code>i</code> now use Unicode 18.0 casing.</li>
+</ul>
+<h2>Downloads</h2>
+<p><a href="https://github.com/Okkama-lang/okkama/releases/tag/v0.12.1">Download Okkama 0.12.1 ↗</a> for macOS (Apple Silicon and Intel) or Linux (ARM64 and x86-64). The <a href="https://github.com/Okkama-lang/okkama/releases/download/v0.12.1/okkama-vscode-0.12.1.vsix">VS Code extension</a> (<a href="https://github.com/Okkama-lang/okkama/releases/download/v0.12.1/okkama-vscode-0.12.1.vsix.sha256">SHA-256</a>) is a separate install. <a href="/playground/">Try Okkama in the browser</a>.</p>
+</div>
+</main>
+<footer class="footer"><div class="shell footer-inner"><a class="brand" href="/" aria-label="Okkama, home"><span class="brand-mark" aria-hidden="true">0&lt;</span><span>okkama<span class="brand-dot">.</span></span></a><p>Objects. Roles. Explicit transitions.</p><div><a href="/docs/">Docs</a><a href="/articles/">Articles</a><a href="/releases/">Releases</a><a href="https://github.com/Okkama-lang/okkama">GitHub</a></div></div></footer>
+</body></html>

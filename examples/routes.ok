@@ -1,0 +1,21 @@
+module routes v1.0.0;
+import "io/stdout" take Stdout;
+
+object Router {
+    Router();
+    route(path is string) is string {
+        match path {
+            case "/health": "health check";
+            case m{^/users/(?<id>\d+)$}: "show user " + id;
+            case _: "not found";
+        }
+    }
+}
+
+main() is int {
+    let out = Stdout();
+    out.writeln(Router().route("/health"));
+    out.writeln(Router().route("/users/42"));
+    out.writeln(Router().route("/users/nope"));
+    0;
+}
