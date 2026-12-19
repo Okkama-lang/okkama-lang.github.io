@@ -364,9 +364,16 @@ function token(stream, state) {
     // ^field = value (a successor's update) and ^Type (a successor type); otherwise bitwise xor.
     return stream.match(/^\s*[A-Za-z_]/, false) ? 'successor' : 'operator';
   }
+  // Collection metaoperators (Okkama-lang/okkama#1619): @+ xs, @<= xs; `@%K:V` stays an array-of-maps type.
+  if (ch === '@' && stream.match(/^@(?:<=|>=|[-+*/&|^<>]|%(?![A-Za-z_@%]))/)) return 'operator';
   if ((ch === '@' || ch === '%') && stream.match(/^[@%](?=[A-Za-z_@%])/)) return 'collection';
   if (stream.match('??') || stream.match('?.') || stream.match('**') || stream.match('?')) return 'invalid';
-  if (/[$`#]/.test(ch)) {
+  // `$` is the current element (#1570) and `#` the last index in a subscript (#1599).
+  if (ch === '$' || ch === '#') {
+    stream.next();
+    return 'operator';
+  }
+  if (ch === '`') {
     stream.next();
     return 'invalid';
   }
