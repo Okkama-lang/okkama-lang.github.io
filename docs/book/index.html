@@ -21,12 +21,12 @@
 <nav aria-label="Contents"><ol id="book-chapters"><li><a href="#getting-started">Getting started</a></li><li><a href="#part-i--philosophy-and-first-steps">Part I — Philosophy and First Steps</a></li><li><a href="#chapter-1-why-okkama">Chapter 1. Why Okkama</a></li><li><a href="#chapter-2-a-first-program">Chapter 2. A First Program</a></li><li><a href="#chapter-3-lexical-structure">Chapter 3. Lexical Structure</a></li><li><a href="#part-ii--values-and-types">Part II — Values and Types</a></li><li><a href="#chapter-4-the-type-system-at-a-glance">Chapter 4. The Type System at a Glance</a></li><li><a href="#chapter-5-numbers-int-float-rat-and-byte">Chapter 5. Numbers: int, float, rat, and byte</a></li><li><a href="#chapter-6-strings-and-characters">Chapter 6. Strings and Characters</a></li><li><a href="#chapter-7-booleans-and-the-absence-of-null">Chapter 7. Booleans and the Absence of Null</a></li><li><a href="#chapter-8-arrays-maps-and-ranges">Chapter 8. Arrays, Maps, and Ranges</a></li><li><a href="#chapter-9-the-top-type-any">Chapter 9. The Top Type any</a></li><li><a href="#chapter-10-builtin-value-behavior">Chapter 10. Builtin Value Behavior</a></li><li><a href="#part-iii--expressions-and-statements">Part III — Expressions and Statements</a></li><li><a href="#chapter-11-expressions">Chapter 11. Expressions</a></li><li><a href="#chapter-12-statements-and-control-flow">Chapter 12. Statements and Control Flow</a></li><li><a href="#chapter-13-functional-collection-operations">Chapter 13. Functional Collection Operations</a></li><li><a href="#chapter-14-failure-throw-panic-trycatch">Chapter 14. Failure: throw, panic, try/catch</a></li><li><a href="#chapter-15-defer">Chapter 15. defer</a></li><li><a href="#part-iv--objects">Part IV — Objects</a></li><li><a href="#chapter-16-objects-and-fields">Chapter 16. Objects and Fields</a></li><li><a href="#chapter-17-constructors">Chapter 17. Constructors</a></li><li><a href="#chapter-18-actions">Chapter 18. Actions</a></li><li><a href="#chapter-19-successor-actions-and-immutability">Chapter 19. Successor Actions and Immutability</a></li><li><a href="#chapter-20-ownership-scope-and-destroy">Chapter 20. Ownership, Scope, and destroy</a></li><li><a href="#chapter-21-lexical-scope-boundaries">Chapter 21. Lexical Scope Boundaries</a></li><li><a href="#part-v--abstraction">Part V — Abstraction</a></li><li><a href="#chapter-22-roles">Chapter 22. Roles</a></li><li><a href="#chapter-23-role-fakes-and-testing">Chapter 23. Role Fakes and Testing</a></li><li><a href="#chapter-24-enums">Chapter 24. Enums</a></li><li><a href="#chapter-25-generic-type-parameters">Chapter 25. Generic Type Parameters</a></li><li><a href="#part-vi--programs-in-the-large">Part VI — Programs in the Large</a></li><li><a href="#chapter-26-modules-and-imports">Chapter 26. Modules and Imports</a></li><li><a href="#chapter-27-the-native-runtime-boundary-overview">Chapter 27. The Native Runtime Boundary (Overview)</a></li><li><a href="#chapter-28-debugging-and-diagnostics">Chapter 28. Debugging and Diagnostics</a></li><li><a href="#chapter-29-what-okkama-deliberately-leaves-out">Chapter 29. What Okkama Deliberately Leaves Out</a></li><li><a href="#chapter-30-design-patterns-composition-over-inheritance">Chapter 30. Design Patterns: Composition over Inheritance</a></li><li><a href="#chapter-31-the-road-ahead-designed-and-planned-features">Chapter 31. The Road Ahead: Designed and Planned Features</a></li><li><a href="#appendices">Appendices</a></li><li><a href="#appendix-a-reserved-and-removed-words">Appendix A. Reserved and Removed Words</a></li><li><a href="#appendix-b-implementation-status">Appendix B. Implementation Status</a></li><li><a href="#appendix-c-quick-reference-card">Appendix C. Quick Reference Card</a></li></ol></nav>
 <p data-no-chapters hidden role="status">No matching chapters.</p></details></aside>
 <article class="docs-prose" aria-labelledby="book-title">
-<header class="docs-bookhead"><p class="docs-kicker">OKKAMA / v0.10.0</p><h1 id="book-title">The Okkama Book<span class="docs-dot">.</span></h1>
+<header class="docs-bookhead"><p class="docs-kicker">OKKAMA / v0.12.1</p><h1 id="book-title">The Okkama Book<span class="docs-dot">.</span></h1>
 <p class="docs-lead">Versioned snapshot of the upstream book. For a short, hands-on path, start with the tutorial.</p>
-<p class="docs-meta"><a href="/docs/book-ru/" lang="ru">Read in Russian</a> · <a href="/tutorial/">Skip to the tutorial</a> · <a href="https://github.com/Okkama-lang/okkama/blob/v0.10.0/docs/OkkamaBook.md">View source</a> · <a href="/docs/UPSTREAM-LICENSE.txt">License</a></p></header>
+<p class="docs-meta"><a href="/docs/book-ru/" lang="ru">Read in Russian</a> · <a href="/tutorial/">Skip to the tutorial</a> · <a href="https://github.com/Okkama-lang/okkama/blob/v0.12.1/docs/OkkamaBook.md">View source</a> · <a href="/docs/UPSTREAM-LICENSE.txt">License</a></p></header>
 <p><strong>A complete guide to the Okkama programming
 language</strong></p>
-<p>Edition: Okkama 0.10.0, the second stable line. An even minor version
+<p>Edition: Okkama 0.12.1, the third stable line. An even minor version
 (0.8, 0.10, …) is stable and an odd one unstable; the patch number is
 for small fixes.</p>
 <p>This book is a textbook. It teaches the language from first
@@ -37,9 +37,9 @@ disagree, the implementation is right: the compiler and runtime in
 <code>okkama-rs/crates/</code>, the standard library in
 <code>std/</code>, and the executable conformance cases in
 <code>conformance/cases/</code>. Every rule with its reason is in <a
-href="https://github.com/Okkama-lang/okkama/blob/v0.10.0/docs/OkkamaBible/OkkamaBible.md">the
+href="https://github.com/Okkama-lang/okkama/blob/v0.12.1/docs/OkkamaBible/OkkamaBible.md">the
 Okkama Bible</a>; a shorter first look is <a
-href="https://github.com/Okkama-lang/okkama/blob/v0.10.0/docs/tour.md">the
+href="https://github.com/Okkama-lang/okkama/blob/v0.12.1/docs/tour.md">the
 tour</a>.</p>
 <p><strong>About the examples.</strong> A code block that starts with
 <code>module</code> is a complete program: it compiles and runs as
@@ -50,7 +50,7 @@ both editions); the rest are illustrative, such as signatures shown
 alone.</p>
 <h2 id="getting-started">Getting started</h2>
 <p>Install Okkama from a release package or from source as <a
-href="https://github.com/Okkama-lang/okkama/blob/v0.10.0/docs/install.md">the
+href="https://github.com/Okkama-lang/okkama/blob/v0.12.1/docs/install.md">the
 install guide</a> describes, then:</p>
 <pre class="sh"><code>blade new hello &amp;&amp; cd hello       # a project: blade.toml and src/main.ok
 okkama src/main.ok                # run it (short for `okkama run src/main.ok`)
@@ -99,7 +99,7 @@ beside it <code>out.spb.map</code>, the source places of its
 instructions, from which <code>okkama exec</code> draws the stack of a
 failure. <code>sparrow check out.spb</code> verifies a file without
 running it. See the <a
-href="https://github.com/Okkama-lang/okkama/blob/v0.10.0/okkama-rs/README.md">Rust
+href="https://github.com/Okkama-lang/okkama/blob/v0.12.1/okkama-rs/README.md">Rust
 implementation guide</a> for building the tools.</p>
 <p>Sparrow can bound a run, for untrusted programs or services
 (<code>okkama exec</code>, <code>okkama run</code>,
@@ -403,6 +403,10 @@ calls. <code>withdrawal</code> is unrelated and remains legal. This
 blocks the conventional copy-setter API at the source boundary; fluent
 builders disguised as other verbs are rejected during API design
 review.</p>
+<p>Standalone <code>_</code> cannot name a variable or parameter;
+replace <code>let _ = …</code> with a named binding such as
+<code>let ignored = …</code>. Wildcard/remainder patterns and
+identifiers such as <code>_name</code> remain valid.</p>
 <h3 id="32-literals">3.2 Literals</h3>
 <p>The runtime-supported literals are:</p>
 <!-- check: fragment -->
@@ -449,11 +453,12 @@ with a decimal point or an exponent is a <code>float</code> (binary64);
 exact arithmetic uses <code>rat</code> (Chapter 5), and the standard
 library has a <code>Decimal</code> object for money and similar
 values.</p>
-<p>There is <strong>no byte literal</strong> — bytes are constructed
-with the checked call <code>byte(value)</code> (Chapter 5) — and
-<strong>no regex literal</strong>: portable regular expressions are
-implemented as an ordinary stdlib object over plain string patterns
-(<code>Regex("[a-z]+")</code>, Chapter 31.3), never as lexer syntax.</p>
+<p>Regexes are literals: <code>m/…/</code>, <code>s/…/…/</code> and
+<code>qr/…/</code>, with braces too (Section 6.1). The first two stand
+only after <code>=~</code> or <code>!~</code>, so everywhere else a
+slash divides.</p>
+<p>There is <strong>no byte literal</strong>: bytes are constructed with
+the checked call <code>byte(value)</code> (Chapter 5).</p>
 <h3 id="33-reserved-and-removed-words">3.3 Reserved and removed
 words</h3>
 <p>The following words and symbols are not valid Okkama 1.0 syntax and
@@ -805,6 +810,121 @@ the character back — a value outside the Unicode scalar values (above
 the native boundary (for example
 <code>runtime/fs.path_encode(string) is @byte</code>); nothing decodes
 bytes into text implicitly.</p>
+<h3 id="61-regexes">6.1 Regexes</h3>
+<p>A pattern has a notation of its own, taken from Perl. The letter
+before it says what to do: <code>m/…/</code> matches,
+<code>s/…/…/</code> substitutes and <code>qr/…/</code> is the regex
+itself, a value of type <code>Regex</code>. The operators are
+<code>=~</code> and its opposite <code>!~</code>.</p>
+<!-- check: run output -->
+
+<pre class="typescript"><code>module orders v1.0.0;
+
+import &quot;io/stdout&quot; take Stdout;
+
+enum OrderError is Error = (line(text is string));
+
+object Order {
+    has id is string;
+    has note is string;
+
+    // &quot;#1042: two books&quot;, and the note may be missing.
+    Order(line is string) {
+        confirm line =~ m/^#(?&lt;number&gt;\d+)(?::\s*(?&lt;rest&gt;.*))?$/ else throw OrderError.line(line);
+        id = number;
+        note = rest else &quot;no note&quot;;
+    }
+
+    text() is string { id + &quot;, &quot; + note; }
+}
+
+main() is int {
+    let out = Stdout();
+    out.writeln(Order(&quot;#1042: two books&quot;).text());
+    out.writeln(Order(&quot;#7&quot;).text());
+
+    let mail = &quot;Ann &lt;ann@example.org&gt;&quot;;
+    out.writeln(mail =~ m/&lt;([^&gt;]+)&gt;/ else &quot;nobody&quot;);
+    if mail =~ m/@(?&lt;host&gt;[\w.]+)/ &amp;&amp; host !~ m/\.test$/ {
+        out.writeln(host);
+    }
+
+    out.writeln(&quot;2026-12-17&quot; =~ s/(\d+)-(\d+)-(\d+)/$3.$2.$1/);
+    for &quot;a1 b22 c333&quot; =~ m/\d+/g -&gt; found {
+        out.writeln(found.text());
+    }
+    0;
+}</code></pre>
+<pre class="text"><code>1042, two books
+7, no note
+ann@example.org
+example.org
+17.12.2026
+1
+22
+333</code></pre>
+<p>The pattern alone decides what a match gives:</p>
+<ul>
+<li><strong>no group</strong>: a <code>bool</code>. Parentheses that
+only group are <code>(?:…)</code>;</li>
+<li><strong>one group without a name</strong>: its text, a
+<code>Maybe&lt;string&gt;</code>, so <code>else</code> gives the value
+for a text that does not match;</li>
+<li><strong>named groups</strong>: a <code>bool</code>, and each name is
+a variable wherever the match is certain: in the branch of the
+<code>if</code>, to the right of <code>&amp;&amp;</code>, after
+<code>confirm … else throw</code>, in <code>return x if …</code> and in
+the body of a guarded <code>case</code>. It is a <code>string</code>, or
+a <code>Maybe&lt;string&gt;</code> when the pattern can match without
+that group, as <code>rest</code> above.</li>
+</ul>
+<p>A group is always text; <code>number.int()</code> and the like make
+it a number. There is no <code>$1</code> left over from an earlier
+match: <code>$1</code>, <code>${name}</code>, <code>$0</code> for the
+whole match and <code>$$</code> for a dollar sign belong to the
+replacement of <code>s/…/…/</code> alone. A substitution returns a new
+string, and a program that drops it does not compile.</p>
+<p>Flags follow the last slash: <code>i</code> ignores case,
+<code>m</code> gives <code>^</code> and <code>$</code> at every line,
+<code>s</code> lets <code>.</code> match a line break, <code>x</code>
+allows spaces, line breaks and <code># comments</code> in the pattern,
+<code>a</code> keeps the classes to ASCII, and <code>g</code> takes
+every match. <code>text =~ m/…/g</code> is a walk for <code>for</code>,
+and each match has the actions of Section 31.3. Braces may replace the
+slashes, which is kind to paths: <code>m{^/usr/(\w+)}</code>.</p>
+<!-- check: body pre="let path = \"/users/7\";" -->
+
+<pre class="typescript"><code>let page = match path {
+    case &quot;/health&quot;: &quot;health&quot;;
+    case m{^/users/(?&lt;id&gt;\d+)$} if id != &quot;0&quot;: &quot;user &quot; + id;
+    case m/^\/static\//i: &quot;static&quot;;
+    case _: &quot;not found&quot;;
+};</code></pre>
+<p>In a <code>match</code> over a string, a case may be a regex (#1580).
+It is tried in order with the other cases, on the subject evaluated
+once, with the search of <code>=~</code>: <code>m/world/</code> finds
+<code>"hello world"</code>, and a whole-text match writes <code>^</code>
+and <code>$</code>. A hit binds the named groups for the guard and the
+body; a false guard goes on to the next case without a second search, so
+for <code>"ab"</code>, <code>case m/(?&lt;c&gt;.)/ if c == "b"</code>
+sees <code>"a"</code> and fails. The regex is the whole pattern of its
+case (<code>case m/a/, "b"</code> is a syntax error), binds named groups
+only (an unnamed group is refused with <code>(?:…)</code> as the fix)
+and takes no <code>g</code>. Any flag but <code>g</code> is allowed. A
+regex case proves no coverage, even <code>m/.*/</code>: a match that
+gives a value ends with <code>case _</code>. Right after
+<code>case</code>, <code>m/</code> and <code>m{</code> always start a
+regex; a name <code>m</code> divided there takes a space,
+<code>case m / 2</code>.</p>
+<p>A wrong regex is a compile-time error, and the message shows the text
+to write instead, made from your own pattern:</p>
+<!-- check: error "Write:" wrap=body -->
+
+<pre class="typescript"><code>let name = &quot;Ann&quot;;
+if name =~ /^a/ { 1; }    // Write: name =~ m/^a/</code></pre>
+<p>A pattern that arrives as data goes to
+<code>Regex(expression)</code>. Section 31.3 has the dialect and the
+library around it.</p>
 <h2 id="chapter-7-booleans-and-the-absence-of-null">Chapter 7. Booleans
 and the Absence of Null</h2>
 <p><code>true</code> and <code>false</code> are the two
@@ -861,7 +981,73 @@ is a runtime error unless an <code>else</code> fallback is present:
 <code>xs[9] else 0;</code></li>
 <li>Ranges expand inside array literals: <code>[0, 2..=4, 9]</code> is
 <code>[0, 2, 3, 4, 9]</code>.</li>
+<li>An array or a variadic binding spreads inside a literal (#1600):
+<code>[0, middle..., 9]</code>. Spreads go anywhere, as often as needed;
+each source evaluates once in its place, opens one level, and may carry
+a guard (<code>[flags... if release]</code>, a skipped source is not
+evaluated). Elements join as they are, so they must already have the
+array's element type; a string spreads its characters as
+<code>s.characters()...</code>.</li>
+<li>A payload-free enum spreads its cases (#1602):
+<code>[Color...]</code> is every case once, in declaration order, so
+<code>for [Color...] -&gt; color { … }</code> visits them all. It mixes
+with other parts and takes a guard, evaluated once. An enum with a
+payload case (<code>Maybe</code> too) is refused even under a false
+guard; the form exists only inside an array literal.</li>
 </ul>
+<h3 id="slices-and-multiple-selectors">Slices and multiple
+selectors</h3>
+<p>A subscript on <code>@T</code> with one integer returns
+<code>T</code>; a range or several comma-separated selectors returns
+<code>@T</code>, even with zero or one elements. Only the outer array is
+selected. Elements keep their type and identity; order, duplicates and
+overlaps are preserved, and the source is unchanged.</p>
+<!-- check: body -->
+
+<pre class="typescript"><code>let items = [10, 20, 30, 40, 50];
+let one is int = items[#];                 // 50
+let slice is @int = items[2..3];           // [30]
+let inclusive = items[2..=2];              // [30]
+let empty_slice = items[2..2];                    // []
+let prefix = items[..3];                  // [10, 20, 30]
+let tail = items[# - 2..];                 // [30, 40, 50]
+let all = items[..];                      // [10, 20, 30, 40, 50]
+let repeated = items[0..3, 2..4, 0];       // [10, 20, 30, 30, 40, 10]
+let ends = items[0, #];                    // [10, 50]
+let fallback = items[0, 99] else [7];      // [7], the whole result
+let matrix = [[1, 2], [3, 4, 5]];
+let final_item is int = matrix[#][#];            // 5
+let empty is @int = [];
+let absent = empty[#] else 0;              // 0
+let typed is @int = empty[0..0];           // []</code></pre>
+<p>Bounds require <code>int</code>, without implicit conversion from
+<code>byte</code>. Half-open <code>start..end</code> requires
+<code>0 &lt;= start &lt;= end &lt;= size</code>; omitted bounds mean
+zero and size. An inclusive <code>..=</code> needs a valid element index
+at or after the start, checked before adding one. Negative, reversed or
+excessive bounds fail; there is no clamping or counting backwards.</p>
+<p><code>#</code> is the already evaluated receiver's size minus one,
+usable in ordinary integer arithmetic. It binds to the nearest enclosing
+subscript; in <code>items[indices[#]]</code> it belongs to
+<code>indices</code>. An anonymous action written in that scope retains
+the binding. A free <code>#</code> is an error. The fallback is outside
+its selection's scope, but can see an enclosing subscript's
+receiver.</p>
+<p>The receiver runs once. Selectors run once in written order; both
+explicit bounds of the current range run before checking it, even with
+an invalid start. The first miss skips all later selectors.
+<code>else</code> runs once on a miss and replaces the entire result; it
+must have the result type, or terminate with <code>throw</code> or
+<code>panic</code>. A valid empty slice succeeds without a fallback.
+Side effects are not undone, and unrelated thrown errors, arithmetic
+failures and the array size limit (4,294,967,295 elements) are not
+bounds misses. The parsing rules of <code>confirm … else</code> still
+apply. Strings keep <code>slice</code> and <code>characters</code>; maps
+keep single-key lookup.</p>
+<!-- check: error "Branches produce different types: @int and int" wrap=body -->
+
+<pre class="typescript"><code>let items = [10, 20, 30];
+let chosen = items[0, 2] else 0;</code></pre>
 <h3 id="82-maps">8.2 Maps</h3>
 <p>Map literals use <strong>brackets</strong>, not braces, and the keys
 are <em>expressions</em>:</p>
@@ -1088,6 +1274,11 @@ indexing, use as a map key, and <code>match</code> on an
 <li>An <code>any</code> value cannot be thrown, and <code>any</code> is
 not a <code>catch</code> type: catch an error enum or <code>Error</code>
 (Chapter 14) before boxing a value for transport.</li>
+<li>An <code>any</code> boundary takes the <em>finished</em> value and
+says nothing about the computation behind it:
+<code>let total is any = xs.reduce(0) -&gt; a, b { a + b; };</code> adds
+<code>int</code> values and boxes the sum. For an accumulator of type
+<code>any</code>, start from a value of type <code>any</code>.</li>
 <li>Repeated <code>any</code> boundaries do not nest boxes.</li>
 <li><code>@any</code> and <code>%K:any</code> preserve the same opacity
 per element. Map <em>keys</em> cannot be <code>any</code>.</li>
@@ -1316,7 +1507,7 @@ Statements</h2>
 ||                     boolean or        (bool operands only)
 &amp;&amp;                     boolean and       (bool operands only)
 &lt;-                     stream write
-==  !=                 equality          (strict same-category)
+==  !=  in             equality          (strict same-category), membership (11.7)
 ..  ..=                range construction
 &lt;  &lt;=  &gt;  &gt;=           numeric ordering  (same category only)
 |                      bitwise or
@@ -1325,8 +1516,9 @@ Statements</h2>
 &lt;&lt;  &gt;&gt;  &gt;&gt;&gt;             fixed-width shifts
 +  -                   addition/concat, subtraction (also arrays and maps, 8.2a)
 *  /  %                multiplication, division, modulo
-!  -  ~                unary not, unary minus, bitwise complement
-postfix                calls, member access, indexing, unpack `...`</code></pre>
+=~  !~                 regex match and substitution (6.1)
+@op  !  -  ~           unary not, unary minus, bitwise complement
+postfix                calls, member access, indexing and array selection, unpack `...`</code></pre>
 <p><code>try?</code> and <code>try!</code> (Chapter 14.5) are prefix
 forms written without a space after <code>try</code>; they cover the
 whole operand to their right up to <code>else</code>, so
@@ -1423,6 +1615,31 @@ index/key is missing. Without it, a missing index/key is a runtime
 error. Like the fallback of a <code>Maybe</code>, it may be
 <code>throw error</code> or <code>panic "…"</code> (#1267): the error is
 built only on the missing path.</p>
+<!-- check: body pre="let prices is %string:int = [\"tea\": 3];\nlet seen is Maybe<int> = Maybe.some(1);" -->
+
+<pre class="typescript"><code>for [&quot;tea&quot;, &quot;soup&quot;] -&gt; item {
+    let price = prices[item] else next;
+    price + 1;
+}
+let first = seen else return 1;</code></pre>
+<p>A <code>let</code> whose whole value is an index or key read, or a
+<code>Maybe</code>, may end with an exit in place of a fallback:
+<code>next</code>, <code>last [value]</code> or
+<code>return [value]</code> (#1605). The source is evaluated once. When
+the value is there, the name gets it, one layer unwrapped; when it is
+absent, the exit runs as the standalone statement would, and its value
+is computed only then. It is the <code>match</code> with the cases
+<code>Maybe.some(v): v</code> and <code>Maybe.none { exit; }</code>. The
+exit ends only a whole <code>let</code>: inside an expression
+(<code>(m else return 0) + 1</code>), an argument
+(<code>f(m else next)</code>) or a rebind it is a syntax error, and a
+value that is neither a <code>Maybe</code> nor such a read is refused
+(<code>`let … else return` needs a Maybe or an index or key read as the whole value, and this is int</code>).</p>
+<p>Array slices and multiple selectors (8.1) use the same postfix
+precedence. Their <code>else</code> replaces the whole array result, so
+<code>xs[0, 9] else []</code> has type <code>@T</code>; a successful
+empty slice does not run it. <code>#</code> is a primary expression
+within a subscript, usable in integer arithmetic.</p>
 <h3 id="116-if-and-match-as-expressions">11.6 <code>if</code> and
 <code>match</code> as expressions</h3>
 <p><code>if</code> is an expression when both branches are present;
@@ -1455,6 +1672,142 @@ the block form: the condition is evaluated once and only the chosen
 branch runs.</p>
 <p><code>match</code> may also be used in expression position with the
 same syntax as the match statement (Chapter 12).</p>
+<h3
+id="117-prefix-metaoperator-reductions-and-collection-comparisons">11.7
+Prefix metaoperator reductions and collection comparisons</h3>
+<p>A prefix metaoperator processes a flat array or integer range:</p>
+<!-- check: body -->
+
+<pre class="typescript"><code>let values = [1, 2, 3];
+let total = @+ values else 0;
+let product = @* (1..6) else 1;
+let difference = @- [10, 3, 2] else 0;
+let text = @+ [&quot;Hello&quot;, &quot;, &quot;, &quot;world!&quot;] else &quot;&quot;;
+let empty is @int = [];
+let missing is Maybe&lt;int&gt; = @+ empty;
+let singleton is Maybe&lt;int&gt; = @+ [42];
+let ordered is bool = @&lt; values;
+let repeated = @&lt;= [1, 2, 2];
+let vacuous = @&gt;= empty;
+let prices = [&quot;apple&quot;: 100, &quot;banana&quot;: 200];
+let selected = @+ prices.values() else 0;</code></pre>
+<p><code>@+</code>, <code>@-</code>, <code>@*</code>, <code>@/</code>,
+<code>@%</code>, <code>@&amp;</code>, <code>@|</code> and
+<code>@^</code> fold left, starting with the first element.
+<code>difference</code> is <code>(10 - 3) - 2</code>, or 5;
+<code>product</code> is 120. A reduction returns
+<code>Maybe&lt;T&gt;</code>: none for empty input, some(element) for a
+singleton without calling the operator, some(result) otherwise. It
+supplies no implicit identity. <code>else</code> is the ordinary lazy
+<code>Maybe</code> fallback; <code>else throw Empty.list</code> can
+reject empty input. Operator errors propagate and never select the
+fallback.</p>
+<p>Each ordinary operation must satisfy <code>T op T → T</code>, without
+promotion, including object operator roles such as
+<code>Adding&lt;T, T&gt;</code>. Thus <code>@string</code> may use
+<code>@+</code>, but <code>@int</code> may not use <code>@/</code>,
+because integer division gives <code>rat</code>:</p>
+<!-- check: error "Cannot reduce @int with `/`" wrap=body -->
+
+<pre class="typescript"><code>let values = [10, 2, 5];
+let result = @/ values;</code></pre>
+<p>The element type must be statically known and different from
+<code>any</code>; checks apply even to empty and singleton inputs. Maps
+and nested collections are rejected: select <code>.keys()</code> or
+<code>.values()</code>, or process individual flat rows with
+<code>matrix.map() -&gt; row { @+ row else 0; }</code>. A string itself
+and arbitrary iteration sources are not supported.</p>
+<p><code>@&lt;</code>, <code>@&lt;=</code>, <code>@&gt;</code> and
+<code>@&gt;=</code> return strict <code>bool</code> by comparing
+adjacent pairs, as in <code>a &lt; b &lt; c</code>. Empty and singleton
+inputs give true for all four. <code>@&lt; [1, 2, 2]</code> is false,
+<code>@&lt;= [1, 2, 2]</code> true. Ordinary ordering rules, including
+<code>Comparing&lt;T&gt;</code>, apply, and the first failed pair ends
+traversal.</p>
+<p>The source is evaluated once. Traversal keeps iteration order, makes
+one pass with constant auxiliary traversal space and builds no
+intermediate collection, including for ranges. A non-empty reduction
+calls the operator exactly <code>n - 1</code> times, a comparison at
+most <code>n - 1</code>; no reassociation or reordering may change
+observable behavior.</p>
+<p>The notation has unary prefix precedence:
+<code>@+ order.prices() else 0</code> and <code>!@&lt; timestamps</code>
+compose normally. <code>xs[0]</code>, <code>xs[i + 1]</code> and
+<code>xs[-1]</code> remain indexing, with their own index fallback.
+Equality, logical operators and shifts are not collection metaoperators.
+A seed still uses
+<code>values.reduce(100) -&gt; sum, value { sum + value; }</code>
+(Chapter 13); <code>values.reduce(0, +)</code> and seeds inside the
+metaoperator are not forms of this notation. Operators do not become
+action values.</p>
+<h3 id="117-membership-in">11.7 Membership: <code>in</code></h3>
+<p><code>value in collection</code> asks the collection whether it holds
+the value. The result is a <code>bool</code>.</p>
+<!-- check: run output -->
+
+<pre class="typescript"><code>module members v1.0.0;
+
+import &quot;io/stdout&quot; take Stdout;
+import &quot;collections/set&quot; take OrderedSet;
+import &quot;operators&quot; take Membership;
+
+object Weekend does Membership&lt;int&gt; {
+    Weekend();
+
+    membership(value is int) is bool {
+        value == 6 || value == 7;
+    }
+}
+
+main() is int {
+    let out = Stdout();
+    let status = 204;
+    let methods = qw/GET HEAD OPTIONS/;
+    let ports = [&quot;http&quot;: 80, &quot;https&quot;: 443];
+    let tags = OrderedSet([&quot;new&quot;, &quot;sale&quot;]);
+    out.writeln(status in 200..300, &quot; &quot;, 300 in 200..300, &quot; &quot;, 31 in 1..=31);
+    out.writeln(&quot;GET&quot; in methods, &quot; &quot;, !(&quot;POST&quot; in methods), &quot; &quot;, &quot;ftp&quot; in ports);
+    out.writeln(&quot;sale&quot; in tags, &quot; &quot;, 6 in Weekend(), &quot; &quot;, status + 96 in [300, 301]);
+    0;
+}</code></pre>
+<pre class="text"><code>true false true
+true true false
+true true true</code></pre>
+<ul>
+<li>An <strong>array</strong> answers with <code>==</code> against its
+elements, under the usual equality rules; an array literal on the right
+takes its element type from the value, so <code>[]</code> works
+too.</li>
+<li>An <strong>integer range</strong> answers from its bounds, without
+walking or building it: <code>a..b</code> holds
+<code>a &lt;= v &lt; b</code>, <code>a..=b</code> holds
+<code>a &lt;= v &lt;= b</code>. The value must be an <code>int</code>. A
+range value in a variable works the same way.</li>
+<li>A <strong>map</strong> answers for its keys.</li>
+<li>An <strong>object</strong> answers when it does
+<code>Membership&lt;T&gt;</code> from <code>operators</code>:
+<code>v in c</code> is <code>c.membership(v)</code>, the one operator
+that asks its right operand. The value must have exactly the type
+<code>T</code>; nothing is converted. The sets of
+<code>collections/set</code> do it. A reference held as the role
+<code>Set&lt;T&gt;</code> does not, since <code>Set&lt;T&gt;</code> does
+not include <code>Membership&lt;T&gt;</code>: write
+<code>set.membership(v)</code> or hold it as
+<code>Membership&lt;T&gt;</code>.</li>
+<li>A <strong>string</strong> is not a collection of its parts:
+<code>"ell" in text</code> is an error that points to
+<code>text.contains("ell")</code>. Being iterable does not make a value
+answer <code>in</code> either.</li>
+</ul>
+<p>Both operands are evaluated once, left to right, and the elements of
+an array literal in their order. <code>in</code> has the precedence of
+<code>==</code>: ranges, comparisons and arithmetic bind tighter,
+<code>&amp;&amp;</code> and <code>||</code> looser. It does not chain:
+<code>a in b in c</code>, <code>a == b in c</code> and
+<code>a in b == c</code> are syntax errors that show where the
+parentheses go. There is no <code>not in</code>; write
+<code>!(value in allowed)</code>. <code>in</code> is an ordinary name
+everywhere else.</p>
 <h2 id="chapter-12-statements-and-control-flow">Chapter 12. Statements
 and Control Flow</h2>
 <h3 id="121-let">12.1 <code>let</code></h3>
@@ -1547,6 +1900,35 @@ bindings do not leak:</p>
 }</code></pre>
 <p>The condition must be <code>bool</code>. <code>else if</code> chains
 are supported.</p>
+<!-- check: body pre="let found is Maybe<string> = Maybe.some(\"ada\");" -->
+
+<pre class="typescript"><code>if let name = found {
+    name.length();
+} else {
+    0;
+}</code></pre>
+<p><code>if let name = source { … }</code> runs its block when
+<code>source</code>, a <code>Maybe&lt;T&gt;</code>, holds a value, with
+the value bound to <code>name</code>. The name has the type
+<code>T</code>: exactly one layer is unwrapped, so a
+<code>Maybe&lt;Maybe&lt;int&gt;&gt;</code> gives a
+<code>Maybe&lt;int&gt;</code>. Present <code>false</code>,
+<code>0</code> and <code>""</code> all enter the block. The source is
+evaluated once. On <code>none</code> the <code>else</code> block runs,
+if there is one; <code>else if</code> and <code>else if let</code> chain
+as usual. The name exists only inside the block: not in the source, not
+in the <code>else</code> block and not after the statement. The
+statement is the <code>match</code> with the cases
+<code>Maybe.some(name)</code> and <code>Maybe.none</code>, and behaves
+like it in every respect (<code>return</code>, <code>next</code>,
+<code>last</code>, <code>defer</code>, failures).</p>
+<p>A source that is not a <code>Maybe</code> is an error
+(<code>`if let` needs a Maybe, and this is int</code>), and an ordinary
+<code>if</code> still takes only a <code>bool</code>; given a
+<code>Maybe</code> it points at <code>if let</code>. <code>if let</code>
+is a statement with a block: it has no compact form, no type annotation
+and no value. For a value, use <code>match</code> or a fallback
+(<code>found else "nobody"</code>).</p>
 <h3 id="124-match">12.4 <code>match</code></h3>
 <!-- check: body decl="enum Status = (ready, failed, done, paused);" pre="let status = Status.paused;" -->
 
@@ -1562,9 +1944,18 @@ are supported.</p>
     }
 }</code></pre>
 <ul>
-<li><p>Case values are expressions compared with ordinary (strict)
-equality; a case may list several values.</p></li>
+<li><p>Ordinary case values are expressions compared with strict
+equality; a case may list several values. Bracketed arrays are
+structural patterns (below), as variants are in Section 24.1.</p></li>
 <li><p><code>else</code> handles the unmatched remainder.</p></li>
+<li><p>In a pattern, <code>.name</code> is the case <code>name</code> of
+the enum the pattern's place expects: the subject's, or a payload
+field's type inside a variant pattern (<code>case .north</code>,
+<code>case .received(.cash(amount))</code>,
+<code>case .some(.some(n))</code>). It means exactly the qualified case,
+and both spellings mix. A name the enum lacks, or a place that expects
+no enum, is an error; outside patterns (guards, branches, other
+expressions) write <code>Direction.north</code>.</p></li>
 <li><p>Matching <em>on</em> an opaque <code>any</code> value is
 rejected.</p></li>
 <li><p>A <code>match</code> over a payload enum, an error enum,
@@ -1600,7 +1991,83 @@ so a scalar <code>match</code> reads its subject in the guard:</p>
 };</code></pre>
 <p>Patterns inside payloads — nested variants, literals, guards on
 variant cases — are in Section 24.1.</p></li>
+<li><p>Over an <code>int</code>, a <code>char</code> or a
+<code>byte</code> a case may be an <strong>interval</strong> (#1603):
+<code>a..b</code> (end excluded), <code>a..=b</code>, <code>..b</code>,
+<code>..=b</code> or <code>a..</code>. The bounds are constants of the
+subject's type: literals, named constants, or constant expressions such
+as <code>byte(127)</code>. The subject is compared with them and the
+range is never built. Earlier cases win an overlap. An empty interval
+(<code>10..10</code>) and a case the earlier ones cover in full are
+errors. Intervals and literals together may cover every value:</p>
+<!-- check: body pre="let code = 204;" -->
+
+<pre class="typescript"><code>let class = match code {
+    case ..200: &quot;informational&quot;;
+    case 204: &quot;no content&quot;;
+    case 200..300: &quot;successful&quot;;
+    case 300..: &quot;other&quot;;
+};</code></pre>
+<p>A run-time limit is a guard, <code>case _ if code &lt; limit</code>.
+Elsewhere <code>1..5</code> is still a range value.</p></li>
 </ul>
+<h4 id="structural-array-patterns">Structural array patterns</h4>
+<p><code>case [x, y]</code> binds two items (#1601). <strong>Direct
+bracketed cases now mean structure, even if outer variables named
+<code>x</code> and <code>y</code> exist.</strong> Normal name collision
+and shadowing rules apply; a constant cannot be rebound. To compare
+array values, write <code>let expected = [x, y]; case expected</code>,
+or <code>case _ if numbers == [x, y]</code>. Computed items such as
+<code>[x + 1]</code> are errors with these migration forms. No per-item
+<code>let</code> is used.</p>
+<!-- check: body pre="let args = [\"run\", \"main.ok\", \"--debug\"];" -->
+
+<pre class="typescript"><code>let command = match args {
+    case []: &quot;help&quot;;
+    case [&quot;version&quot;]: &quot;version&quot;;
+    case [&quot;run&quot;, file, options...] if file != &quot;&quot;: file + &quot;:&quot; + options.join(&quot;,&quot;);
+    case [&quot;build&quot;, sources...]: sources.join(&quot;,&quot;);
+    else {
+        &quot;invalid&quot;;
+    }
+};</code></pre>
+<p>Without rest, length is exact: <code>[]</code> takes only an empty
+array. One <code>name...</code> or <code>_...</code> per level may stand
+anywhere: <code>[first, rest...]</code> and
+<code>[rest..., last_item]</code> need one item;
+<code>[first, middle..., last_item]</code> needs two. Prefix and suffix
+meet around one contiguous remainder, possibly empty, in original order,
+of type <code>@T</code> for an <code>@T</code> subject.
+<code>[all...]</code> and <code>[_...]</code> match even an empty array.
+There is no search or backtracking. An ignored rest does not copy,
+allocate or traverse the skipped span; an unused named rest is not
+materialized. A used rest follows array slice rules and is extracted
+once for both guard and body.</p>
+<p>Only arrays match, with no conversion from strings, maps or
+iterators. A fixed binding has type <code>T</code>, <code>_</code>
+ignores an item, and literals and intervals use the ordinary pattern
+rules (no float patterns). Neither a name nor <code>_</code> requires
+array or item equality. Arrays and variants compose in both directions:
+<code>[[a, b], [c, d]]</code>,
+<code>[Token.identifier(name), Token.assign, Token.number(value)]</code>,
+<code>Event.command(["run", file])</code>. Commas inside brackets
+separate items; ordinary restrictions on bindings in case alternatives
+remain.</p>
+<p>The subject runs once, cases in order, length checks before item
+reads at every level. A mismatch continues without an indexing error.
+Bindings belong only to the successful case's guard and body; its guard
+runs once and false continues without leaking names. Compact and block
+cases share these rules. <code>[]</code> and <code>[_, _...]</code>
+cover all arrays; <code>[]</code> and <code>[1, _...]</code> do not,
+since item tests can fail. Guards establish no coverage. Duplicate or
+shadowed cases are errors; add <code>else</code> or <code>case _</code>
+when coverage cannot be proved.</p>
+<!-- check: error "Only one rest pattern is allowed per array level" wrap=body -->
+
+<pre class="typescript"><code>let bad = match [1, 2] {
+    case [left..., right...]: 1;
+    else { 0; }
+};</code></pre>
 <h3 id="125-for">12.5 <code>for</code></h3>
 <!-- check: body decl="object User { User(); name() is string { \"Ada\"; } }" pre="let users = [User()];" -->
 
@@ -1618,6 +2085,38 @@ standard <code>Iterating&lt;T&gt;</code> role from
 binding. Iteration order is source order. Both the source and
 <code>-&gt;</code> binding are mandatory; use <code>loop</code>, not a
 source-less <code>for</code>, for an unbounded loop.</p>
+<p>A guard after the binding picks the elements the body sees (#1576).
+It is exactly an <code>if</code> around the whole body: the guard is a
+<code>bool</code>, it runs once per element after the binding and before
+the body, and a false guard goes on to the next element. Nothing is
+filtered ahead of time, so <code>last</code> stops the loop before the
+next guard runs, and the named groups of a regex the guard matches are
+variables of the body:</p>
+<!-- check: run output -->
+
+<pre class="typescript"><code>module app v1.0.0;
+
+import &quot;io/stdout&quot; take Stdout;
+
+main() is int {
+    let out = Stdout();
+    for [3, 8, 1, 12, 5] -&gt; n if n &gt; 4 {
+        out.writeln(n.string());
+        if n == 12 { last; }
+    }
+    let lines = [&quot;host=example.org&quot;, &quot;# a comment&quot;, &quot;port=8080&quot;];
+    for lines -&gt; line if line =~ m/^(?&lt;key&gt;\w+)=(?&lt;value&gt;.*)$/ {
+        out.writeln(key + &quot;: &quot; + value);
+    }
+    0;
+}</code></pre>
+<pre class="text"><code>8
+12
+host: example.org
+port: 8080</code></pre>
+<p><code>5</code> is never tested: <code>last</code> left the loop at
+<code>12</code>. <code>next if</code> still gives up on an element
+halfway through its body; the guard says which elements take part.</p>
 <p>User-defined collections expose an immutable cursor. The two roles
 live in <code>collections/iteration</code>
 (<code>import "collections/iteration" take Cursor, Iterating;</code>):</p>
@@ -1832,8 +2331,11 @@ so a block with effects stops with them; an empty source gives
 let first = users.find() -&gt; user { user.admin(); };  // Maybe&lt;User&gt;</code></pre></li>
 <li><p><strong><code>reduce</code></strong> always takes one initial
 value. The accumulator keeps one exact type, supplied by a direct
-declared target or the initial value. Reducing an empty source returns
-the checked initial value without running the block.</p></li>
+declared target or the initial value. An <code>any</code> target and a
+<code>...string</code> tail (Section 18.4) are no such target: they take
+the finished value, and the initial value gives the type. Reducing an
+empty source returns the checked initial value without running the
+block.</p></li>
 <li><p><strong>Building with <code>reduce</code> is linear.</strong>
 When the block uses an array or map accumulator only as its value —
 alone, or as the left end of <code>acc + ...</code> — the accumulator
@@ -1879,6 +2381,75 @@ inside their argument parentheses, as described in Section 18.5.</p>
 <p>Not in this milestone: <code>grep</code>/<code>fold</code> aliases,
 lazy streams, parallelism, map-entry transformation, and mutable
 accumulators.</p>
+<h3 id="131-current-element-">13.1 Current element: <code>$</code></h3>
+<p>For a one-binding <code>map</code> or <code>filter</code>, put a
+single positional expression containing <code>$</code> inside the call.
+<code>$</code> is the current element:</p>
+<!-- check: run output -->
+
+<pre class="typescript"><code>module elements v1.0.0;
+
+import &quot;io/stdout&quot; take Stdout;
+
+main() is int {
+    let out = Stdout();
+    let limit = 1;
+    out.writeln((1..=4).filter($ &gt; limit).map($ * $).map($.string()).join(&quot;,&quot;));
+    let groups = [[1, -2], [3]];
+    out.writeln(groups.map($.filter($ &gt; 0).size()).map($.string()).join(&quot;,&quot;));
+    let empty is @int = [];
+    let strings is @string = empty.map($.string());
+    out.writeln(strings.size().string());
+    0;
+}</code></pre>
+<pre class="text"><code>4,9,16
+1,1
+0</code></pre>
+<p>In the first chain, <code>filter($ &gt; limit)</code> means
+<code>filter() -&gt; n { n &gt; limit; }</code>, and
+<code>map($ * $)</code> means <code>map() -&gt; n { n * n; }</code>.
+Arrays, ranges and <code>Iterating&lt;T&gt;</code> sources follow the
+same rules as the full block. Typed maps still need
+<code>-&gt; key, value { … }</code>; use <code>keys()</code> or
+<code>values()</code> first if only one side is needed.
+<code>reduce</code>, <code>any</code>, <code>all</code> and
+<code>find</code> keep their explicit blocks. This is not a general
+anonymous action syntax.</p>
+<p>Every <code>$</code> in a body denotes the same element. A nested
+shorthand binds its own <code>$</code> inside its argument, but not in
+its receiver: in <code>groups.map($.filter($ &gt; 0))</code>, the first
+<code>$</code> is a group and the second a number. Ordinary calls and
+constructors do not rebind it. To refer to both levels, name the outer
+element:
+<code>groups.map() -&gt; group { group.filter($ &gt; group.size()); }</code>.
+The two forms can be mixed in either direction. Uses bound only by a
+nested shorthand do not count as a use of the outer element.</p>
+<p>The receiver runs once, elements are visited in order, and repeated
+<code>$</code> does not read an element again. Repeated action calls
+still run separately; boolean operands short-circuit normally. Captures,
+failures, borrowing and cleanup follow the full block's rules. Results
+remain eager: a chain builds its intermediate collections, with no
+implicit laziness or fusion.</p>
+<p><code>filter</code> requires exact <code>bool</code>.
+<code>map</code> keeps the full form's type inference, explicit target
+typing and empty-source rules: a typed empty <code>@int</code> mapped
+with <code>$.string()</code> gives an empty <code>@string</code>; its
+body is checked but never run. Regex anchors and replacements keep their
+meaning, as in <code>lines.filter($ =~ m/\.txt$/)</code> and
+<code>lines.map($ =~ s/(a)/$1/)</code>.</p>
+<p>An unbound <code>$</code>, a named or extra argument, a second block
+on the same call, or an invalid body type is rejected. For a constant
+body, write an explicit block:
+<code>values.map() -&gt; value { 0; }</code>. Calls without a
+placeholder are not reinterpreted. User-defined actions named
+<code>map</code> or <code>filter</code> remain ordinary calls, including
+on an iterator; an already bound <code>$</code> can be their argument.
+Standalone <code>_</code> cannot name a variable or parameter: give it a
+name such as <code>ignored</code>. Wildcard and remainder patterns and
+names such as <code>_name</code> remain valid.</p>
+<!-- check: error "Filter predicate must be bool, got int" wrap=body -->
+
+<pre class="typescript"><code>let invalid = [1, 2].filter($ + 1);</code></pre>
 <h2 id="chapter-14-failure-throw-panic-trycatch">Chapter 14. Failure:
 <code>throw</code>, <code>panic</code>,
 <code>try</code>/<code>catch</code></h2>
@@ -2739,11 +3310,16 @@ conversion is static, and it is the last resort: a signature that fits
 the call as written wins, so <code>kind(1, "a")</code> still picks
 <code>kind(values is ...any)</code> over
 <code>kind(values is ...string)</code>. A value without
-<code>string()</code> is rejected. A spread <code>values...</code> is
-not converted; its elements must already be strings, so
-<code>delegate</code> above takes <code>...string</code>, not
-<code>...any</code>; a spread of another element type is rejected at the
-spread:
+<code>string()</code> is rejected. Only the finished value is converted,
+so an expression means the same in the tail and in a variable:
+<code>out.writeln("sum ", xs.reduce(0) -&gt; a, b { a + b; })</code>
+adds numbers and prints their sum. <code>string</code> is only a hint
+there, for an expression that does not say its type:
+<code>out.writeln(Maybe.none else "empty")</code>. A spread
+<code>values...</code> is not converted; its elements must already be
+strings, so <code>delegate</code> above takes <code>...string</code>,
+not <code>...any</code>; a spread of another element type is rejected at
+the spread:
 <code>Constructor "Formatted" takes ...string; a spread of @any is not converted, so its elements must already be string</code>
 (#970).</p>
 <!-- check: fragment -->
@@ -2765,8 +3341,8 @@ expanded element. No recursive flattening or any unboxing occurs. Empty
 sources contribute zero arguments; their retained element type still
 supplies generic constructor evidence. An array-valued expression may be
 unpacked directly, for example <code>@byte(@int(1, 2)...);</code>. It
-evaluates once. Named, array-literal and return spread remain invalid.
-On the right of a stream write,
+evaluates once. An array literal takes spreads too (§8.1). Named and
+return spread remain invalid. On the right of a stream write,
 <code>out &lt;- @string(1, 2, 3)... &lt;- "\n";</code> writes
 <code>123</code> followed by a newline. The complete array expression
 evaluates once, then each element uses ordinary stream-source
@@ -3009,6 +3585,68 @@ exits 1.</li>
 </ul>
 <p>The program above prints <code>10</code> and exits 0, after three
 warnings for the lines 9, 13 and 20.</p>
+<h3 id="188-delegating-an-action-uses">18.8 Delegating an action:
+<code>uses</code></h3>
+<p>An action whose body only passes the call to a field can name that
+field in place of the body:</p>
+<!-- check: decls -->
+
+<pre class="typescript"><code>object Counter {
+    has start is int;
+
+    Counter(:start);
+
+    total(step is int = 1) is int {
+        start + step;
+    }
+
+    reset() is void {}
+}
+
+object Wallet {
+    has counter is Counter;
+
+    Wallet(:counter);
+
+    total(step is int = 10) is int uses counter;
+    reset() is void uses counter;
+}</code></pre>
+<p><code>total(step is int = 10) is int uses counter;</code> means
+exactly
+<code>total(step is int = 10) is int { counter.total(step); }</code>:
+one call on the field object, whose <code>self</code> stays the field.
+The wrapper's whole signature stays in view, and when
+<code>Counter</code> gains or changes actions, nothing appears on
+<code>Wallet</code> by itself; <code>does</code> stays explicit too.</p>
+<p>The target is the public action of the same name on the field's
+declared type, which may be a role. Parameter names, their order and
+types, the result and <code>async</code> must be the same after generic
+substitution; there is no conversion, renaming or reordering. A
+difference is an error at the delegating declaration that shows both
+signatures:</p>
+<!-- check: error "Delegation signature mismatch on Counter" wrap=decls -->
+
+<pre class="typescript"><code>object Counter {
+    has start is int;
+    Counter(:start);
+    total(step is int) is int { start + step; }
+}
+
+object Wallet {
+    has counter is Counter;
+    Wallet(:counter);
+    total(count is int) is int uses counter;
+}</code></pre>
+<p>Defaults belong to the wrapper:
+<code>Wallet(counter: Counter(start: 5)).total()</code> is 15, because
+the wrapper's default 10 is evaluated once and passed on explicitly.
+Only a direct field of the object may follow <code>uses</code>; a local,
+a parameter, a chain, a call or a body after it is rejected. Ordinary
+and hidden actions, sync and async, may delegate; an async one awaits
+the target once. Constructors, <code>destroy</code> and successor
+actions keep written bodies. Anything beyond a plain forward needs a
+written body. <code>uses</code> is a word only here; it stays free as a
+name elsewhere.</p>
 <h2 id="chapter-19-successor-actions-and-immutability">Chapter 19.
 Successor Actions and Immutability</h2>
 <p>Objects are immutable after construction. The <em>only</em> way to
@@ -3549,6 +4187,11 @@ is the right operand, the second the result:</p>
 <td><code>negated() is R</code></td>
 <td><code>-a</code></td>
 </tr>
+<tr>
+<td><code>Membership&lt;T&gt;</code></td>
+<td><code>membership(value is T) is bool</code></td>
+<td><code>v in c</code> (asks <code>c</code>, 11.7)</td>
+</tr>
 </tbody>
 </table>
 <!-- check: mixed -->
@@ -3901,9 +4544,12 @@ with a leading <code>-</code>), a string, a char, <code>true</code> or
 (<code>case Expr.bin(Op.add, l, r)</code>), matched by the scalar
 <code>==</code> (#1241); a float is refused
 (<code>Float patterns are not supported; compare in the case body</code>),
-and a name always binds. An int, string or char field is covered only by
-<code>_</code> or a name (its gap is named <code>_</code>), a bool by
-<code>true</code> and <code>false</code>. A case may end with a guard,
+and a name always binds. An int, char or byte field may also hold an
+interval (<code>case Response.status(200..300)</code>, Section 12.4).
+Such a field is covered by <code>_</code>, a name, or intervals and
+literals that leave no gap; a string field only by <code>_</code> or a
+name (its gap is named <code>_</code>); a bool by <code>true</code> and
+<code>false</code>. A case may end with a guard,
 <code>case P if cond</code> (#1242): <code>cond</code> is a
 <code>bool</code> over the case's bindings, checked after a pattern
 matched; when it is false, matching goes on with the next cases. A
@@ -4100,9 +4746,15 @@ let bucket is Bucket&lt;int&gt; = Bucket(values: []); // target supplies T for [
 <p>Empty collections contribute no equation; a direct declared target
 may supply the missing evidence — but expected types never
 <em>weaken</em> actual evidence: if values contradict the target,
-construction fails before the body runs. Calls that pass analysis
-evaluate arguments once, left to right, before solving their runtime
-value-dependent equations.</p>
+construction fails before the body runs. One tail is an exception: when
+the target has made <code>T</code> a <code>string</code>, a tail
+<code>...T</code> <em>is</em> a <code>...string</code> tail and converts
+its values (Section 18.4), so
+<code>let names is Bag&lt;string&gt; = Bag("a", 1);</code> holds
+<code>"a"</code> and <code>"1"</code>. Arguments never do this for each
+other: <code>Bag("a", 1)</code> without a target is an error. Calls that
+pass analysis evaluate arguments once, left to right, before solving
+their runtime value-dependent equations.</p>
 <p>The declared expected type also reaches constructor field
 assignments, explicit returns, action tail results, and arguments with
 an unambiguous parameter type. For example,
@@ -4315,7 +4967,7 @@ each, <code>blade.toml</code>, <code>blade.lock</code>) by the same
 (<code>okkama exec</code>); the program's exit status is Blade's. A
 package that ships a native extension is built and loaded as its
 <code>[native]</code> section says (<a
-href="https://github.com/Okkama-lang/okkama/blob/v0.10.0/docs/extensions.md">Native
+href="https://github.com/Okkama-lang/okkama/blob/v0.12.1/docs/extensions.md">Native
 extensions</a>); <code>blade run --no-native</code> skips native builds
 and loading. Both commands refuse a project whose dependencies are not
 installed. Blade uses the <code>okkama</code> next to it, else the one
@@ -4471,7 +5123,7 @@ cannot hide a duplicate by declaration order.</li>
 <h3 id="265-the-standard-library">26.5 The standard library</h3>
 <p>The library is the root <code>std/</code> tree. In 0.5.4 it was
 reviewed module by module (#352) against the <a
-href="https://github.com/Okkama-lang/okkama/blob/v0.10.0/docs/std-principles.md">std
+href="https://github.com/Okkama-lang/okkama/blob/v0.12.1/docs/std-principles.md">std
 principles</a>: objects are mechanisms, not records; an object answers
 in the form people use; APIs are flat; sequences are walked with
 <code>for</code>; and a computation names its answer. Each area is
@@ -4993,6 +5645,13 @@ and sends one.</p>
 <code>Number("255").byte()</code> and <code>Truth("true").bool()</code>.
 Nothing is trimmed and a leading <code>+</code> is refused; each failure
 (<code>InvalidInteger</code>, …) carries the exact text.</p>
+<p><code>strings/split</code> cuts text once:
+<code>SplitFirst(origin: "name=John=Doe", separator: "=")</code> gives
+<code>left()</code> <code>"name"</code> and <code>right()</code>
+<code>Maybe.some("John=Doe")</code>, <code>SplitLast</code> cuts at the
+last separator. Without the separator <code>left()</code> is the whole
+text and <code>right()</code> is none, so <code>"path"</code> and
+<code>"path?"</code> stay apart.</p>
 <p><code>encoding</code> crosses between bytes and text explicitly.
 <code>Utf8Encoded(origin: text).bytes()</code> and
 <code>Utf8Decoded(origin: bytes).string()</code> convert UTF-8; UTF-16
@@ -5013,20 +5672,27 @@ set answers <code>membership(x)</code>. <code>Sorted(xs)</code> and
 <code>LowerBound</code>, <code>UpperBound</code> and
 <code>PositionOf</code> answer <code>index()</code>. Views
 (<code>Mapped</code>, <code>Filtered</code>, <code>Taken</code>,
-<code>Chunked</code>, <code>Pairwise</code>, <code>Reversed</code>,
-<code>Sliced</code>, …) are lazy and walked with <code>for</code>, and
-<code>Reduced(…).total()</code> folds.</p>
+<code>Chunked</code>, <code>Windowed</code>, <code>Pairwise</code>,
+<code>GroupedRuns</code>, <code>GroupedRunsBy</code>,
+<code>Reversed</code>, <code>Sliced</code>, …) are lazy and walked with
+<code>for</code>, and <code>Reduced(…).total()</code> folds.
+<code>SplitWhile(origin:, condition:)</code> gives both sides at once:
+<code>prefix()</code>, the first run that holds, and
+<code>remainder()</code>, from the first item that fails, found in one
+search.</p>
 <p><code>math</code>, <code>numbers</code> and <code>checksum</code>:
 <code>PI</code>, <code>TAU</code> and <code>E</code> are module
 constants; <code>Extremes(xs).minimum()</code>,
 <code>Numbers(xs).sum()</code> and
-<code>Vectors(left:, right:).dot()</code> aggregate. A
-<code>BigRational</code> computes with <code>a.plus(b)</code>,
-<code>a.minus(b)</code>, <code>a.times(b)</code> and
-<code>a.divided(b)</code>, and <code>ShortestFloat(x).decimal()</code>
-is the shortest decimal that reads back as the same float.
-<code>Crc32(bytes).checksum()</code>, <code>Adler32</code> and
-<code>Crc16Ccitt</code> checksum.</p>
+<code>Vectors(left:, right:).dot()</code> aggregate.
+<code>ExtremesBy(origin:, key:)</code> gives the item itself with the
+least or greatest key, the first of equal keys, in one walk per call;
+<code>SortedBy</code> is for the whole order. A <code>BigRational</code>
+computes with <code>a.plus(b)</code>, <code>a.minus(b)</code>,
+<code>a.times(b)</code> and <code>a.divided(b)</code>, and
+<code>ShortestFloat(x).decimal()</code> is the shortest decimal that
+reads back as the same float. <code>Crc32(bytes).checksum()</code>,
+<code>Adler32</code> and <code>Crc16Ccitt</code> checksum.</p>
 <p><code>time</code> keeps durations, instants, dates and zones apart. A
 duration has one constructor, exact rational seconds:
 <code>Duration(seconds: 90.rat())</code>,
@@ -5073,8 +5739,9 @@ part of the contract. Distributions take the source by name and answer
 <code>NormalDistribution</code>, <code>Choices</code>,
 <code>Samples</code>, <code>PermutationSamples</code>, … Integer ranges
 are half-open.</p>
-<p><code>regex</code> is a portable dialect without backreferences or
-lookaround:
+<p><code>regex</code> is what stands behind the regexes of the language
+(Section 6.1), for patterns that are data, a part of a text and
+replacements that are computed:
 <code>FirstRegexMatch(origin: text, regex: Regex("\\d+")).text()</code>,
 <code>for RegexMatches(origin: text, regex: pattern) -&gt; found</code>,
 <code>RegexParts</code> to split, and <code>RegexSubstitution</code>
@@ -5084,8 +5751,9 @@ replace. Offsets count Unicode scalars.</p>
 <code>Stdout().writeln(…)</code>, <code>Stdin().line()</code> and
 <code>for Stdin() -&gt; line</code> (#221); <code>Indented</code>,
 <code>Dedented</code>, <code>Wrapped</code> and <code>Shortened</code>
-lay out text; <code>Normalized(origin:, form:)</code> follows Unicode
-18.0.0 and <code>UnicodeCharacter(c).name()</code> Unicode 17.0.0.</p>
+lay out text; <code>Normalized(origin:, form:)</code>,
+<code>lower()</code> and <code>upper()</code> follow Unicode 18.0.0 and
+<code>UnicodeCharacter(c).name()</code> Unicode 17.0.0.</p>
 <p><code>url/value</code> parses and builds URLs.
 <code>ParsedUrl(source).parts()</code> parses a URL or a relative
 reference into one <code>UrlParts</code>, whose cap <code>Parts</code>
@@ -5234,9 +5902,9 @@ explicit, and portable. This chapter is an overview; the full contracts
 live in the <code>runtime/*</code> modules of the standard library.
 Trusted native libraries of your own are loaded as extensions
 (<code>okkama run --ext PATH</code>), described in <a
-href="https://github.com/Okkama-lang/okkama/blob/v0.10.0/docs/extensions.md">Native
+href="https://github.com/Okkama-lang/okkama/blob/v0.12.1/docs/extensions.md">Native
 extensions</a>; code that should run in a separate process speaks <a
-href="https://github.com/Okkama-lang/okkama/blob/v0.10.0/docs/port-protocol.md">the
+href="https://github.com/Okkama-lang/okkama/blob/v0.12.1/docs/port-protocol.md">the
 port protocol</a> through <code>os/port</code>.</p>
 <h3 id="271-native-declarations">27.1 Native declarations</h3>
 <p>A runtime substrate module declares required host functions with
@@ -5680,7 +6348,7 @@ list entry such as
 completed pilot wave is <code>io/stdout</code>,
 <code>collections/sequence</code>, <code>fs/file</code> and
 <code>json</code>; see the <a
-href="https://github.com/Okkama-lang/okkama/blob/v0.10.0/docs/std-docs-phase-c-514.md">Phase
+href="https://github.com/Okkama-lang/okkama/blob/v0.12.1/docs/std-docs-phase-c-514.md">Phase
 C record</a> for the baseline and policy details.</p>
 <h2 id="chapter-29-what-okkama-deliberately-leaves-out">Chapter 29. What
 Okkama Deliberately Leaves Out</h2>
@@ -5968,10 +6636,17 @@ regular expressions (implemented)</h3>
 a reviewed cross-runtime subset, <em>never</em> "whatever the host
 engine accepts". It has literals, escapes, <code>.</code>,
 <code>^</code>, <code>$</code>, character classes, alternation,
-capturing, non-capturing and named groups, and the usual quantifiers;
-backreferences, lookaround and recursion are not part of it. Matching
-runs on a bounded Thompson automaton, so no pattern can backtrack
-catastrophically.</p>
+capturing, non-capturing and named groups, the word boundary
+<code>\b</code>, and the usual quantifiers, greedy and lazy;
+backreferences, lookaround and recursion are not part of it. A search
+finds the same match as Perl: the leftmost, and of those the first in
+the order the pattern tries them, so <code>a|ab</code> finds
+<code>a</code> in <code>ab</code>. It takes time linear in the text,
+whatever the pattern.</p>
+<p>The literals of Section 6.1 are the everyday form. This section is
+the library under them, which a program calls for a pattern that arrives
+as data, or for a search in a part of a text; <code>qr/…/</code> is a
+<code>Regex</code> too.</p>
 <p>Two layers implement it: the declaration-only
 <code>runtime/regex</code> module behind a native provider, with
 patterns, queries and matches as opaque states — no host engine objects
@@ -6004,7 +6679,7 @@ with <code>false</code>, and asking its <code>text()</code> throws
 <code>string.length()</code> and <code>.slice()</code>.</li>
 <li>Flags are a closed enum, <code>RegexFlag</code> (<code>ascii</code>,
 <code>ignore_case</code>, <code>multiline</code>, <code>dot_all</code>,
-<code>verbose</code>). There is no regex literal.</li>
+<code>verbose</code>).</li>
 <li><code>replaced</code> is literal: <code>$1</code>, backslashes and
 braces are not expanded. Capture-expanding and computed replacements go
 through <code>RegexSubstitution</code> with a replacement policy
@@ -6351,7 +7026,9 @@ implementation tests under <code>okkama-rs/crates/</code>:</p>
 <li>modules, <code>main</code>, imports
 (plain/<code>take</code>/basename namespaces, a folder as one module,
 dependency closure), local-first resolution;</li>
-<li>all literals, escapes, arithmetic, comparison and its chains, strict
+<li>all literals, regexes among them (<code>=~</code>, <code>!~</code>,
+<code>m/…/</code>, <code>s/…/…/</code>, <code>qr/…/</code>) with groups
+as variables, escapes, arithmetic, comparison and its chains, strict
 equality, boolean operators, ranges;</li>
 <li>arrays, maps, indexing with <code>else</code> fallback, typed
 collection identity;</li>
@@ -6503,6 +7180,9 @@ main() is int {
 
     let n = try? risky() else 0;       // Maybe&lt;int&gt;, then fallback
     let nick = user.nickname() else &quot;anon&quot;;   // Maybe&lt;string&gt;
+    let host = mail =~ m/@(\S+)/ else &quot;?&quot;;    // one group: Maybe&lt;string&gt;
+    if mail =~ m/^(?&lt;who&gt;\w+)@/ { who; }      // a named group is a variable
+    let dotted = date =~ s/-/./g;             // a new string
     let label = if n &gt; 0 { &quot;some&quot;; } else { &quot;none&quot;; };
     let area = match Shape.circle(1.0) { case Shape.circle(r): r * r; case Shape.point: 0.0; };
 
@@ -6511,5 +7191,5 @@ main() is int {
 }</code></pre>
 
 </article></main>
-<footer class="docs-footer"><a href="/">Okkama</a><span>Documentation · v0.10.0</span><a href="/docs/">Documentation home</a></footer>
+<footer class="docs-footer"><a href="/">Okkama</a><span>Documentation · v0.12.1</span><a href="/docs/">Documentation home</a></footer>
 </body></html>

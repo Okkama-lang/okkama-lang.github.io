@@ -7,6 +7,7 @@
   --ok-keyword:#dca2f6;--ok-control:#dca2f6;--ok-type:#f4cd77;--ok-string:#a2d4a0;--ok-comment:#7b8ba6;--ok-number:#f2b485;
   --ok-successor:#ffc323;--ok-function:#8ec5ff;--ok-enum:#7fd6c9;--ok-self:#ff9eb5;--ok-namespace:#c3c7d0;--ok-invalid:#ff7a7a;
   --ok-escape:#ffd58a;--ok-operator:#c3c7d0;--ok-punct:#8f98ab;
+  --ok-regex:#f4a38c;--ok-regex-class:#7fd6c9;--ok-regex-group:#8ec5ff;--ok-regex-op:#dca2f6;
 }
 @media (prefers-color-scheme: light){
   :root:not([data-theme="dark"]){
@@ -17,6 +18,7 @@
     --ok-keyword:#8a35b8;--ok-control:#8a35b8;--ok-type:#8a5a00;--ok-string:#2e7d32;--ok-comment:#6b7487;--ok-number:#b5501b;
     --ok-successor:#a66f00;--ok-function:#1f5fbf;--ok-enum:#00796b;--ok-self:#b0306a;--ok-namespace:#3a4152;--ok-invalid:#c62828;
     --ok-escape:#8a5a00;--ok-operator:#3a4152;--ok-punct:#6b7283;
+    --ok-regex:#b5402a;--ok-regex-class:#00796b;--ok-regex-group:#1f5fbf;--ok-regex-op:#8a35b8;
   }
 }
 :root[data-theme="light"]{
@@ -27,6 +29,7 @@
   --ok-keyword:#8a35b8;--ok-control:#8a35b8;--ok-type:#8a5a00;--ok-string:#2e7d32;--ok-comment:#6b7487;--ok-number:#b5501b;
   --ok-successor:#a66f00;--ok-function:#1f5fbf;--ok-enum:#00796b;--ok-self:#b0306a;--ok-namespace:#3a4152;--ok-invalid:#c62828;
   --ok-escape:#8a5a00;--ok-operator:#3a4152;--ok-punct:#6b7283;
+  --ok-regex:#b5402a;--ok-regex-class:#00796b;--ok-regex-group:#1f5fbf;--ok-regex-op:#8a35b8;
 }
 :root[data-theme="dark"]{color-scheme:dark}
 
@@ -134,6 +137,9 @@ button.pg-diagnostic-head:hover .pg-location{text-decoration:underline}
 .pg-severity{color:var(--pg-error);font-weight:600}
 .pg-warning .pg-severity{color:var(--pg-warning)}
 .pg-snippet{color:var(--muted);margin-top:2px;overflow-x:auto}
+.pg-fix{margin-top:6px;background:transparent;color:var(--pg-accent);border:1px solid currentColor;border-radius:4px;padding:3px 9px;font-family:var(--mono);font-size:12px}
+.pg-fix:hover:not(:disabled){background:var(--pg-match)}
+.pg-fix:disabled{opacity:.5;cursor:default}
 .pg-trap{border:1px solid var(--pg-error);border-radius:8px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;font-size:13px}
 .pg-trap strong{color:var(--pg-error)}
 .pg-trap p{color:var(--muted)}
@@ -195,6 +201,10 @@ button.pg-diagnostic-head:hover .pg-location{text-decoration:underline}
 .ok-operator{color:var(--ok-operator)}
 .ok-punct{color:var(--ok-punct)}
 .ok-invalid{color:var(--ok-invalid);text-decoration:underline wavy;text-underline-offset:3px}
+.ok-regex{color:var(--ok-regex)}
+.ok-regexClass{color:var(--ok-regex-class)}
+.ok-regexGroup{color:var(--ok-regex-group);font-weight:600}
+.ok-regexOp{color:var(--ok-regex-op)}
 
 .pg-noscript{position:fixed;inset:auto 16px 16px;background:var(--yellow);color:#040816;padding:12px 16px;border-radius:6px}
 

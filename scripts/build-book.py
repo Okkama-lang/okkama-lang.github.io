@@ -54,7 +54,7 @@ def doc(text, version):
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('checkout', type=Path)
-    p.add_argument('--tag', default='v0.10.0', help='the release the pages name and link to')
+    p.add_argument('--tag', default='v0.12.1', help='the release the pages name and link to')
     p.add_argument('--text', help="commit to take the books' text from, when it was corrected after the tag")
     args = p.parse_args()
     version = args.tag
