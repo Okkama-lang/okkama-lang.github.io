@@ -78,13 +78,13 @@ object Philosopher {
 
 async main() is int {
     let rounds = 3;
-    let forks is @Fork = (0..5).map() -> n { Fork(number: n); };
+    let forks is @Fork = (0..5).map(Fork(number: $));
     let diners is @Future<int> = (0..5).map() -> seat {
         spawn Philosopher(seat: seat, left: forks[seat], right: forks[(seat + 1) % 5], meals: rounds).dine();
     };
     let all is AllFutures<int> = AllFutures(origins: diners);
     let eaten is Sequencing<int> = await all.results();
-    let full = eaten.filter() -> n { n == rounds; };
+    let full = eaten.filter($ == rounds);
     Stdout().writeln(full.size().string() + "/5 philosophers ate " + rounds.string() + " times each");
     if full.size() == 5 { 0; } else { 1; }
 }
