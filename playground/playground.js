@@ -825,7 +825,8 @@ function renderExpected() {
   else if (example.runs) {
     note = example.tests
       ? 'The test report, from the Bible (and “exit N” for a status other than 0).'
-      : 'What the program prints, from the Bible (and “exit N” for a status other than 0).';
+      : (example.origin === 'playground' ? 'The expected output for this example.'
+        : 'What the program prints, from the Bible (and “exit N” for a status other than 0).');
     const ran = run$.last;
     if (ran && ran.source === example.source && ran.path === `${example.name}.ok` && ran.mode === (example.tests ? 'test' : 'run')) {
       const trimmed = ran.stdout.replace(/\n+$/, '');
@@ -1363,17 +1364,18 @@ function fillExamples() {
   const select = $('example');
   const groups = new Map();
   for (const example of examples.examples) {
-    const key = example.chapter || 'other';
+    const key = example.name === 'rosetta-code' ? 'featured' : example.chapter || 'other';
     if (!groups.has(key)) {
       const group = document.createElement('optgroup');
       const title = examples.chapters[key];
-      group.label = title ? `${Number(key)}. ${title}` : 'Other';
+      group.label = key === 'featured' ? 'Featured' : title ? `${Number(key)}. ${title}` : 'Other';
       groups.set(key, group);
-      select.append(group);
+      if (key === 'featured') select.children[0].after(group);
+      else select.append(group);
     }
     const option = document.createElement('option');
     option.value = example.name;
-    option.textContent = example.name.replace(/^\d\d-/, '') + (example.runtimeFailure ? ' (runtime error)' : example.rejected ? ' (rejected)' : example.runs ? (example.tests ? ' · runs tests' : ' · runs') : example.tests ? ' (tests)' : '');
+    option.textContent = (key === 'featured' ? 'Rosetta Code · The Setlist' : example.name.replace(/^\d\d-/, '')) + (example.runtimeFailure ? ' (runtime error)' : example.rejected ? ' (rejected)' : example.runs ? (example.tests ? ' · runs tests' : ' · runs') : example.tests ? ' (tests)' : '');
     groups.get(key).append(option);
   }
 }

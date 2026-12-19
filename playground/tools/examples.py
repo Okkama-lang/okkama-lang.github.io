@@ -6,8 +6,8 @@
 Reads OKKAMA_CHECKOUT/docs/OkkamaBible/examples (every NAME.ok, its NAME.expected, and the modules the
 examples import from subdirectories, such as shop/money.ok) and the chapter titles from
 docs/OkkamaBible/chapters/en. The playground's own examples, playground/examples/NN-NAME.ok, join the chapter
-NN with "origin": "playground"; they have no expected output, since what they print may depend on the
-scheduler, and runnable.mjs only checks that they run and exit 0. An example opens at /playground/?example=NAME.
+NN with "origin": "playground". They can supply a sibling NAME.expected for deterministic output;
+otherwise runnable.mjs only checks that they run and exit 0. An example opens at /playground/?example=NAME.
 """
 import json
 import os
@@ -58,11 +58,12 @@ def main():
         if not name.endswith(".ok"):
             continue
         stem = name[:-3]
+        expected = os.path.join(own, stem + ".expected")
         examples.append({
             "name": stem,
             "chapter": stem[:2] if re.match(r"\d\d-", stem) else "",
             "source": open(os.path.join(own, name), encoding="utf-8").read(),
-            "expected": None,
+            "expected": open(expected, encoding="utf-8").read() if os.path.exists(expected) else None,
             "rejected": False,
             "tests": False,
             "origin": "playground",
