@@ -89,6 +89,6 @@ for (const example of index.examples) {
 }
 
 writeFileSync(`${root}examples.json`, `${JSON.stringify(index)}\n`);
-console.log(`examples: ${counts.runs} run (${counts.matches} as the Bible prints), ${counts.refused} need what the playground lacks, ${counts.rejected} compiler rejections, ${counts.runtimeFailures} expected runtime failures; ${counts.tests} of the runs are test suites (okkama run -t)`);
+console.log(`examples: ${counts.runs} run (${counts.matches} exact output matches), ${counts.refused} need what the playground lacks, ${counts.rejected} compiler rejections, ${counts.runtimeFailures} expected runtime failure(s); ${counts.tests} of the runs are test suites (okkama run -t)`);
 if (mismatches.length) process.exitCode = 1;
 for (const line of mismatches) console.log(`  ${line}`);

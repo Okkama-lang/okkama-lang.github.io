@@ -1,0 +1,132 @@
+module rosetta_code v1.0.0;
+
+import "io/stdout" take Stdout;
+import "strings/parse" take Number;
+
+// A stage has 18 minutes. Turn a crew's cue sheet into a running order.
+enum Cue = (song(title is string, minutes is int), pause(minutes is int));
+enum SetError is Error = (time(minutes is int), overrun(excess is int));
+
+// 1. A role says what a scheduled item can do, not how it is stored.
+role Slot {
+    minutes() is int;
+    label() is string;
+}
+
+object Song does Slot {
+    has title is string;
+    has length is int;
+
+    Song(title is string, minutes is int) {
+        confirm minutes > 0 else throw SetError.time(minutes);
+        self.title = title;
+        length = minutes;
+    }
+
+    minutes() is int { length; }
+    label() is string { title; }
+}
+
+object Changeover does Slot {
+    has length is int;
+
+    Changeover(minutes is int) {
+        confirm minutes > 0 else throw SetError.time(minutes);
+        length = minutes;
+    }
+
+    minutes() is int { length; }
+    label() is string { "Stage change"; }
+}
+
+// 2. The set owns the time limit. Adding a slot returns an immutable successor.
+object SetList {
+    has limit is int;
+    has slots is @Slot = [];
+
+    SetList(:limit) {
+        confirm limit > 0 else throw SetError.time(limit);
+    }
+
+    total() is int { @+ slots.map($.minutes()) else 0; }
+
+    add(slot is Slot) is ^SetList {
+        let end = self.total() + slot.minutes();
+        confirm end <= limit else throw SetError.overrun(end - limit);
+        ^slots = [slots..., slot];
+    }
+
+    // A cap gives the stage screen a view, not access to the underlying slots.
+    cap Board {
+        titles is @string { slots.map($.label()); }
+        window is int { limit; }
+    }
+}
+
+// 3. Match the shape of input. Named captures bind straight into the branch.
+object CueSheet {
+    CueSheet();
+
+    cue(line is string) is Maybe<Cue> {
+        match line {
+            case m{^play (?<title>.+) / (?<n>\d+)$}:
+                Maybe.some(Cue.song(title, Number(n).int()));
+            case m{^pause (?<n>\d+)$}:
+                Maybe.some(Cue.pause(Number(n).int()));
+            case _: Maybe.none;
+        }
+    }
+
+    slot(cue is Cue) is Slot {
+        match cue {
+            case .song(title, minutes): Song(:title, :minutes);
+            case .pause(minutes): Changeover(:minutes);
+        }
+    }
+}
+
+object StageBoard {
+    StageBoard();
+
+    show(board is SetList::Board, used is int) is string {
+        let order = match board::titles {
+            case []: "no slots";
+            case [only]: only;
+            case [first, middle..., last]: [first, middle..., last].join(" → ");
+        };
+        order + " (" + used.string() + "/" + board::window.string() + " min)";
+    }
+}
+
+main() is int {
+    let out = Stdout();
+    let limit = 18;
+    let encore = true;
+    let cues = CueSheet();
+    let stage = StageBoard();
+    let set = SetList(:limit);
+    let original = set;
+    let lines = [
+        "play Blue Hour / 5", "pause 2", "soundcheck notes",
+        "play unparsed", "play Last Train / 7", "play Encore / 8" if encore,
+        "play Broken Cue / 0",
+    ];
+
+    // Word list, membership and a loop guard keep non-cues out.
+    for lines -> line if (line.split(" ")[0] else "") in qw{play pause} {
+        let item = cues.cue(line) else next;
+        try {
+            set = set.add(cues.slot(item));
+        }
+        catch SetError.overrun(excess) {
+            out.writeln("Skipped: ", line, " (", excess.string(), " min over)");
+        }
+        catch SetError.time(minutes) {
+            out.writeln("Invalid duration: ", minutes.string());
+        }
+    }
+
+    out.writeln("Before: ", stage.show(original::Board, original.total()));
+    out.writeln("On stage: ", stage.show(set::Board, set.total()));
+    0;
+}
