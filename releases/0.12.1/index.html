@@ -18,7 +18,7 @@
 <h1>What’s new in 0.12.1<span class="docs-dot">.</span></h1>
 <p class="docs-lead">Match a route and name its parameters in one line. Sum a collection without writing a loop. Okkama 0.12.1 lets the code say more about what it’s doing.</p>
 <div class="docs-prose release-prose">
-<p><strong>Released December 19, 2026.</strong> This is the jump from 0.10.0 to the third stable line: it includes the language additions developed in 0.11, the changes shipped in 0.12.0, and the final metaoperator syntax in 0.12.1. If you’re upgrading, go straight to 0.12.1.</p>
+<p><strong>Released December 19, 2026.</strong> This is the jump from 0.10.0 to the third stable line: it brings the language additions developed in 0.11 to a stable release.</p>
 <p><a href="https://github.com/Okkama-lang/okkama/blob/v0.12.1/CHANGELOG.md#0121--2026-12-19">Full changelog ↗</a> · <a href="https://github.com/Okkama-lang/okkama/compare/v0.10.0...v0.12.1">Compare 0.10.0 and 0.12.1 ↗</a></p>
 <h2>Match the shape, not just the value</h2>
 <p>A <code>match</code> can pull an argument and the remaining options out of an array, classify an HTTP status with <code>case 200..300</code>, or name a route parameter directly in a regex case.</p>
@@ -33,7 +33,7 @@
 <span class="token-keyword">let</span> strictly_ordered = <span class="token-keyword">@&lt;</span> timestamps;
 <span class="token-keyword">let</span> endpoints = prices[<span class="token-number">0</span>, #];</code></pre>
 <p><code>@+ prices</code> returns a <code>Maybe</code>; the <code>else 0</code> supplies the value for an empty collection. The arithmetic and bitwise forms fold from the first element. The comparison forms check adjacent elements and return a <code>bool</code>: <code>@&lt;</code> means each item is strictly less than the next, and is true for zero or one item. These operators also accept integer ranges where their operand types support the operation.</p>
-<p><strong>Coming from 0.12.0?</strong> Write <code>@+ prices</code> instead of <code>prices[+]</code>, and <code>@&lt; timestamps</code> instead of <code>timestamps[&lt;]</code>. The operations haven’t changed; the old postfix forms are rejected with a migration hint. Keep the <code>@</code> attached to the operator. Subscripts are still subscripts: <code>prices[0, #]</code> selects the first and last items of a nonempty array, and <code>prices[..3]</code> is a slice.</p>
+<p>Keep the <code>@</code> attached to the operator. Subscripts are still subscripts: <code>prices[0, #]</code> selects the first and last items of a nonempty array, and <code>prices[..3]</code> is a slice.</p>
 <h2>Less ceremony in everyday code</h2>
 <ul>
 <li><code>method in qw{GET HEAD}</code> tests membership in a list of words. Use <code>$</code> for the current item in a simple <code>filter</code> or <code>map</code>.</li>
