@@ -15,7 +15,10 @@ checkout=$(cd "$1" && pwd)
 bindgen=${2:-wasm-bindgen}
 here=$(cd "$(dirname "$0")/.." && pwd)
 target=${CARGO_TARGET_DIR:-$checkout/okkama-rs/target}
-(cd "$checkout/okkama-rs" && CARGO_TARGET_DIR="$target" cargo build --release --locked -p okkama-wasm -p sparrow-wasm --target wasm32-unknown-unknown)
+# The published modules carry no paths of the build machine (Okkama-lang/okkama#1618).
+sysroot=$(cd "$checkout/okkama-rs" && rustc --print sysroot)
+remap="--remap-path-prefix=${CARGO_HOME:-$HOME/.cargo}=/cargo --remap-path-prefix=$sysroot=/rustc --remap-path-prefix=$checkout=/okkama"
+(cd "$checkout/okkama-rs" && RUSTFLAGS="${RUSTFLAGS:-} $remap" CARGO_TARGET_DIR="$target" cargo build --release --locked -p okkama-wasm -p sparrow-wasm --target wasm32-unknown-unknown)
 rm -rf "$here/pkg"
 for crate in okkama_wasm sparrow_wasm; do
   "$bindgen" --target web --remove-name-section --remove-producers-section --out-dir "$here/pkg" \
