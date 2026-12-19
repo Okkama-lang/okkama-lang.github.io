@@ -16,7 +16,7 @@
 <header><a class="kicker" href="/">Okkama</a><span class="kicker"> / Developer tools</span><h1>Dev Stack Builder</h1><p>Pick local services, edit the generated files, and take the whole workspace with you. Everything stays in this browser.</p></header>
 <div class="layout">
 <section aria-labelledby="services"><h2 id="services">Services</h2><div class="options">
-<label><input checked disabled type="checkbox">Okkama 0.12.0</label>
+<label><input checked disabled type="checkbox">Okkama 0.12.1</label>
 <label><input value="postgres" checked type="checkbox">PostgreSQL</label>
 <label><input value="redis" type="checkbox">Redis</label>
 <label><input value="mysql" type="checkbox">MySQL</label>
@@ -239,8 +239,8 @@ ${checks.mysql}
 `;
  const vols=db.map(k=>({postgres:'pgdata',redis:'redisdata',mysql:'mysqldata'})[k] ?? addons[k].volume).filter(Boolean).concat(metrics?['promdata']:[]);
  if(vols.length)y+='volumes:\n'+vols.map(x=>'  '+x+':').join('\n')+'\n';
- const docker=`# The official Okkama 0.12.0 CLI image (linux/amd64 and linux/arm64): okkama, sparrow, blade and the standard library in /opt/okkama.
-FROM ghcr.io/okkama-lang/okkama:0.12.0
+ const docker=`# The official Okkama 0.12.1 CLI image (linux/amd64 and linux/arm64): okkama, sparrow, blade and the standard library in /opt/okkama.
+FROM ghcr.io/okkama-lang/okkama:0.12.1
 USER root
 RUN set -eux; \\
     apt-get update; \\
@@ -256,7 +256,7 @@ CMD ["sleep", "infinity"]
  const cmd=metrics?'docker compose --profile metrics':'docker compose';
  const readme=`# Okkama Dev Stack
 
-A local development template for Okkama 0.12.0. The app image builds on the official Okkama CLI image, \`ghcr.io/okkama-lang/okkama:0.12.0\` (linux/amd64 and linux/arm64), and adds a developer user, curl and git. Docker picks the native image, Apple Silicon included. No GHCR login required.
+A local development template for Okkama 0.12.1. The app image builds on the official Okkama CLI image, \`ghcr.io/okkama-lang/okkama:0.12.1\` (linux/amd64 and linux/arm64), and adds a developer user, curl and git. Docker picks the native image, Apple Silicon included. No GHCR login required.
 
 \`\`\`sh
 ${cmd} up -d --build
@@ -274,7 +274,7 @@ Only server components are included; add compatible Okkama packages for external
 
 The app uses service names on the internal network, not localhost. Ports for databases are deliberately not published. Credentials are local fixtures, not for production. Data lives in named volumes. Run \`${cmd} down\` to stop without deleting it. Use a different Compose project name per checkout if you need separate stacks.
 `;
- const files={'compose.yaml':y,'Dockerfile':docker,'.devcontainer/devcontainer.json':JSON.stringify(dev,null,2)+'\n','.devcontainer/install-okkama-vscode.sh':"#!/bin/sh\nset -eu\nroot=\"${VSCODE_AGENT_FOLDER:-$HOME/.vscode-server}\"\ncli=\"\"\nfor candidate in \"$root\"/bin/*/bin/code-server; do\n  [ -x \"$candidate\" ] || continue\n  if [ -z \"$cli\" ] || [ \"$candidate\" -nt \"$cli\" ]; then cli=\"$candidate\"; fi\ndone\nif [ -n \"$cli\" ]; then\n  vscode() { \"$cli\" --server-data-dir \"$root\" --extensions-dir \"$root/extensions\" \"$@\"; }\nelif [ -n \"${VSCODE_IPC_HOOK_CLI:-}\" ] && command -v code >/dev/null 2>&1; then\n  vscode() { code \"$@\"; }\nelse\n  echo \"Okkama: could not find VS Code Server. Open the Dev Container terminal and rerun this installer.\" >&2\n  exit 1\nfi\nif vscode --list-extensions --show-versions | grep -Fxiq \"okkama-lang.okkama-vscode@0.14.0\"; then exit 0; fi\ntmp=$(mktemp -d)\ntrap 'rm -rf \"$tmp\"' EXIT\nvsix=\"$tmp/okkama-vscode-0.12.0.vsix\"\ncurl --fail --silent --show-error --location --retry 3 https://github.com/Okkama-lang/okkama/releases/download/v0.10.0/okkama-vscode-0.12.0.vsix -o \"$vsix\"\necho \"d8e5709cb078753144f2f713c2453253a5fd04130a28abfac07ca7e1c7cca0b4  $vsix\" | sha256sum -c -\nvscode --install-extension \"$vsix\"\n",'main.ok':'module sample;\n\nimport "io/stdout" take Stdout;\n\nmain() is int {\n    Stdout().writeln("Okkama dev stack ready");\n    0;\n}\n','README.md':readme};
+ const files={'compose.yaml':y,'Dockerfile':docker,'.devcontainer/devcontainer.json':JSON.stringify(dev,null,2)+'\n','.devcontainer/install-okkama-vscode.sh':"#!/bin/sh\nset -eu\nroot=\"${VSCODE_AGENT_FOLDER:-$HOME/.vscode-server}\"\ncli=\"\"\nfor candidate in \"$root\"/bin/*/bin/code-server; do\n  [ -x \"$candidate\" ] || continue\n  if [ -z \"$cli\" ] || [ \"$candidate\" -nt \"$cli\" ]; then cli=\"$candidate\"; fi\ndone\nif [ -n \"$cli\" ]; then\n  vscode() { \"$cli\" --server-data-dir \"$root\" --extensions-dir \"$root/extensions\" \"$@\"; }\nelif [ -n \"${VSCODE_IPC_HOOK_CLI:-}\" ] && command -v code >/dev/null 2>&1; then\n  vscode() { code \"$@\"; }\nelse\n  echo \"Okkama: could not find VS Code Server. Open the Dev Container terminal and rerun this installer.\" >&2\n  exit 1\nfi\nif vscode --list-extensions --show-versions | grep -Fxiq \"okkama-lang.okkama-vscode@0.14.1\"; then exit 0; fi\ntmp=$(mktemp -d)\ntrap 'rm -rf \"$tmp\"' EXIT\nvsix=\"$tmp/okkama-vscode-0.12.1.vsix\"\ncurl --fail --silent --show-error --location --retry 3 https://github.com/Okkama-lang/okkama/releases/download/v0.10.0/okkama-vscode-0.12.1.vsix -o \"$vsix\"\necho \"28a3e1c666be10f8548ea05f82aeea176f3121f467176ff6aa52733af74ff736  $vsix\" | sha256sum -c -\nvscode --install-extension \"$vsix\"\n",'main.ok':'module sample;\n\nimport "io/stdout" take Stdout;\n\nmain() is int {\n    Stdout().writeln("Okkama dev stack ready");\n    0;\n}\n','README.md':readme};
  if(metrics)files['prometheus.yml']='global:\n  scrape_interval: 15s\nscrape_configs:\n  - job_name: okkama\n    metrics_path: /metrics\n    static_configs:\n      - targets: ["app:8080"]\n';
  return files;
 }

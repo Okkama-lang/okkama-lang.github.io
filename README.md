@@ -15,8 +15,8 @@ Open `http://localhost:8000/`. The site-wide stylesheet, Quickstart, Tutorial, a
 The English and Russian books are generated from a named release of the language repository. Edit the upstream Markdown, not the generated HTML. With Python 3, Git, and Pandoc installed:
 
 ```sh
-git clone --depth 1 --branch v0.12.0 https://github.com/Okkama-lang/okkama.git ../okkama-book-source
-python3 scripts/build-book.py ../okkama-book-source --tag v0.12.0
+git clone --depth 1 --branch v0.12.1 https://github.com/Okkama-lang/okkama.git ../okkama-book-source
+python3 scripts/build-book.py ../okkama-book-source --tag v0.12.1
 ```
 
 When moving to a new release, update the Quickstart links and version labels, rebuild the book, and verify each downloadable example against the new tagged release. The prepared examples are under `examples/quickstart/`. The working example must print all three states; the two intentionally rejected examples must exit non-zero and report the documented diagnostic.
