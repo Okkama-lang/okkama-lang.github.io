@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="What’s new in Okkama 0.12.2: correct HTTP form errors, secure cookies in web tests, and clearer regex diagnostics.">
+<title>What’s new in Okkama 0.12.2 · Okkama</title>
+<link rel="canonical" href="https://okkama-lang.github.io/releases/0.12.2/">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/docs/reader.css">
+<script defer src="/app.js"></script>
+</head><body class="docs-body">
+<a class="skip-link" href="#content">Skip to content</a>
+<header class="header"><div class="shell header-inner">
+<a class="brand" href="/" aria-label="Okkama, home"><span class="brand-mark" aria-hidden="true">0&lt;</span><span>okkama<span class="brand-dot">.</span></span></a>
+<button class="menu-toggle" type="button" aria-expanded="false" aria-controls="navigation" aria-label="Open menu"><span></span><span></span></button>
+<nav class="nav" id="navigation" aria-label="Main navigation"><a href="/start/">Try Okkama</a><a href="/manifesto/">Manifesto</a><a href="/playground/">Playground</a><a href="/tutorial/">Tutorial</a><a href="/docs/">Docs</a><a href="/articles/">Articles</a><a href="/releases/">Releases</a><a href="/man/">Standard library</a><a class="nav-github" href="https://github.com/Okkama-lang/okkama">GitHub</a></nav></div></header>
+<main class="docs-home" id="content">
+<p class="docs-kicker"><a href="/releases/">OKKAMA / RELEASES</a> / 0.12.2</p>
+<h1>What’s new in 0.12.2<span class="docs-dot">.</span></h1>
+<p class="docs-lead">Oversized forms get the right response. Login tests keep their session cookies. And a missing regex dependency gets a compiler diagnostic instead of a panic.</p>
+<div class="docs-prose release-prose">
+<p><strong>Released December 23, 2026.</strong> This is a patch for the 0.12 stable line. No language syntax changes are required when upgrading from 0.12.1.</p>
+<p><a href="https://github.com/Okkama-lang/okkama/blob/v0.12.2/CHANGELOG.md#0122--2026-12-23">Full changelog ↗</a> · <a href="https://github.com/Okkama-lang/okkama/compare/v0.12.1...v0.12.2">Compare 0.12.1 and 0.12.2 ↗</a></p>
+<h2>Bad form input gets a client error</h2>
+<p><code>WebRequest.form(limit)</code> now returns HTTP 400 for a form with more than 10,000 fields instead of letting a field-limit error turn into a 500. A body larger than the configured limit still gets HTTP 413. The <code>http/form</code> overview now points to <code>WebRequest.form</code>.</p>
+<h2>Test a login across requests</h2>
+<p><code>WebTestClient</code> now retains cookies for <code>https://127.0.0.1</code>, so a <code>Secure</code> session cookie set by <code>web/session</code> comes back on subsequent requests. That lets a login test check what actually happens after sign-in.</p>
+<h2>A diagnostic at the regex, not a compiler panic</h2>
+<p>If you compile a regex match or substitution without the standard library’s <code>runtime/regex</code> module loaded, the compiler now reports the problem at the regex expression.</p>
+<h2>Downloads</h2>
+<p><a href="https://github.com/Okkama-lang/okkama/releases/tag/v0.12.2">Download Okkama 0.12.2 ↗</a> for macOS (Apple Silicon and Intel) or Linux (ARM64 and x86-64). The <a href="https://github.com/Okkama-lang/okkama/releases/download/v0.12.2/okkama-vscode-0.12.2.vsix">VS Code extension</a> (<a href="https://github.com/Okkama-lang/okkama/releases/download/v0.12.2/okkama-vscode-0.12.2.vsix.sha256">SHA-256</a>) is a separate install.</p>
+<p>Coming from 0.10.0? See the <a href="/releases/0.12.1/">0.12 upgrade guide</a> for language changes and migration notes.</p>
+</div>
+</main>
+<footer class="footer"><div class="shell footer-inner"><a class="brand" href="/" aria-label="Okkama, home"><span class="brand-mark" aria-hidden="true">0&lt;</span><span>okkama<span class="brand-dot">.</span></span></a><p>Objects. Roles. Explicit transitions.</p><div><a href="/docs/">Docs</a><a href="/articles/">Articles</a><a href="/releases/">Releases</a><a href="https://github.com/Okkama-lang/okkama">GitHub</a></div></div></footer>
+</body></html>
