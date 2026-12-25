@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="What’s new in Okkama 0.12.3: lazy collection fixes, more reliable database pools, and better runtime responsiveness.">
+<title>What’s new in Okkama 0.12.3 · Okkama</title>
+<link rel="canonical" href="https://okkama-lang.github.io/releases/0.12.3/">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/docs/reader.css">
+<script defer src="/app.js"></script>
+</head><body class="docs-body">
+<a class="skip-link" href="#content">Skip to content</a>
+<header class="header"><div class="shell header-inner">
+<a class="brand" href="/" aria-label="Okkama, home"><span class="brand-mark" aria-hidden="true">0&lt;</span><span>okkama<span class="brand-dot">.</span></span></a>
+<button class="menu-toggle" type="button" aria-expanded="false" aria-controls="navigation" aria-label="Open menu"><span></span><span></span></button>
+<nav class="nav" id="navigation" aria-label="Main navigation"><a href="/start/">Try Okkama</a><a href="/manifesto/">Manifesto</a><a href="/playground/">Playground</a><a href="/tutorial/">Tutorial</a><a href="/docs/">Docs</a><a href="/articles/">Articles</a><a href="/releases/">Releases</a><a href="/man/">Standard library</a><a class="nav-github" href="https://github.com/Okkama-lang/okkama">GitHub</a></nav></div></header>
+<main class="docs-home" id="content">
+<p class="docs-kicker"><a href="/releases/">OKKAMA / RELEASES</a> / 0.12.3</p>
+<h1>What’s new in 0.12.3<span class="docs-dot">.</span></h1>
+<p class="docs-lead">Collection views stop on time, database pools keep their connections, and busy tasks no longer leave sockets and timers waiting for the ready queue to clear.</p>
+<div class="docs-prose release-prose">
+<p><strong>Released December 25, 2026.</strong> This is a patch for the 0.12 stable line. No syntax changes are required when upgrading from 0.12.2.</p>
+<p><a href="https://github.com/Okkama-lang/okkama/blob/v0.12.3/CHANGELOG.md#0123--2026-12-25">Full changelog ↗</a> · <a href="https://github.com/Okkama-lang/okkama/compare/v0.12.2...v0.12.3">Compare 0.12.2 and 0.12.3 ↗</a></p>
+<h2>Lazy collections do only the work you ask for</h2>
+<p><code>Taken</code>, <code>Sliced</code>, and <code>Zipped</code> no longer pull an extra item from their source. Taking three matches from an endless stream can finish after the third match, even if a fourth never comes. Stacked views also stop reading the same source items repeatedly. <code>Json.maybe(name)</code> defers finding the diagnostic pointer until you ask for it.</p>
+<h2>More predictable servers and smaller Linux hosts</h2>
+<p>PostgreSQL pools now reuse connections across leases, and SQLite pools no longer retain finished leases until shutdown. A busy ready queue no longer prevents Sparrow from checking sockets, subprocesses, and timers between task turns. A single long-running task can still delay those checks. An HTTP/2 or WebSocket close racing with shutdown no longer fails an otherwise finished program. Sparrow can also start with a smaller VM thread stack on memory-constrained Linux hosts.</p>
+<h2>What to check before upgrading</h2>
+<p>A map literal with duplicate keys inside <code>reduce</code> now fails instead of silently keeping the last value. If overwriting was intentional, express that update explicitly. Generic constructors now infer their type even when a defaulted argument is omitted: <code>Box(3)</code> can infer <code>Box&lt;int&gt;</code> from <code>Box(v is T, n is int = 1)</code>.</p>
+<h2>Downloads</h2>
+<p><a href="https://github.com/Okkama-lang/okkama/releases/tag/v0.12.3">Download Okkama 0.12.3 ↗</a> for macOS (Apple Silicon and Intel) or Linux (ARM64 and x86-64). The <a href="https://github.com/Okkama-lang/okkama/releases/download/v0.12.3/okkama-vscode-0.12.3.vsix">VS Code extension</a> (<a href="https://github.com/Okkama-lang/okkama/releases/download/v0.12.3/okkama-vscode-0.12.3.vsix.sha256">SHA-256</a>) is a separate install.</p>
+<p>Coming from 0.10.0? See the <a href="/releases/0.12.1/">0.12 upgrade guide</a> for language changes and migration notes.</p>
+</div>
+</main>
+<footer class="footer"><div class="shell footer-inner"><a class="brand" href="/" aria-label="Okkama, home"><span class="brand-mark" aria-hidden="true">0&lt;</span><span>okkama<span class="brand-dot">.</span></span></a><p>Objects. Roles. Explicit transitions.</p><div><a href="/docs/">Docs</a><a href="/articles/">Articles</a><a href="/releases/">Releases</a><a href="https://github.com/Okkama-lang/okkama">GitHub</a></div></div></footer>
+</body></html>
