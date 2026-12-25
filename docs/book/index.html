@@ -21,12 +21,12 @@
 <nav aria-label="Contents"><ol id="book-chapters"><li><a href="#getting-started">Getting started</a></li><li><a href="#part-i--philosophy-and-first-steps">Part I — Philosophy and First Steps</a></li><li><a href="#chapter-1-why-okkama">Chapter 1. Why Okkama</a></li><li><a href="#chapter-2-a-first-program">Chapter 2. A First Program</a></li><li><a href="#chapter-3-lexical-structure">Chapter 3. Lexical Structure</a></li><li><a href="#part-ii--values-and-types">Part II — Values and Types</a></li><li><a href="#chapter-4-the-type-system-at-a-glance">Chapter 4. The Type System at a Glance</a></li><li><a href="#chapter-5-numbers-int-float-rat-and-byte">Chapter 5. Numbers: int, float, rat, and byte</a></li><li><a href="#chapter-6-strings-and-characters">Chapter 6. Strings and Characters</a></li><li><a href="#chapter-7-booleans-and-the-absence-of-null">Chapter 7. Booleans and the Absence of Null</a></li><li><a href="#chapter-8-arrays-maps-and-ranges">Chapter 8. Arrays, Maps, and Ranges</a></li><li><a href="#chapter-9-the-top-type-any">Chapter 9. The Top Type any</a></li><li><a href="#chapter-10-builtin-value-behavior">Chapter 10. Builtin Value Behavior</a></li><li><a href="#part-iii--expressions-and-statements">Part III — Expressions and Statements</a></li><li><a href="#chapter-11-expressions">Chapter 11. Expressions</a></li><li><a href="#chapter-12-statements-and-control-flow">Chapter 12. Statements and Control Flow</a></li><li><a href="#chapter-13-functional-collection-operations">Chapter 13. Functional Collection Operations</a></li><li><a href="#chapter-14-failure-throw-panic-trycatch">Chapter 14. Failure: throw, panic, try/catch</a></li><li><a href="#chapter-15-defer">Chapter 15. defer</a></li><li><a href="#part-iv--objects">Part IV — Objects</a></li><li><a href="#chapter-16-objects-and-fields">Chapter 16. Objects and Fields</a></li><li><a href="#chapter-17-constructors">Chapter 17. Constructors</a></li><li><a href="#chapter-18-actions">Chapter 18. Actions</a></li><li><a href="#chapter-19-successor-actions-and-immutability">Chapter 19. Successor Actions and Immutability</a></li><li><a href="#chapter-20-ownership-scope-and-destroy">Chapter 20. Ownership, Scope, and destroy</a></li><li><a href="#chapter-21-lexical-scope-boundaries">Chapter 21. Lexical Scope Boundaries</a></li><li><a href="#part-v--abstraction">Part V — Abstraction</a></li><li><a href="#chapter-22-roles">Chapter 22. Roles</a></li><li><a href="#chapter-23-role-fakes-and-testing">Chapter 23. Role Fakes and Testing</a></li><li><a href="#chapter-24-enums">Chapter 24. Enums</a></li><li><a href="#chapter-25-generic-type-parameters">Chapter 25. Generic Type Parameters</a></li><li><a href="#part-vi--programs-in-the-large">Part VI — Programs in the Large</a></li><li><a href="#chapter-26-modules-and-imports">Chapter 26. Modules and Imports</a></li><li><a href="#chapter-27-the-native-runtime-boundary-overview">Chapter 27. The Native Runtime Boundary (Overview)</a></li><li><a href="#chapter-28-debugging-and-diagnostics">Chapter 28. Debugging and Diagnostics</a></li><li><a href="#chapter-29-what-okkama-deliberately-leaves-out">Chapter 29. What Okkama Deliberately Leaves Out</a></li><li><a href="#chapter-30-design-patterns-composition-over-inheritance">Chapter 30. Design Patterns: Composition over Inheritance</a></li><li><a href="#chapter-31-the-road-ahead-designed-and-planned-features">Chapter 31. The Road Ahead: Designed and Planned Features</a></li><li><a href="#appendices">Appendices</a></li><li><a href="#appendix-a-reserved-and-removed-words">Appendix A. Reserved and Removed Words</a></li><li><a href="#appendix-b-implementation-status">Appendix B. Implementation Status</a></li><li><a href="#appendix-c-quick-reference-card">Appendix C. Quick Reference Card</a></li></ol></nav>
 <p data-no-chapters hidden role="status">No matching chapters.</p></details></aside>
 <article class="docs-prose" aria-labelledby="book-title">
-<header class="docs-bookhead"><p class="docs-kicker">OKKAMA / v0.12.1</p><h1 id="book-title">The Okkama Book<span class="docs-dot">.</span></h1>
+<header class="docs-bookhead"><p class="docs-kicker">OKKAMA / v0.12.3</p><h1 id="book-title">The Okkama Book<span class="docs-dot">.</span></h1>
 <p class="docs-lead">Versioned snapshot of the upstream book. For a short, hands-on path, start with the tutorial.</p>
-<p class="docs-meta"><a href="/docs/book-ru/" lang="ru">Read in Russian</a> · <a href="/tutorial/">Skip to the tutorial</a> · <a href="https://github.com/Okkama-lang/okkama/blob/v0.12.1/docs/OkkamaBook.md">View source</a> · <a href="/docs/UPSTREAM-LICENSE.txt">License</a></p></header>
+<p class="docs-meta"><a href="/docs/book-ru/" lang="ru">Read in Russian</a> · <a href="/tutorial/">Skip to the tutorial</a> · <a href="https://github.com/Okkama-lang/okkama/blob/v0.12.3/docs/OkkamaBook.md">View source</a> · <a href="/docs/UPSTREAM-LICENSE.txt">License</a></p></header>
 <p><strong>A complete guide to the Okkama programming
 language</strong></p>
-<p>Edition: Okkama 0.12.1, the third stable line. An even minor version
+<p>Edition: Okkama 0.12.3, the third stable line. An even minor version
 (0.8, 0.10, …) is stable and an odd one unstable; the patch number is
 for small fixes.</p>
 <p>This book is a textbook. It teaches the language from first
@@ -37,9 +37,9 @@ disagree, the implementation is right: the compiler and runtime in
 <code>okkama-rs/crates/</code>, the standard library in
 <code>std/</code>, and the executable conformance cases in
 <code>conformance/cases/</code>. Every rule with its reason is in <a
-href="https://github.com/Okkama-lang/okkama/blob/v0.12.1/docs/OkkamaBible/OkkamaBible.md">the
+href="https://github.com/Okkama-lang/okkama/blob/v0.12.3/docs/OkkamaBible/OkkamaBible.md">the
 Okkama Bible</a>; a shorter first look is <a
-href="https://github.com/Okkama-lang/okkama/blob/v0.12.1/docs/tour.md">the
+href="https://github.com/Okkama-lang/okkama/blob/v0.12.3/docs/tour.md">the
 tour</a>.</p>
 <p><strong>About the examples.</strong> A code block that starts with
 <code>module</code> is a complete program: it compiles and runs as
@@ -50,7 +50,7 @@ both editions); the rest are illustrative, such as signatures shown
 alone.</p>
 <h2 id="getting-started">Getting started</h2>
 <p>Install Okkama from a release package or from source as <a
-href="https://github.com/Okkama-lang/okkama/blob/v0.12.1/docs/install.md">the
+href="https://github.com/Okkama-lang/okkama/blob/v0.12.3/docs/install.md">the
 install guide</a> describes, then:</p>
 <pre class="sh"><code>blade new hello &amp;&amp; cd hello       # a project: blade.toml and src/main.ok
 okkama src/main.ok                # run it (short for `okkama run src/main.ok`)
@@ -99,7 +99,7 @@ beside it <code>out.spb.map</code>, the source places of its
 instructions, from which <code>okkama exec</code> draws the stack of a
 failure. <code>sparrow check out.spb</code> verifies a file without
 running it. See the <a
-href="https://github.com/Okkama-lang/okkama/blob/v0.12.1/okkama-rs/README.md">Rust
+href="https://github.com/Okkama-lang/okkama/blob/v0.12.3/okkama-rs/README.md">Rust
 implementation guide</a> for building the tools.</p>
 <p>Sparrow can bound a run, for untrusted programs or services
 (<code>okkama exec</code>, <code>okkama run</code>,
@@ -4967,7 +4967,7 @@ each, <code>blade.toml</code>, <code>blade.lock</code>) by the same
 (<code>okkama exec</code>); the program's exit status is Blade's. A
 package that ships a native extension is built and loaded as its
 <code>[native]</code> section says (<a
-href="https://github.com/Okkama-lang/okkama/blob/v0.12.1/docs/extensions.md">Native
+href="https://github.com/Okkama-lang/okkama/blob/v0.12.3/docs/extensions.md">Native
 extensions</a>); <code>blade run --no-native</code> skips native builds
 and loading. Both commands refuse a project whose dependencies are not
 installed. Blade uses the <code>okkama</code> next to it, else the one
@@ -5123,7 +5123,7 @@ cannot hide a duplicate by declaration order.</li>
 <h3 id="265-the-standard-library">26.5 The standard library</h3>
 <p>The library is the root <code>std/</code> tree. In 0.5.4 it was
 reviewed module by module (#352) against the <a
-href="https://github.com/Okkama-lang/okkama/blob/v0.12.1/docs/std-principles.md">std
+href="https://github.com/Okkama-lang/okkama/blob/v0.12.3/docs/std-principles.md">std
 principles</a>: objects are mechanisms, not records; an object answers
 in the form people use; APIs are flat; sequences are walked with
 <code>for</code>; and a computation names its answer. Each area is
@@ -5902,9 +5902,9 @@ explicit, and portable. This chapter is an overview; the full contracts
 live in the <code>runtime/*</code> modules of the standard library.
 Trusted native libraries of your own are loaded as extensions
 (<code>okkama run --ext PATH</code>), described in <a
-href="https://github.com/Okkama-lang/okkama/blob/v0.12.1/docs/extensions.md">Native
+href="https://github.com/Okkama-lang/okkama/blob/v0.12.3/docs/extensions.md">Native
 extensions</a>; code that should run in a separate process speaks <a
-href="https://github.com/Okkama-lang/okkama/blob/v0.12.1/docs/port-protocol.md">the
+href="https://github.com/Okkama-lang/okkama/blob/v0.12.3/docs/port-protocol.md">the
 port protocol</a> through <code>os/port</code>.</p>
 <h3 id="271-native-declarations">27.1 Native declarations</h3>
 <p>A runtime substrate module declares required host functions with
@@ -6348,7 +6348,7 @@ list entry such as
 completed pilot wave is <code>io/stdout</code>,
 <code>collections/sequence</code>, <code>fs/file</code> and
 <code>json</code>; see the <a
-href="https://github.com/Okkama-lang/okkama/blob/v0.12.1/docs/std-docs-phase-c-514.md">Phase
+href="https://github.com/Okkama-lang/okkama/blob/v0.12.3/docs/std-docs-phase-c-514.md">Phase
 C record</a> for the baseline and policy details.</p>
 <h2 id="chapter-29-what-okkama-deliberately-leaves-out">Chapter 29. What
 Okkama Deliberately Leaves Out</h2>
@@ -7191,5 +7191,5 @@ main() is int {
 }</code></pre>
 
 </article></main>
-<footer class="docs-footer"><a href="/">Okkama</a><span>Documentation · v0.12.1</span><a href="/docs/">Documentation home</a></footer>
+<footer class="docs-footer"><a href="/">Okkama</a><span>Documentation · v0.12.3</span><a href="/docs/">Documentation home</a></footer>
 </body></html>
