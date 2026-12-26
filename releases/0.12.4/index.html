@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="What’s new in Okkama 0.12.4: accurate test results, macOS trust roots, and filesystem fixes.">
+<title>What’s new in Okkama 0.12.4 · Okkama</title>
+<link rel="canonical" href="https://okkama-lang.github.io/releases/0.12.4/">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/docs/reader.css">
+<script defer src="/app.js"></script>
+</head><body class="docs-body">
+<a class="skip-link" href="#content">Skip to content</a>
+<header class="header"><div class="shell header-inner">
+<a class="brand" href="/" aria-label="Okkama, home"><span class="brand-mark" aria-hidden="true">0&lt;</span><span>okkama<span class="brand-dot">.</span></span></a>
+<button class="menu-toggle" type="button" aria-expanded="false" aria-controls="navigation" aria-label="Open menu"><span></span><span></span></button>
+<nav class="nav" id="navigation" aria-label="Main navigation"><a href="/start/">Try Okkama</a><a href="/manifesto/">Manifesto</a><a href="/playground/">Playground</a><a href="/tutorial/">Tutorial</a><a href="/docs/">Docs</a><a href="/articles/">Articles</a><a href="/releases/">Releases</a><a href="/man/">Standard library</a><a class="nav-github" href="https://github.com/Okkama-lang/okkama">GitHub</a></nav></div></header>
+<main class="docs-home" id="content">
+<p class="docs-kicker"><a href="/releases/">OKKAMA / RELEASES</a> / 0.12.4</p>
+<h1>What’s new in 0.12.4<span class="docs-dot">.</span></h1>
+<p class="docs-lead">A runtime panic now fails the test that triggered it. This stable patch also improves macOS certificate handling and fixes several filesystem edge cases.</p>
+<div class="docs-prose release-prose">
+<p><strong>Released December 26, 2026.</strong> No source changes are required when upgrading from 0.12.3.</p>
+<p><a href="https://github.com/Okkama-lang/okkama/blob/v0.12.4/CHANGELOG.md#0124--2026-12-26">Full changelog ↗</a> · <a href="https://github.com/Okkama-lang/okkama/compare/v0.12.3...v0.12.4">Compare 0.12.3 and 0.12.4 ↗</a></p>
+<h2>A runtime panic fails the test</h2>
+<p><code>okkama run -t</code> now reports a test as failed when the runtime itself panics and shows the panic. Previously, the runner could report <code>PASS</code> in that case.</p>
+<h2>System trust on macOS, fewer filesystem surprises</h2>
+<p><code>SystemTrustStore</code> uses the roots trusted by macOS instead of the older certificate bundle. <code>SSL_CERT_FILE</code> and <code>SSL_CERT_DIR</code> still take precedence. A dangling symbolic link now counts as an existing directory entry, and existence checks for paths beneath a regular file return false. Directory matching can start from a symlink to a directory, and file creation time is available where the filesystem records it. Bulk binary reads no longer read one byte at a time, and two shared locks on the same file can coexist within one program.</p>
+<h2>Arrays, maps, and clearer diagnostics</h2>
+<p>Ranges expand inside <code>@any</code> array literals. Map reductions can build in place when the empty initializer is held in a variable, avoiding an intermediate map at each step. The interactive session and <code>Dumper</code> now display enum values with payloads and ranges instead of showing them as <code>&lt;native&gt;</code>.</p>
+<h2>Downloads</h2>
+<p><a href="https://github.com/Okkama-lang/okkama/releases/tag/v0.12.4">Download Okkama 0.12.4 ↗</a> for macOS (Apple Silicon and Intel) or Linux (ARM64 and x86-64). The <a href="https://github.com/Okkama-lang/okkama/releases/download/v0.12.4/okkama-vscode-0.12.4.vsix">VS Code extension</a> (<a href="https://github.com/Okkama-lang/okkama/releases/download/v0.12.4/okkama-vscode-0.12.4.vsix.sha256">SHA-256</a>) is a separate install.</p>
+<p>Coming from 0.10.0? See the <a href="/releases/0.12.1/">0.12 upgrade guide</a> for language changes and migration notes.</p>
+</div>
+</main>
+<footer class="footer"><div class="shell footer-inner"><a class="brand" href="/" aria-label="Okkama, home"><span class="brand-mark" aria-hidden="true">0&lt;</span><span>okkama<span class="brand-dot">.</span></span></a><p>Objects. Roles. Explicit transitions.</p><div><a href="/docs/">Docs</a><a href="/articles/">Articles</a><a href="/releases/">Releases</a><a href="https://github.com/Okkama-lang/okkama">GitHub</a></div></div></footer>
+</body></html>
