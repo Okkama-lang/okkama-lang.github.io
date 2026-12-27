@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="What’s new in Okkama 0.12.6: long HTTP streams, UTF-8 multipart forms, WebSocket, and runtime fixes.">
+<title>What’s new in Okkama 0.12.6 · Okkama</title>
+<link rel="canonical" href="https://okkama-lang.github.io/releases/0.12.6/">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/docs/reader.css">
+<script defer src="/app.js"></script>
+</head><body class="docs-body">
+<a class="skip-link" href="#content">Skip to content</a>
+<header class="header"><div class="shell header-inner">
+<a class="brand" href="/" aria-label="Okkama, home"><span class="brand-mark" aria-hidden="true">0&lt;</span><span>okkama<span class="brand-dot">.</span></span></a>
+<button class="menu-toggle" type="button" aria-expanded="false" aria-controls="navigation" aria-label="Open menu"><span></span><span></span></button>
+<nav class="nav" id="navigation" aria-label="Main navigation"><a href="/start/">Try Okkama</a><a href="/manifesto/">Manifesto</a><a href="/playground/">Playground</a><a href="/tutorial/">Tutorial</a><a href="/docs/">Docs</a><a href="/articles/">Articles</a><a href="/releases/">Releases</a><a href="/man/">Standard library</a><a class="nav-github" href="https://github.com/Okkama-lang/okkama">GitHub</a></nav></div></header>
+<main class="docs-home" id="content">
+<p class="docs-kicker"><a href="/releases/">OKKAMA / RELEASES</a> / 0.12.6</p>
+<h1>What’s new in 0.12.6<span class="docs-dot">.</span></h1>
+<p class="docs-lead">Long HTTP streams no longer stop because of a header limit. This stable patch also fixes browser form submissions, WebSocket handshakes, and a runtime bug that could destroy a value before it was used.</p>
+<div class="docs-prose release-prose">
+<p><strong>December 27, 2026 · Stable patch.</strong> No source changes are required when upgrading from 0.12.5.</p>
+<p><a href="https://github.com/Okkama-lang/okkama/blob/v0.12.6/CHANGELOG.md#0126--2026-12-27">Full changelog ↗</a> · <a href="https://github.com/Okkama-lang/okkama/compare/v0.12.5...v0.12.6">Compare 0.12.5 and 0.12.6 ↗</a></p>
+<h2>Long streams finish correctly</h2>
+<p>HTTP/1.1 chunk sizes no longer count toward the header limit. Long downloads and event streams no longer fail just because they contain many chunks. <code>ServerEvents</code> also accepts a single data line up to 1 MiB, matching what <code>EventBody</code> can send.</p>
+<h2>Forms, files, and WebSockets</h2>
+<p><code>FormText</code> reads multipart text fields as UTF-8 when no charset is specified, as in typical browser submissions. <code>FileReply</code> serves files on routes ending in a slash. Rejected WebSocket handshakes now return an HTTP status instead of silently closing the connection, and valid close codes in the 3000–3999 range are accepted.</p>
+<h2>Better interoperability with other servers</h2>
+<p>Redirects can revisit a URL within the configured limit. <code>RobotsPolicy</code> keeps crawler-specific rules attached to the right user agent. XML-RPC accepts exponent notation for doubles and preserves carriage returns in text.</p>
+<h2>Values stay alive until they are used</h2>
+<p>The runtime now preserves an unnamed value produced while evaluating a call, even if evaluating a later argument reaches the same value. Previously, cleanup could destroy it before the call received it.</p>
+<h2>Downloads</h2>
+<p><a href="https://github.com/Okkama-lang/okkama/releases/tag/v0.12.6">Download Okkama 0.12.6 ↗</a> for macOS (Apple Silicon and Intel) or Linux (ARM64 and x86-64). The <a href="https://github.com/Okkama-lang/okkama/releases/download/v0.12.6/okkama-vscode-0.12.6.vsix">VS Code extension</a> (<a href="https://github.com/Okkama-lang/okkama/releases/download/v0.12.6/okkama-vscode-0.12.6.vsix.sha256">SHA-256</a>) is a separate install.</p>
+<p>Coming from 0.10.0? See the <a href="/releases/0.12.1/">0.12 upgrade guide</a> for language changes and migration notes.</p>
+</div>
+</main>
+<footer class="footer"><div class="shell footer-inner"><a class="brand" href="/" aria-label="Okkama, home"><span class="brand-mark" aria-hidden="true">0&lt;</span><span>okkama<span class="brand-dot">.</span></span></a><p>Objects. Roles. Explicit transitions.</p><div><a href="/docs/">Docs</a><a href="/articles/">Articles</a><a href="/releases/">Releases</a><a href="https://github.com/Okkama-lang/okkama">GitHub</a></div></div></footer>
+</body></html>
