@@ -145,18 +145,18 @@ export function version() {
 function __wbg_get_imports() {
     const import0 = {
         __proto__: null,
-        __wbg_call_ab30da0b171be714: function() { return handleError(function (arg0, arg1, arg2, arg3) {
+        __wbg_call_7992bc4ab0662005: function() { return handleError(function (arg0, arg1, arg2, arg3) {
             arg0.call(arg1, getStringFromWasm0(arg2, arg3));
         }, arguments); },
         __wbg_getRandomValues_8b6f1f663e6f188d: function() { return handleError(function (arg0, arg1) {
             globalThis.crypto.getRandomValues(getArrayU8FromWasm0(arg0, arg1));
         }, arguments); },
-        __wbg_now_11a590bad9b3a194: function() {
-            const ret = Date.now();
+        __wbg_now_60760e3b15e534e6: function() {
+            const ret = performance.now();
             return ret;
         },
-        __wbg_now_2c3cf19e1049e627: function() {
-            const ret = performance.now();
+        __wbg_now_b04b6c44d60b6d91: function() {
+            const ret = Date.now();
             return ret;
         },
         __wbindgen_init_externref_table: function() {
