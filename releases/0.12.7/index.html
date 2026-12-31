@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="What’s new in Okkama 0.12.7: better mail interoperability, resilient logging, nested redaction, and REPL fixes.">
+<title>What’s new in Okkama 0.12.7 · Okkama</title>
+<link rel="canonical" href="https://okkama-lang.github.io/releases/0.12.7/">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/docs/reader.css">
+<script defer src="/app.js"></script>
+</head><body class="docs-body">
+<a class="skip-link" href="#content">Skip to content</a>
+<header class="header"><div class="shell header-inner">
+<a class="brand" href="/" aria-label="Okkama, home"><span class="brand-mark" aria-hidden="true">0&lt;</span><span>okkama<span class="brand-dot">.</span></span></a>
+<button class="menu-toggle" type="button" aria-expanded="false" aria-controls="navigation" aria-label="Open menu"><span></span><span></span></button>
+<nav class="nav" id="navigation" aria-label="Main navigation"><a href="/start/">Try Okkama</a><a href="/manifesto/">Manifesto</a><a href="/playground/">Playground</a><a href="/tutorial/">Tutorial</a><a href="/docs/">Docs</a><a href="/articles/">Articles</a><a href="/releases/">Releases</a><a href="/man/">Standard library</a><a class="nav-github" href="https://github.com/Okkama-lang/okkama">GitHub</a></nav></div></header>
+<main class="docs-home" id="content">
+<p class="docs-kicker"><a href="/releases/">OKKAMA / RELEASES</a> / 0.12.7</p>
+<h1>What’s new in 0.12.7<span class="docs-dot">.</span></h1>
+<p class="docs-lead">Mail clients handle more real-world server responses and mailbox formats. Logging recovers from transient failures and redacts secrets in nested data; JSON imports work again in the REPL.</p>
+<div class="docs-prose release-prose">
+<p><strong>January 1, 2027 · Stable patch.</strong> No source changes are required when upgrading from 0.12.6.</p>
+<p><a href="https://github.com/Okkama-lang/okkama/blob/v0.12.7/CHANGELOG.md#0127--2027-01-01">Full changelog ↗</a> · <a href="https://github.com/Okkama-lang/okkama/compare/v0.12.6...v0.12.7">Compare 0.12.6 and 0.12.7 ↗</a></p>
+<h2>Mail clients work with more servers</h2>
+<p>IMAP accepts Gmail's status responses without trailing text and reads response lines up to 1 MiB. SMTP accepts more capability formats in EHLO responses, including <code>AUTH=PLAIN LOGIN</code>, and preserves non-ASCII reply text. Maildir and mbox readers accept more mailbox formats produced by other clients, preserving unrecognized Maildir flags when flags are changed.</p>
+<h2>Logging recovers from failures</h2>
+<p><code>RotatingLogFile</code> can retry after a failed write or rotation. <code>QueuedLogs</code> and <code>SyslogLogs</code> continue after a failed delivery: dropped records are counted and the next <code>drain()</code> reports the failure once. <code>RedactedLogs</code> now hides designated fields inside nested objects and arrays as well as top-level fields.</p>
+<h2>HTTP and localization</h2>
+<p><code>HttpClient</code> accepts empty 204 responses with <code>Content-Length: 0</code>. Responses with informational, 204, or 304 status codes end with their headers. Localized currency formatting falls back to the root locale pattern when a named currency unit pattern is missing.</p>
+<h2>REPL, completion, and diagnostics</h2>
+<p>Importing <code>ParsedJson</code> no longer breaks a REPL session. Editor completion after <code>customer::</code> suggests capabilities, and after <code>customer::Card::</code> suggests computed fields. The compiler also reports incompatible enum patterns directly and gives more useful guidance for map lookup expressions.</p>
+<h2>Downloads</h2>
+<p><a href="https://github.com/Okkama-lang/okkama/releases/tag/v0.12.7">Download Okkama 0.12.7 ↗</a> for macOS (Apple Silicon and Intel) or Linux (ARM64 and x86-64). The <a href="https://github.com/Okkama-lang/okkama/releases/download/v0.12.7/okkama-vscode-0.12.7.vsix">VS Code extension</a> (<a href="https://github.com/Okkama-lang/okkama/releases/download/v0.12.7/okkama-vscode-0.12.7.vsix.sha256">SHA-256</a>) is a separate install.</p>
+<p>Coming from 0.10.0? See the <a href="/releases/0.12.1/">0.12 upgrade guide</a> for language changes and migration notes.</p>
+</div>
+</main>
+<footer class="footer"><div class="shell footer-inner"><a class="brand" href="/" aria-label="Okkama, home"><span class="brand-mark" aria-hidden="true">0&lt;</span><span>okkama<span class="brand-dot">.</span></span></a><p>Objects. Roles. Explicit transitions.</p><div><a href="/docs/">Docs</a><a href="/articles/">Articles</a><a href="/releases/">Releases</a><a href="https://github.com/Okkama-lang/okkama">GitHub</a></div></div></footer>
+</body></html>
