@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="What’s new in Okkama 0.12.8: recoverable helper cancellation, correct CORS cache variation, stricter XML, and standard library fixes.">
+<title>What’s new in Okkama 0.12.8 · Okkama</title>
+<link rel="canonical" href="https://okkama-lang.github.io/releases/0.12.8/">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/docs/reader.css">
+<script defer src="/app.js"></script>
+</head><body class="docs-body">
+<a class="skip-link" href="#content">Skip to content</a>
+<header class="header"><div class="shell header-inner">
+<a class="brand" href="/" aria-label="Okkama, home"><span class="brand-mark" aria-hidden="true">0&lt;</span><span>okkama<span class="brand-dot">.</span></span></a>
+<button class="menu-toggle" type="button" aria-expanded="false" aria-controls="navigation" aria-label="Open menu"><span></span><span></span></button>
+<nav class="nav" id="navigation" aria-label="Main navigation"><a href="/start/">Try Okkama</a><a href="/manifesto/">Manifesto</a><a href="/playground/">Playground</a><a href="/tutorial/">Tutorial</a><a href="/docs/">Docs</a><a href="/articles/">Articles</a><a href="/releases/">Releases</a><a href="/man/">Standard library</a><a class="nav-github" href="https://github.com/Okkama-lang/okkama">GitHub</a></nav></div></header>
+<main class="docs-home" id="content">
+<p class="docs-kicker"><a href="/releases/">OKKAMA / RELEASES</a> / 0.12.8</p>
+<h1>What’s new in 0.12.8<span class="docs-dot">.</span></h1>
+<p class="docs-lead">Cancelled helper requests no longer break subsequent calls. CORS responses remain distinct in shared caches, XML validation is stricter, and several numeric, text, and terminal edge cases are corrected.</p>
+<div class="docs-prose release-prose">
+<p><strong>January 1, 2027 · Stable patch.</strong> Programs that compiled with 0.12.7 continue to compile. Check terminal cursor coordinates if you previously compensated for the zero-based behavior.</p>
+<p><a href="https://github.com/Okkama-lang/okkama/blob/v0.12.8/CHANGELOG.md#0128--2027-01-01">Full changelog ↗</a> · <a href="https://github.com/Okkama-lang/okkama/compare/v0.12.7...v0.12.8">Compare 0.12.7 and 0.12.8 ↗</a></p>
+<h2>Recoverable helper calls</h2>
+<p>If a call to <code>os/port</code>'s <code>Port</code> is cancelled during request writing, the helper is stopped. The next call starts a fresh helper rather than attempting to reuse a partially written request stream.</p>
+<h2>HTTP caches and XML validation</h2>
+<p><code>Cors</code> configured for a single origin includes <code>Vary: Origin</code> even when a request has another origin or no origin header. This prevents a shared cache from reusing a response without the appropriate access-control header for an allowed origin. <code>ParsedXml</code> rejects malformed declarations, DOCTYPEs, and invalid namespace declarations; unbound prefixes are reported at the offending tag.</p>
+<h2>Numerical and text behavior</h2>
+<p>Converting very large whole numbers with <code>Number(text).float()</code> now returns the nearest floating-point value instead of a runtime error. <code>Sample.mean()</code> returns the original value exactly when all samples are equal. <code>Wrapped</code> and <code>Shortened</code> preserve non-breaking spaces, and normalization of relative URI references preserves their path (for example, <code>../faq</code>).</p>
+<h2>Terminal coordinates and diagnostics</h2>
+<p><code>TerminalSession.move(row: 1, column: 1)</code> now selects the first row and column, matching the documented one-based coordinates; zero still selects the first position. If your program used zero-based coordinates to work around the previous behavior, add one to both coordinates. The compiler's diagnostic for an enum pattern whose type is not imported now identifies the missing import.</p>
+<h2>Downloads</h2>
+<p><a href="https://github.com/Okkama-lang/okkama/releases/tag/v0.12.8">Download Okkama 0.12.8 ↗</a> for macOS (Apple Silicon and Intel) or Linux (ARM64 and x86-64). The <a href="https://github.com/Okkama-lang/okkama/releases/download/v0.12.8/okkama-vscode-0.12.8.vsix">VS Code extension</a> (<a href="https://github.com/Okkama-lang/okkama/releases/download/v0.12.8/okkama-vscode-0.12.8.vsix.sha256">SHA-256</a>) is a separate install.</p>
+<p>Coming from 0.10.0? See the <a href="/releases/0.12.1/">0.12 upgrade guide</a> for language changes and migration notes.</p>
+</div>
+</main>
+<footer class="footer"><div class="shell footer-inner"><a class="brand" href="/" aria-label="Okkama, home"><span class="brand-mark" aria-hidden="true">0&lt;</span><span>okkama<span class="brand-dot">.</span></span></a><p>Objects. Roles. Explicit transitions.</p><div><a href="/docs/">Docs</a><a href="/articles/">Articles</a><a href="/releases/">Releases</a><a href="https://github.com/Okkama-lang/okkama">GitHub</a></div></div></footer>
+</body></html>
