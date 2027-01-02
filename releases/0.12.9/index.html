@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="What’s new in Okkama 0.12.9: Web servers recover from interrupted connections and file descriptor exhaustion, finished tasks release memory, and compiler and library edge cases are corrected.">
+<title>What’s new in Okkama 0.12.9 · Okkama</title>
+<link rel="canonical" href="https://okkama-lang.github.io/releases/0.12.9/">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/docs/reader.css">
+<script defer src="/app.js"></script>
+</head><body class="docs-body">
+<a class="skip-link" href="#content">Skip to content</a>
+<header class="header"><div class="shell header-inner">
+<a class="brand" href="/" aria-label="Okkama, home"><span class="brand-mark" aria-hidden="true">0&lt;</span><span>okkama<span class="brand-dot">.</span></span></a>
+<button class="menu-toggle" type="button" aria-expanded="false" aria-controls="navigation" aria-label="Open menu"><span></span><span></span></button>
+<nav class="nav" id="navigation" aria-label="Main navigation"><a href="/start/">Try Okkama</a><a href="/manifesto/">Manifesto</a><a href="/playground/">Playground</a><a href="/tutorial/">Tutorial</a><a href="/docs/">Docs</a><a href="/articles/">Articles</a><a href="/releases/">Releases</a><a href="/man/">Standard library</a><a class="nav-github" href="https://github.com/Okkama-lang/okkama">GitHub</a></nav></div></header>
+<main class="docs-home" id="content">
+<p class="docs-kicker"><a href="/releases/">OKKAMA / RELEASES</a> / 0.12.9</p>
+<h1>What’s new in 0.12.9<span class="docs-dot">.</span></h1>
+<p class="docs-lead">Web servers recover from interrupted connections and file descriptor exhaustion, finished tasks release memory, and compiler and library edge cases are corrected.</p>
+<div class="docs-prose release-prose">
+<p><strong>January 2, 2027 · Stable patch.</strong> Updating is particularly important for web servers. Programs that compiled with 0.12.8 continue to compile without source changes.</p>
+<p><a href="https://github.com/Okkama-lang/okkama/blob/v0.12.9/CHANGELOG.md#0129--2027-01-02">Full changelog ↗</a> · <a href="https://github.com/Okkama-lang/okkama/compare/v0.12.8...v0.12.9">Compare 0.12.8 and 0.12.9 ↗</a></p>
+<h2>Web server resilience</h2>
+<p>Aborted or reset connections no longer stop the listener or interrupt unrelated clients. This also applies to <code>TcpListener</code> and <code>UnixListener</code>. When file descriptors are temporarily exhausted, a web server keeps existing connections and resumes accepting connections when resources become available instead of terminating.</p>
+<h2>Finished task lifetime</h2>
+<p>Spawned tasks that outlive their starting scope release memory when they finish, including in programs with objects that define <code>destroy</code>. This corrects unbounded retention in long-running workloads such as servers that spawn a task per request.</p>
+<h2>Compiler and build behavior</h2>
+<p>Project modules that share a path with a standard-library module, such as <code>async/lock</code>, use their own implementations rather than accidentally invoking runtime intrinsics. The build also excludes code in the main file that is unreachable from <code>main</code>, including unused test helpers; diagnostics still cover that code.</p>
+<h2>Native extensions and XML</h2>
+<p>Native extension results containing arrays or maps of <code>Maybe</code> retain their declared type even when every value is empty. <code>ParsedXml</code> preserves namespace declarations used only inside values, such as a prefix in <code>xsi:type="xs:string"</code>, when serializing XML.</p>
+<h2>Downloads</h2>
+<p><a href="https://github.com/Okkama-lang/okkama/releases/tag/v0.12.9">Download Okkama 0.12.9 ↗</a> for macOS (Apple Silicon and Intel) or Linux (ARM64 and x86-64). The <a href="https://github.com/Okkama-lang/okkama/releases/download/v0.12.9/okkama-vscode-0.12.9.vsix">VS Code extension</a> (<a href="https://github.com/Okkama-lang/okkama/releases/download/v0.12.9/okkama-vscode-0.12.9.vsix.sha256">SHA-256</a>) is a separate install.</p>
+<p>Coming from 0.10.0? See the <a href="/releases/0.12.1/">0.12 upgrade guide</a> for language changes and migration notes.</p>
+</div>
+</main>
+<footer class="footer"><div class="shell footer-inner"><a class="brand" href="/" aria-label="Okkama, home"><span class="brand-mark" aria-hidden="true">0&lt;</span><span>okkama<span class="brand-dot">.</span></span></a><p>Objects. Roles. Explicit transitions.</p><div><a href="/docs/">Docs</a><a href="/articles/">Articles</a><a href="/releases/">Releases</a><a href="https://github.com/Okkama-lang/okkama">GitHub</a></div></div></footer>
+</body></html>
